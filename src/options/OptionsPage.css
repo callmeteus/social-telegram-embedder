@@ -68,6 +68,26 @@ body {
     text-wrap: balance;
 }
 
+.page__title--link {
+    display: inline-block;
+    padding: 0 var(--x2tg-space-2);
+    border: 0;
+    background: none;
+    color: inherit;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.page__title--link:hover {
+    color: var(--x2tg-accent);
+}
+
+.page__title--link:focus-visible {
+    outline: none;
+    box-shadow: var(--x2tg-focus-ring);
+}
+
 .page__subtitle {
     margin: 0;
     max-width: 52ch;
@@ -75,6 +95,12 @@ body {
     color: var(--x2tg-text-secondary);
     font-size: 0.875rem;
     line-height: 1.55;
+}
+
+.page__version {
+    margin: var(--x2tg-space-1) 0 0;
+    color: var(--x2tg-text-muted);
+    font-size: 0.75rem;
 }
 
 .card {
@@ -109,6 +135,39 @@ body {
     margin-bottom: var(--x2tg-space-3);
 }
 
+.card--diagnostics .card__title {
+    margin-bottom: var(--x2tg-space-2);
+}
+
+.card--diagnostics .hint {
+    margin-bottom: var(--x2tg-space-3);
+}
+
+.diagnostics__rows {
+    display: flex;
+    flex-direction: column;
+}
+
+.diagnostic-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--x2tg-space-3);
+    padding: var(--x2tg-space-2) 0;
+    border-top: 1px solid var(--x2tg-border-subtle);
+    font-size: 0.8125rem;
+}
+
+.diagnostic-row__label {
+    color: var(--x2tg-text-secondary);
+}
+
+.diagnostic-row__value {
+    color: var(--x2tg-text);
+    font-weight: 600;
+    text-align: right;
+}
+
 .preference {
     display: flex;
     align-items: flex-start;
@@ -135,8 +194,8 @@ body {
     width: 18px;
     height: 18px;
     border-radius: 50%;
-    background: #ffffff;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    background: var(--x2tg-on-accent);
+    box-shadow: 0 1px 3px var(--x2tg-shadow);
     transition: transform 150ms ease;
 }
 
@@ -549,7 +608,8 @@ html.x2tg-options--popup body.x2tg-options--dirty .page {
 
 /* Extension toolbar popup (~400px) */
 html.x2tg-options--popup {
-    width: 400px;
+    width: 100%;
+    max-width: 400px;
 }
 
 html.x2tg-options--popup body {

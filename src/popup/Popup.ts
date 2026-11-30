@@ -1,8 +1,15 @@
-import { tabs, getExtensionUrl, openOptionsPage as openExtensionOptionsPage } from "../core/extension/BrowserApi";
-import { getUiLanguage, t } from "../core/i18n/I18n";
+import {
+    getExtensionUrl,
+    getExtensionVersion,
+    openOptionsPage as openExtensionOptionsPage,
+    tabs
+} from "../core/extension/BrowserApi";
 import { isExtensionContextValid } from "../core/extension/ExtensionContext";
+import { buildExtensionDiagnostics, toDiagnosticRows } from "../core/diagnostics/ExtensionDiagnostics";
+import { renderDiagnosticRows } from "../core/diagnostics/renderDiagnosticRows";
+import { getUiLanguage, t } from "../core/i18n/I18n";
 import { isConfigReady, loadConfig } from "../core/storage/Storage";
-import { SocialPlatformId } from "../platforms/types";
+import { hasTelegramApiCredentials } from "../core/telegram-user/Credentials";
 import { resolvePopupStatus, type PopupStatus } from "./SiteStatus";
 
 const statusCard = document.querySelector<HTMLElement>("#status-card");
@@ -12,26 +19,63 @@ const statusSite = document.querySelector<HTMLElement>("#status-site");
 const statusHost = document.querySelector<HTMLElement>("#status-host");
 const statusDescription = document.querySelector<HTMLElement>("#status-description");
 const openSettings = document.querySelector<HTMLButtonElement>("#open-settings");
+const diagnosticsRows = document.querySelector<HTMLElement>("#diagnostics-rows");
 
 void init();
+
+/**
+ * Shows the installed version next to the tagline so bug reports include it.
+ */
+function applyExtensionVersion(): void {
+    const element = document.querySelector<HTMLElement>("#popup-version");
+
+    if (element) {
+        element.textContent = t("popupVersion", getExtensionVersion());
+    }
+}
 
 /**
  * Reads the active tab and renders the site status on popup open.
  */
 async function init(): Promise<void> {
     applyStaticI18n();
+    applyExtensionVersion();
     openSettings?.addEventListener("click", openOptionsPage);
 
     const url = await getActiveTabUrl();
     let configReady = false;
 
     try {
-        configReady = isConfigReady(await loadConfig());
+        const config = await loadConfig();
+
+        configReady = isConfigReady(config);
+        renderDiagnostics(config);
     } catch (err) {
         console.error("[popup] could not load config: %O", err);
     }
 
     renderStatus(resolvePopupStatus(url, configReady));
+}
+
+/**
+ * Renders the redacted diagnostics panel. Credentials are only checked for presence.
+ */
+async function renderDiagnostics(config: Awaited<ReturnType<typeof loadConfig>>): Promise<void> {
+    let credentialsConfigured = false;
+
+    try {
+        credentialsConfigured = await hasTelegramApiCredentials();
+    } catch (err) {
+        console.error("[popup] could not check credentials: %O", err);
+    }
+
+    const diagnostics = buildExtensionDiagnostics({
+        version: getExtensionVersion(),
+        credentialsConfigured,
+        config
+    });
+
+    renderDiagnosticRows(diagnosticsRows, toDiagnosticRows(diagnostics));
 }
 
 /**
@@ -62,6 +106,14 @@ function applyStaticI18n(): void {
 
         if (key) {
             element.textContent = t(key);
+        }
+    }
+
+    for (const element of Array.from(document.querySelectorAll<HTMLElement>("[data-i18n-title]"))) {
+        const key = element.dataset.i18nTitle;
+
+        if (key) {
+            element.title = t(key);
         }
     }
 }
@@ -109,33 +161,6 @@ function renderStatus(status: PopupStatus): void {
     if (statusSite && statusHost) {
         statusSite.hidden = !status.host;
         statusHost.textContent = host;
-    }
-
-    highlightCurrentSite(status);
-}
-
-/**
- * Marks the supported-site chip that matches the active tab.
- */
-function highlightCurrentSite(status: PopupStatus): void {
-    let currentSite: string | undefined;
-
-    if (status.site?.id === SocialPlatformId.X) {
-        currentSite = "x";
-    } else if (status.site?.id === SocialPlatformId.FACEBOOK) {
-        currentSite = "facebook";
-    } else if (status.site?.id === SocialPlatformId.TIKTOK) {
-        currentSite = "tiktok";
-    } else if (status.site?.id === SocialPlatformId.E621) {
-        currentSite = "e621";
-    } else if (status.site?.id === SocialPlatformId.INSTAGRAM) {
-        currentSite = "instagram";
-    } else if (status.site?.id === SocialPlatformId.FURAFINITY) {
-        currentSite = "furaffinity";
-    }
-
-    for (const chip of Array.from(document.querySelectorAll<HTMLElement>(".site-chip"))) {
-        chip.classList.toggle("site-chip--current", chip.dataset.site === currentSite);
     }
 }
 

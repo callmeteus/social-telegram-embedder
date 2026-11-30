@@ -3,25 +3,16 @@
         "message": "Social Telegram Embedder"
     },
     "extDescription": {
-        "message": "Embute posts de redes sociais em canais do Telegram com mídia rica. Funciona no X/Twitter, no Facebook, no Instagram, no TikTok, no e621 e no FurAffinity."
-    },
-    "siteTikTok": {
-        "message": "TikTok"
-    },
-    "siteE621": {
-        "message": "e621"
-    },
-    "siteInstagram": {
-        "message": "Instagram"
-    },
-    "siteFuraffinity": {
-        "message": "FurAffinity"
+        "message": "Embute posts de redes sociais no Telegram com mídia rica."
     },
     "optionsPageTitle": {
         "message": "Social Telegram Embedder - Configurações"
     },
+    "optionsHomeTitle": {
+        "message": "Voltar para a página inicial"
+    },
     "optionsSubtitle": {
-        "message": "Para onde vão os posts que você envia do X, do Facebook, do Instagram, do TikTok, do e621 e do FurAffinity."
+        "message": "Escolha para onde vão os posts que você envia das redes sociais."
     },
     "optionsBotSection": {
         "message": "Bot do Telegram"
@@ -30,7 +21,7 @@
         "message": "Token do @BotFather"
     },
     "optionsBotTokenPlaceholder": {
-        "message": "123456789:ABC..."
+        "message": "123456789:ABC…"
     },
     "optionsValidateToken": {
         "message": "Validar token"
@@ -765,7 +756,7 @@
         "message": "Comece por um. Você pode adicionar outros depois."
     },
     "optionsSetupSubtitle": {
-        "message": "Escolha como os posts vão do X, do Facebook, do Instagram, do TikTok, do e621 ou do FurAffinity para o Telegram."
+        "message": "Escolha como os posts das redes sociais chegam ao Telegram."
     },
     "optionsSetupAccountTitle": {
         "message": "Sua conta do Telegram"
@@ -929,10 +920,7 @@
         "message": "Não disponível neste site"
     },
     "popupStatusUnsupportedDescription": {
-        "message": "A extensão funciona apenas no X, no Facebook, no Instagram, no TikTok, no e621 e no FurAffinity."
-    },
-    "popupSupportedSites": {
-        "message": "Funciona em"
+        "message": "Os botões de envio não estão disponíveis neste site."
     },
     "popupOpenSettings": {
         "message": "Abrir configurações"
@@ -984,5 +972,35 @@
     },
     "optionsHideRecentChatsDescription": {
         "message": "Mostra apenas os destinos fixados e sua lista de chats no seletor."
+    },
+    "diagnosticsTitle": {
+        "message": "Diagnóstico"
+    },
+    "diagnosticsDescription": {
+        "message": "Compartilhe estes dados ao relatar um problema. Nenhuma chave ou token é exibido."
+    },
+    "diagnosticsVersion": {
+        "message": "Versão"
+    },
+    "diagnosticsCredentials": {
+        "message": "Chaves do app salvas"
+    },
+    "diagnosticsAccount": {
+        "message": "Conta do Telegram conectada"
+    },
+    "diagnosticsBots": {
+        "message": "Bots do Telegram"
+    },
+    "diagnosticsChannels": {
+        "message": "Destinos"
+    },
+    "diagnosticsYes": {
+        "message": "Sim"
+    },
+    "diagnosticsNo": {
+        "message": "Não"
+    },
+    "popupVersion": {
+        "message": "Versão $1"
     }
 }

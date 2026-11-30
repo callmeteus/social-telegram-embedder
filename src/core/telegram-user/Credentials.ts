@@ -54,6 +54,18 @@ export async function loadTelegramApiCredentials(): Promise<TelegramApiCredentia
 }
 
 /**
+ * Returns true when valid app credentials are saved locally. Used by the UI for
+ * diagnostics without reading or exposing the secret values themselves.
+ */
+export async function hasTelegramApiCredentials(): Promise<boolean> {
+    try {
+        return (await loadTelegramApiCredentials()) !== null;
+    } catch {
+        return false;
+    }
+}
+
+/**
  * Persists credentials in storage.local (this device only).
  */
 export async function saveTelegramApiCredentials(credentials: TelegramApiCredentials): Promise<void> {

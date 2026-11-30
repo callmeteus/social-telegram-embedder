@@ -98,6 +98,22 @@ export function getExtensionManifest(): chrome.runtime.Manifest {
 }
 
 /**
+ * Returns the version declared in the extension manifest, or "unknown" when
+ * the manifest is unavailable (for example in a dev preview outside an extension).
+ */
+export function getExtensionVersion(): string {
+    try {
+        const manifest = getExtensionManifest();
+
+        return typeof manifest.version === "string" && manifest.version
+            ? manifest.version
+            : "unknown";
+    } catch {
+        return "unknown";
+    }
+}
+
+/**
  * Opens the extension options page.
  */
 export async function openOptionsPage(): Promise<void> {

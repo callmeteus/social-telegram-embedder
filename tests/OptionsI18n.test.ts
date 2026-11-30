@@ -5,7 +5,17 @@ import ptBrMessages from "../_locales/pt_BR/messages.json";
 const PreferenceMessageKeys = [
     "optionsPreferencesTitle",
     "optionsHideRecentChatsLabel",
-    "optionsHideRecentChatsDescription"
+    "optionsHideRecentChatsDescription",
+    "diagnosticsTitle",
+    "diagnosticsDescription",
+    "diagnosticsVersion",
+    "diagnosticsCredentials",
+    "diagnosticsAccount",
+    "diagnosticsBots",
+    "diagnosticsChannels",
+    "diagnosticsYes",
+    "diagnosticsNo",
+    "popupVersion"
 ] as const;
 
 describe.each([

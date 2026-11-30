@@ -13,7 +13,6 @@ import {
     findActionBar,
     findShareButton,
     findShareInsertAnchor,
-    findTweetPostRootFromActionBar,
     INJECTED_ACTION_BAR_ATTR,
     INJECTED_POST_ATTR,
     resolveActionSlot,
@@ -39,6 +38,7 @@ import {
     readXContentHiddenMediaCount
 } from "./TimelineMedia";
 import { buildXContentArticleSnapshot, extractXContentArticleCaption } from "./XPostSnapshot";
+import { resolveXSendTarget, type XSendTarget } from "./SendTarget";
 import type { SocialPostSnapshot } from "../../types";
 
 /**
@@ -79,8 +79,7 @@ function injectStandaloneActionBars(root: ParentNode): void {
             continue;
         }
 
-        const postRoot = findTweetPostRootFromActionBar(actionBar);
-        injectIntoActionBar(actionBar, postUrl, postRoot ?? undefined);
+        injectIntoActionBar(actionBar, postUrl);
     }
 }
 
@@ -121,7 +120,7 @@ function injectIntoActionBar(
         return false;
     }
 
-    const buttonSlot = buildSendButtonSlot(actionBar, postUrl, markContainer);
+    const buttonSlot = buildSendButtonSlot(actionBar, postUrl);
 
     if (!buttonSlot) {
         return false;
@@ -136,8 +135,7 @@ function injectIntoActionBar(
 
 function buildSendButtonSlot(
     actionBar: Element,
-    postUrl: string,
-    tweetArticle?: Element
+    postUrl: string
 ): HTMLElement | null {
     const referenceButton = findShareButton(actionBar)
         ?? actionBar.querySelector('[data-testid="bookmark"]')
@@ -158,7 +156,7 @@ function buildSendButtonSlot(
     const button = referenceButton.cloneNode(true) as HTMLButtonElement;
 
     prepareClonedActionButton(button);
-    wireSendButton(button, postUrl, tweetArticle);
+    wireSendButton(button, postUrl);
 
     slot.appendChild(button);
     slot.classList.add("x2tg-send-button-slot", "x2tg-send-button-slot--x");
@@ -211,23 +209,25 @@ function replaceButtonIcon(button: HTMLButtonElement): void {
     }
 }
 
-function wireSendButton(
-    button: HTMLButtonElement,
-    postUrl: string,
-    tweetArticle?: Element
-): void {
+function wireSendButton(button: HTMLButtonElement, fallbackPostUrl?: string): void {
     button.addEventListener("click", (event) => {
         event.preventDefault();
         event.stopPropagation();
-        void handleSendClick(button, postUrl, tweetArticle, button.closest('[role="group"]') ?? undefined);
+
+        const target = resolveXSendTarget(button, fallbackPostUrl);
+
+        if (!target) {
+            showToast(t("configureExtension"), "error");
+            return;
+        }
+
+        void handleSendClick(button, target);
     });
 }
 
 async function handleSendClick(
     button: HTMLButtonElement,
-    postUrl: string,
-    tweetArticle?: Element,
-    actionBar?: Element
+    target: XSendTarget
 ): Promise<void> {
     if (!isExtensionContextValid()) {
         showToast(t("extensionContextInvalidated"), "info");
@@ -242,7 +242,7 @@ async function handleSendClick(
         return;
     }
 
-    const postRoot = tweetArticle ?? (actionBar ? findTweetPostRootFromActionBar(actionBar) : null);
+    const { postUrl, postRoot, actionBar } = target;
     const draftText = postRoot instanceof Element ? extractXContentArticleCaption(postRoot) : "";
 
     const openChannelPicker = (pendingSnapshot?: SocialPostSnapshot) => {
@@ -257,7 +257,7 @@ async function handleSendClick(
     };
 
     if (isXContentPhotoViewerContext()) {
-        const viewerSnapshot = buildXContentPhotoViewerSnapshot(window.location, document, actionBar);
+        const viewerSnapshot = buildXContentPhotoViewerSnapshot(window.location, document, actionBar ?? undefined);
         openChannelPicker(viewerSnapshot ?? undefined);
         return;
     }

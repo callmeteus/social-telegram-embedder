@@ -187,11 +187,12 @@
 }
 
 .account-qr {
+    --x2tg-qr-background: #ffffff;
     width: 200px;
     margin-bottom: var(--x2tg-space-4);
     padding: var(--x2tg-space-2);
     border-radius: var(--x2tg-radius-md);
-    background: #ffffff;
+    background: var(--x2tg-qr-background);
     box-shadow: 0 6px 20px var(--x2tg-shadow);
 }
 
