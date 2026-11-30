@@ -36,6 +36,9 @@ export function installChromeDevShim(): void {
     globalThis.chrome = {
         runtime: {
             id: DEV_RUNTIME_ID,
+            getManifest(): { version: string } {
+                return { version: "dev" };
+            },
             connect: createDevAccountPort
         },
         i18n: {

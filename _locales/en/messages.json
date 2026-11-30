@@ -3,25 +3,16 @@
         "message": "Social Telegram Embedder"
     },
     "extDescription": {
-        "message": "Embed social posts in Telegram channels with rich media. Works on X/Twitter, Facebook, Instagram, TikTok, e621 and FurAffinity."
-    },
-    "siteTikTok": {
-        "message": "TikTok"
-    },
-    "siteE621": {
-        "message": "e621"
-    },
-    "siteInstagram": {
-        "message": "Instagram"
-    },
-    "siteFuraffinity": {
-        "message": "FurAffinity"
+        "message": "Embed social posts in Telegram with rich media."
     },
     "optionsPageTitle": {
         "message": "Social Telegram Embedder - Settings"
     },
+    "optionsHomeTitle": {
+        "message": "Back to home"
+    },
     "optionsSubtitle": {
-        "message": "Where the posts you send from X, Facebook, Instagram, TikTok, e621 and FurAffinity go."
+        "message": "Choose where the posts you send from social sites go."
     },
     "optionsBotSection": {
         "message": "Telegram bot"
@@ -30,7 +21,7 @@
         "message": "@BotFather token"
     },
     "optionsBotTokenPlaceholder": {
-        "message": "123456789:ABC..."
+        "message": "123456789:ABC…"
     },
     "optionsValidateToken": {
         "message": "Validate token"
@@ -765,7 +756,7 @@
         "message": "Start with one. You can add more later."
     },
     "optionsSetupSubtitle": {
-        "message": "Choose how posts go from X, Facebook, Instagram, TikTok, e621 or FurAffinity to Telegram."
+        "message": "Choose how posts from social sites reach Telegram."
     },
     "optionsSetupAccountTitle": {
         "message": "Your Telegram account"
@@ -929,10 +920,7 @@
         "message": "Not available on this site"
     },
     "popupStatusUnsupportedDescription": {
-        "message": "The extension works on X, Facebook, Instagram, TikTok, e621 and FurAffinity only."
-    },
-    "popupSupportedSites": {
-        "message": "Works on"
+        "message": "The send buttons are not available on this site."
     },
     "popupOpenSettings": {
         "message": "Open settings"
@@ -984,5 +972,35 @@
     },
     "optionsHideRecentChatsDescription": {
         "message": "Show only pinned destinations and your chat list in the picker."
+    },
+    "diagnosticsTitle": {
+        "message": "Diagnostics"
+    },
+    "diagnosticsDescription": {
+        "message": "Share these details when reporting a problem. No keys or tokens are shown."
+    },
+    "diagnosticsVersion": {
+        "message": "Version"
+    },
+    "diagnosticsCredentials": {
+        "message": "App keys saved"
+    },
+    "diagnosticsAccount": {
+        "message": "Telegram account connected"
+    },
+    "diagnosticsBots": {
+        "message": "Telegram bots"
+    },
+    "diagnosticsChannels": {
+        "message": "Destinations"
+    },
+    "diagnosticsYes": {
+        "message": "Yes"
+    },
+    "diagnosticsNo": {
+        "message": "No"
+    },
+    "popupVersion": {
+        "message": "Version $1"
     }
 }

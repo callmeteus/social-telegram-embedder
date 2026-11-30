@@ -17,7 +17,7 @@
             </span>
             <div class="popup__heading">
                 <h1 class="popup__title" data-i18n="extName">Social Telegram Embedder</h1>
-                <p class="popup__tagline" data-i18n="popupTagline">Send social posts to Telegram</p>
+                <p class="popup__tagline"><span data-i18n="popupTagline">Send social posts to Telegram</span> · <span id="popup-version"></span></p>
             </div>
         </header>
 
@@ -55,38 +55,8 @@
             <p id="status-description" class="status-card__description"></p>
         </section>
 
-        <section class="sites" aria-labelledby="sites-title">
-            <h2 id="sites-title" class="sites__title" data-i18n="popupSupportedSites">Works on</h2>
-            <ul class="sites__list">
-                <li class="site-chip" data-site="x">
-                    <span class="site-chip__dot" aria-hidden="true"></span>
-                    <span>X</span>
-                </li>
-                <li class="site-chip" data-site="facebook">
-                    <span class="site-chip__dot" aria-hidden="true"></span>
-                    <span>Facebook</span>
-                </li>
-                <li class="site-chip" data-site="tiktok">
-                    <span class="site-chip__dot" aria-hidden="true"></span>
-                    <span data-i18n="siteTikTok">TikTok</span>
-                </li>
-                <li class="site-chip" data-site="e621">
-                    <span class="site-chip__dot" aria-hidden="true"></span>
-                    <span data-i18n="siteE621">e621</span>
-                </li>
-                <li class="site-chip" data-site="instagram">
-                    <span class="site-chip__dot" aria-hidden="true"></span>
-                    <span data-i18n="siteInstagram">Instagram</span>
-                </li>
-                <li class="site-chip" data-site="furaffinity">
-                    <span class="site-chip__dot" aria-hidden="true"></span>
-                    <span data-i18n="siteFuraffinity">FurAffinity</span>
-                </li>
-            </ul>
-        </section>
-
         <footer class="popup__footer">
-            <button id="open-settings" type="button" class="settings-button">
+            <button id="open-settings" type="button" class="settings-button" data-i18n-title="popupSettingsHint" title="Opens in a new tab">
                 <span class="settings-button__icon" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M12.2 2 13 5.1a7 7 0 0 1 1.7.7l2.9-1.3 2.2 3.8-2.2 2a7 7 0 0 1 0 2l2.2 2-2.2 3.8-2.9-1.3a7 7 0 0 1-1.7.7L13 21h-4.4l-.8-3.1a7 7 0 0 1-1.7-.7L3.2 17.5 1 13.7l2.2-2a7 7 0 0 1 0-2L1 7.7 3.2 3.9l2.9 1.3a7 7 0 0 1 1.7-.7L8.6 2Z"></path>
@@ -102,8 +72,13 @@
                     </svg>
                 </span>
             </button>
-            <p class="popup__hint" data-i18n="popupSettingsHint">Opens in a new tab</p>
         </footer>
+
+        <details class="diagnostics" id="diagnostics">
+            <summary class="diagnostics__summary" data-i18n="diagnosticsTitle">Diagnostics</summary>
+            <p class="diagnostics__description" data-i18n="diagnosticsDescription">Share these details when reporting a problem. No keys or tokens are shown.</p>
+            <div class="diagnostics__rows" id="diagnostics-rows"></div>
+        </details>
     </main>
 
     <script src="popup.js"></script>

@@ -27,7 +27,8 @@ function getMessage(name: string, substitutions?: string | string[]): string {
 Object.assign(globalThis, {
     chrome: {
         runtime: {
-            id: "test-extension-id"
+            id: "test-extension-id",
+            getManifest: () => ({ version: "test-version" })
         },
         i18n: {
             getMessage,

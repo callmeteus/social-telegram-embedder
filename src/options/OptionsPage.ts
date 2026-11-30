@@ -1,13 +1,16 @@
-import { storage } from "../core/extension/BrowserApi";
+import { getExtensionVersion, storage } from "../core/extension/BrowserApi";
 import { initBotConnectionEditor, type BotConnectionEditor } from "./BotConnectionEditor";
 import { renderConnectionsList } from "./ConnectionsList";
 import { formatOptionsRoute, OptionsView, parseOptionsRoute, type OptionsRoute } from "./OptionsRoute";
 import { initSetupWizard, SetupPath, type SetupWizardControls } from "./SetupWizard";
 import { initTelegramAccountSection, type TelegramAccountSectionControls } from "./TelegramAccountSection";
+import { buildExtensionDiagnostics, toDiagnosticRows } from "../core/diagnostics/ExtensionDiagnostics";
+import { renderDiagnosticRows } from "../core/diagnostics/renderDiagnosticRows";
 import { applyOptionsPageI18n } from "../core/i18n/ApplyOptionsPageI18n";
 import { t } from "../core/i18n/I18n";
 import { createConnectionId } from "../core/storage/Connections";
 import { loadConfig, saveHideRecentChats } from "../core/storage/Storage";
+import { hasTelegramApiCredentials } from "../core/telegram-user/Credentials";
 import { SendConnectionType, type ExtensionConfig } from "../core/types/Config";
 
 const connectionsView = document.getElementById("connections-view") as HTMLElement;
@@ -17,6 +20,9 @@ const hideRecentChatsSwitch = document.getElementById("hide-recent-chats") as HT
 const accountSection = document.getElementById("account-section") as HTMLElement;
 const botSection = document.getElementById("bot-section") as HTMLElement;
 const subtitle = document.querySelector<HTMLElement>(".page__subtitle");
+const versionLabel = document.getElementById("options-version") as HTMLElement;
+const diagnosticsView = document.getElementById("diagnostics-view") as HTMLElement;
+const diagnosticsRows = document.getElementById("diagnostics-rows") as HTMLElement;
 
 let config: ExtensionConfig | null = null;
 let current: OptionsRoute = { view: OptionsView.LIST };
@@ -29,6 +35,7 @@ void init();
 async function init(): Promise<void> {
     applyToolbarPopupLayoutIfNeeded();
     applyOptionsPageI18n();
+    versionLabel.textContent = t("popupVersion", getExtensionVersion());
 
     setupWizard = initSetupWizard({
         onChoose: (path) => navigate({
@@ -40,6 +47,7 @@ async function init(): Promise<void> {
     botEditor = initBotConnectionEditor({ onRemoved: () => navigate({ view: OptionsView.LIST }, { force: true }) });
     accountSectionControls = initTelegramAccountSection({ onLoggedOut: () => navigate({ view: OptionsView.LIST }, { force: true }) });
 
+    document.getElementById("options-home")?.addEventListener("click", () => navigateHome());
     document.getElementById("connections-add")?.addEventListener("click", () => navigate({ view: OptionsView.ADD }));
     hideRecentChatsSwitch.addEventListener("click", () => {
         const enabled = hideRecentChatsSwitch.getAttribute("aria-checked") !== "true";
@@ -84,10 +92,32 @@ async function refreshConfig(): Promise<void> {
         view: connection.type === SendConnectionType.TELEGRAM_BOT ? OptionsView.BOT : OptionsView.ACCOUNT,
         connectionId: connection.id
     }));
+    await renderDiagnostics(config);
 
     if (current.view === OptionsView.LIST || current.view === OptionsView.ADD) {
         applyVisibility();
     }
+}
+
+/**
+ * Refreshes the redacted diagnostics panel using the latest config and local credentials.
+ */
+async function renderDiagnostics(currentConfig: ExtensionConfig): Promise<void> {
+    let credentialsConfigured = false;
+
+    try {
+        credentialsConfigured = await hasTelegramApiCredentials();
+    } catch (err) {
+        console.error("[options] could not check credentials: %O", err);
+    }
+
+    const diagnostics = buildExtensionDiagnostics({
+        version: getExtensionVersion(),
+        credentialsConfigured,
+        config: currentConfig
+    });
+
+    renderDiagnosticRows(diagnosticsRows, toDiagnosticRows(diagnostics));
 }
 
 /**
@@ -97,6 +127,17 @@ function navigate(route: OptionsRoute, options: { force?: boolean } = {}): void 
     if (show(route, options)) {
         history.pushState(null, "", formatOptionsRoute(route));
     }
+}
+
+/**
+ * Returns to the home view from any detail screen.
+ */
+function navigateHome(): void {
+    if (current.view === OptionsView.LIST) {
+        return;
+    }
+
+    navigate({ view: OptionsView.LIST }, { force: true });
 }
 
 /**
@@ -147,6 +188,7 @@ function applyVisibility(): void {
 
     connectionsView.hidden = !onList;
     preferencesView.hidden = !onList;
+    diagnosticsView.hidden = !onList;
     setupWizard?.setVisible(onChooser, hasConnections);
     botSection.hidden = current.view !== OptionsView.BOT;
     accountSection.hidden = current.view !== OptionsView.ACCOUNT;

@@ -13,10 +13,11 @@
 <body>
     <main class="page">
         <header class="page__header">
-            <h1 class="page__title" data-i18n="extName">Social Telegram Embedder</h1>
+            <button id="options-home" type="button" class="page__title page__title--link" data-i18n="extName" data-i18n-title="optionsHomeTitle" title="Back to home">Social Telegram Embedder</button>
             <p class="page__subtitle" data-i18n="optionsSubtitle">
                 Configure your bot and channels.
             </p>
+            <p class="page__version" id="options-version"></p>
         </header>
 
         <section id="connections-view" class="send-channels" aria-labelledby="connections-title" hidden>
@@ -41,6 +42,12 @@
                     <span class="preference__description" data-i18n="optionsHideRecentChatsDescription">Show only pinned destinations and your chat list in the picker.</span>
                 </span>
             </div>
+        </section>
+
+        <section id="diagnostics-view" class="card card--diagnostics" aria-labelledby="diagnostics-title">
+            <h2 id="diagnostics-title" class="card__title" data-i18n="diagnosticsTitle">Diagnostics</h2>
+            <p class="hint" data-i18n="diagnosticsDescription">Share these details when reporting a problem. No keys or tokens are shown.</p>
+            <div class="diagnostics__rows" id="diagnostics-rows"></div>
         </section>
 
         <section id="setup-wizard" class="setup-wizard" aria-labelledby="setup-wizard-title" hidden>
@@ -158,7 +165,7 @@
             <div class="bot-token-row">
                 <label class="field field--grow" for="bot-token">
                     <span class="field__label" data-i18n="optionsBotTokenLabel">@BotFather token</span>
-                    <input id="bot-token" class="field__input" type="password" autocomplete="off" data-i18n-placeholder="optionsBotTokenPlaceholder" placeholder="123456789:ABC...">
+                    <input id="bot-token" class="field__input" type="password" autocomplete="off" data-i18n-placeholder="optionsBotTokenPlaceholder" placeholder="123456789:ABC…">
                 </label>
                 <button id="test-bot" type="button" class="btn btn--primary btn--sm bot-token-row__action" data-i18n="optionsValidateToken">Validate token</button>
             </div>
