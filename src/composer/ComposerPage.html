@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Composer</title>
+    <link rel="stylesheet" href="composer.css">
+</head>
+<body>
+    <main id="composer-root" class="composer" aria-live="polite">
+        <section class="composer-splash">
+            <span class="composer-splash__mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 2 11 13"></path>
+                    <path d="M22 2 15 22l-4-9-9-4Z"></path>
+                </svg>
+            </span>
+            <h1 class="composer-splash__title">Composer</h1>
+            <p class="composer-loading" data-loading-step>Loading composer…</p>
+            <div class="composer-splash__bar" aria-hidden="true"><span></span></div>
+            <p class="composer-splash__hint">Writing once, publishing everywhere</p>
+        </section>
+    </main>
+    <script src="composer.js"></script>
+</body>
+</html>

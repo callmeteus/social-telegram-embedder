@@ -1002,5 +1002,461 @@
     },
     "popupVersion": {
         "message": "Version $1"
+    },
+    "composerTitle": {
+        "message": "Composer"
+    },
+    "composerSubtitle": {
+        "message": "Write once, publish everywhere."
+    },
+    "composerStepContent": {
+        "message": "Content"
+    },
+    "composerStepChannels": {
+        "message": "Channels"
+    },
+    "composerStepReview": {
+        "message": "Review"
+    },
+    "composerBack": {
+        "message": "Back"
+    },
+    "composerNext": {
+        "message": "Next"
+    },
+    "composerPublish": {
+        "message": "Fill channels"
+    },
+    "composerDockSummary": {
+        "message": "$1 destinations in $2 channels"
+    },
+    "composerSharedContent": {
+        "message": "Shared content"
+    },
+    "composerSharedContentHint": {
+        "message": "Each channel adapts this text automatically"
+    },
+    "composerTextPlaceholder": {
+        "message": "Write your post"
+    },
+    "composerSharedMedia": {
+        "message": "Shared media"
+    },
+    "composerMediaNote": {
+        "message": "Channels with their own media replace the shared one."
+    },
+    "composerAddMedia": {
+        "message": "Add media"
+    },
+    "composerRemoveMedia": {
+        "message": "Remove media"
+    },
+    "composerRemoveChannel": {
+        "message": "Remove channel"
+    },
+    "composerAddChannel": {
+        "message": "Add channel"
+    },
+    "composerNoHiddenChannels": {
+        "message": "No hidden channels"
+    },
+    "composerNoChannels": {
+        "message": "No channel selected"
+    },
+    "composerTextFor": {
+        "message": "Text for $1"
+    },
+    "composerAdaptedText": {
+        "message": "Adapted automatically"
+    },
+    "composerCustomText": {
+        "message": "Custom text"
+    },
+    "composerRestoreText": {
+        "message": "Restore automatic"
+    },
+    "composerPrivacy": {
+        "message": "Privacy"
+    },
+    "composerPrivacyFixed": {
+        "message": "Defined by the account or chat"
+    },
+    "composerStickers": {
+        "message": "Story stickers"
+    },
+    "composerStickersHint": {
+        "message": "Drag to place, release near guides to snap"
+    },
+    "composerMediaStory": {
+        "message": "Story media"
+    },
+    "composerMediaChannel": {
+        "message": "Channel media"
+    },
+    "composerMediaOwn": {
+        "message": "Own media"
+    },
+    "composerMediaShared": {
+        "message": "Using shared media"
+    },
+    "composerUseSharedMedia": {
+        "message": "Use shared media"
+    },
+    "composerPreview": {
+        "message": "Preview"
+    },
+    "composerChatChannel": {
+        "message": "channel"
+    },
+    "composerChatGroup": {
+        "message": "group"
+    },
+    "composerChatBot": {
+        "message": "bot"
+    },
+    "composerChatPrivate": {
+        "message": "private chat"
+    },
+    "composerStickerLink": {
+        "message": "Link"
+    },
+    "composerStickerMention": {
+        "message": "Mention"
+    },
+    "composerStickerHashtag": {
+        "message": "Hashtag"
+    },
+    "composerStickerPlace": {
+        "message": "Location"
+    },
+    "composerStickerTitle": {
+        "message": "Title (optional)"
+    },
+    "composerStickerUrl": {
+        "message": "https://…"
+    },
+    "composerStickerAddress": {
+        "message": "Address (optional)"
+    },
+    "composerStickerCoordinates": {
+        "message": "lat,lng"
+    },
+    "composerStickerTelegramPost": {
+        "message": "https://t.me/channel/123"
+    },
+    "composerErrorEmptyContent": {
+        "message": "Write something first"
+    },
+    "composerErrorTooLong": {
+        "message": "Text is too long"
+    },
+    "composerErrorTooManyMedia": {
+        "message": "Too many media items"
+    },
+    "composerErrorMediaTooLarge": {
+        "message": "This file is too large"
+    },
+    "composerErrorMediaReadFailed": {
+        "message": "Could not read this file"
+    },
+    "composerProgressPrepared": {
+        "message": "Preparing $1"
+    },
+    "composerProgressStory": {
+        "message": "Sending story"
+    },
+    "composerHintStoryMedia": {
+        "message": "Story needs exactly $1 media item"
+    },
+    "composerHintTooLong": {
+        "message": "Longer than $1 characters"
+    },
+    "composerHintNearLimit": {
+        "message": "Close to the $1 character limit"
+    },
+    "composerHintMarkdown": {
+        "message": "This network does not render markdown"
+    },
+    "composerHintLinkReach": {
+        "message": "Links reduce reach here"
+    },
+    "composerHintLinkNotClickable": {
+        "message": "Links are not clickable here"
+    },
+    "composerHintHashtags": {
+        "message": "Use $1 to $2 hashtags"
+    },
+    "composerHintNeedsMedia": {
+        "message": "This channel needs media"
+    },
+    "composerHintTooManyMedia": {
+        "message": "At most $1 media items"
+    },
+    "composerHintManualAudience": {
+        "message": "Choose the friend list on the site"
+    },
+    "composerHintTelegramGood": {
+        "message": "Telegram renders bold and links"
+    },
+    "composerErrorPublish": {
+        "message": "Could not start publishing"
+    },
+    "composerPublishing": {
+        "message": "Filling channels"
+    },
+    "composerResultOk": {
+        "message": "Done"
+    },
+    "composerResultPartial": {
+        "message": "Finished with issues"
+    },
+    "composerResultPublished": {
+        "message": "Published"
+    },
+    "composerResultPrefilled": {
+        "message": "Waiting for you on the site"
+    },
+    "composerEmptyTitle": {
+        "message": "No networks connected"
+    },
+    "composerEmptyText": {
+        "message": "Connect a Telegram channel or add a social profile to start."
+    },
+    "composerReviewTitle": {
+        "message": "Review"
+    },
+    "composerReviewNote": {
+        "message": "Social networks open filled for you to confirm."
+    },
+    "composerChannelTelegram": {
+        "message": "Telegram"
+    },
+    "composerChannelTelegramStory": {
+        "message": "Telegram"
+    },
+    "composerChannelX": {
+        "message": "X"
+    },
+    "composerChannelFacebook": {
+        "message": "Facebook"
+    },
+    "composerChannelFacebookStory": {
+        "message": "Facebook"
+    },
+    "composerChannelInstagram": {
+        "message": "Instagram"
+    },
+    "composerChannelInstagramStory": {
+        "message": "Instagram"
+    },
+    "privacyPublic": {
+        "message": "Public"
+    },
+    "privacyContacts": {
+        "message": "Contacts"
+    },
+    "privacyCloseFriends": {
+        "message": "Close friends"
+    },
+    "privacyFriends": {
+        "message": "Friends"
+    },
+    "privacyFriendsExcept": {
+        "message": "Friends except…"
+    },
+    "privacyFriendsSpecific": {
+        "message": "Specific friends…"
+    },
+    "privacyOnlyMe": {
+        "message": "Only me"
+    },
+    "composerStickerUnsupported": {
+        "message": "Sticker not supported here"
+    },
+    "composerStickerInvalidUrl": {
+        "message": "Use a https link"
+    },
+    "composerStickerInvalidMention": {
+        "message": "Invalid mention"
+    },
+    "composerStickerInvalidHashtag": {
+        "message": "Invalid hashtag"
+    },
+    "composerStickerMissingPlace": {
+        "message": "Name the place"
+    },
+    "composerStickerInvalidCoordinates": {
+        "message": "Use lat,lng"
+    },
+    "composerStickerInvalidTelegramPost": {
+        "message": "Use a t.me post link"
+    },
+    "composerChangeMarkdownKept": {
+        "message": "Keeps markdown"
+    },
+    "composerChangeMarkdownRemoved": {
+        "message": "Removed markdown"
+    },
+    "composerChangeLinkKept": {
+        "message": "Keeps link"
+    },
+    "composerChangeLinkMoved": {
+        "message": "Link goes to the first comment"
+    },
+    "composerChangeLinkRemoved": {
+        "message": "Removed link from text"
+    },
+    "composerChangeTruncated": {
+        "message": "Shortened to fit"
+    },
+    "composerChangeHashtagsCapped": {
+        "message": "Capped hashtags"
+    },
+    "composerChangeHashtagsRemoved": {
+        "message": "Removed hashtags"
+    },
+    "siteNotOpen": {
+        "message": "Could not open the site"
+    },
+    "siteTimeout": {
+        "message": "The site did not answer in time"
+    },
+    "siteLayoutChanged": {
+        "message": "The site layout changed, fill the rest by hand"
+    },
+    "siteMediaFailed": {
+        "message": "Could not attach the media"
+    },
+    "siteMediaUnsupported": {
+        "message": "This media cannot be sent to the site"
+    },
+    "siteStoryUnavailable": {
+        "message": "Story composer not found"
+    },
+    "siteUnsupportedNetwork": {
+        "message": "Network not supported yet"
+    },
+    "siteTestUnsupported": {
+        "message": "Test is not available for social profiles"
+    },
+    "optionsSocialTitle": {
+        "message": "Social profiles"
+    },
+    "optionsSocialDescription": {
+        "message": "Profiles and pages used by the composer. Publishing uses the account already logged in on the site."
+    },
+    "optionsSocialNetwork": {
+        "message": "Network"
+    },
+    "optionsSocialLabel": {
+        "message": "Name"
+    },
+    "optionsSocialUrl": {
+        "message": "Profile URL"
+    },
+    "optionsSocialKind": {
+        "message": "Type"
+    },
+    "optionsSocialKindProfile": {
+        "message": "Profile"
+    },
+    "optionsSocialKindPage": {
+        "message": "Page"
+    },
+    "optionsSocialAdd": {
+        "message": "Add profile"
+    },
+    "optionsSocialRemove": {
+        "message": "Remove"
+    },
+    "optionsSocialEmpty": {
+        "message": "No social profile yet"
+    },
+    "composerLinkForComment": {
+        "message": "Link to post as the first comment"
+    },
+    "composerCopy": {
+        "message": "Copy"
+    },
+    "composerCopied": {
+        "message": "Copied"
+    },
+    "composerLoadingSettings": {
+        "message": "Loading settings…"
+    },
+    "composerLoadingChats": {
+        "message": "Loading chats…"
+    },
+    "composerBuilding": {
+        "message": "Building the composer…"
+    },
+    "composerPrivacyChannel": {
+        "message": "Channel audience"
+    },
+    "composerChooseDestinations": {
+        "message": "Choose destinations ( selected)"
+    },
+    "composerSearchDestinations": {
+        "message": "Search chats"
+    },
+    "composerNoDestinations": {
+        "message": "No destination selected"
+    },
+    "composerFilterAll": {
+        "message": "All"
+    },
+    "composerFilterChannel": {
+        "message": "Channels"
+    },
+    "composerFilterGroup": {
+        "message": "Groups"
+    },
+    "composerFilterPrivate": {
+        "message": "Private chats"
+    },
+    "composerFilterBot": {
+        "message": "Bots"
+    },
+    "composerNoResults": {
+        "message": "No results"
+    },
+    "composerRemoveDestination": {
+        "message": "Remove destination"
+    },
+    "composerChatProfile": {
+        "message": "profile"
+    },
+    "reloadExtensionCommand": {
+        "message": "Reload the extension after a build"
+    },
+    "composerItalic": {
+        "message": "Italic"
+    },
+    "composerUnderline": {
+        "message": "Underline"
+    },
+    "composerStrike": {
+        "message": "Strikethrough"
+    },
+    "composerSpoiler": {
+        "message": "Spoiler"
+    },
+    "composerCode": {
+        "message": "Code"
+    },
+    "composerPre": {
+        "message": "Code block"
+    },
+    "composerQuote": {
+        "message": "Quote"
+    },
+    "composerLink": {
+        "message": "Link"
+    },
+    "composerClearFormatting": {
+        "message": "Clear formatting"
+    },
+    "composerApplyLink": {
+        "message": "Apply"
     }
 }

@@ -164,6 +164,13 @@ describe("caption draft and override", () => {
         expect(sanitizeCaptionHtml('<a href="javascript:alert(1)">bad</a>')).toBe("bad");
     });
 
+    it("keeps Telegram rich tags and drops unknown ones", () => {
+        const html = '<b>b</b><i>i</i><u>u</u><s>s</s><span class="tg-spoiler">x</span><code>c</code><pre>p</pre><blockquote>q</blockquote><foo>drop</foo>';
+
+        expect(sanitizeCaptionHtml(html))
+            .toBe('<b>b</b><i>i</i><u>u</u><s>s</s><tg-spoiler>x</tg-spoiler><code>c</code><pre>p</pre><blockquote>q</blockquote>drop');
+    });
+
     it("renders and serializes author links in the editor", () => {
         const host = document.createElement("div");
 

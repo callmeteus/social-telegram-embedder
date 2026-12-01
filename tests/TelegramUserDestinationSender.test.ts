@@ -65,11 +65,11 @@ describe("TelegramUserDestinationSender", () => {
         const client = createFakeTelegramUserClient();
         const sender = new TelegramUserDestinationSender(client, Peer);
 
-        await sender.sendSocialPost(post([photo(0)]), undefined, undefined, true);
+        await sender.sendSocialPost(post([photo(0)]), { hasSpoiler: true });
 
         expect(client.sendMedia.mock.calls[0]?.[5]).toBe(true);
 
-        await sender.sendSocialPost(post([photo(1), photo(2)]), undefined, undefined, true);
+        await sender.sendSocialPost(post([photo(1), photo(2)]), { hasSpoiler: true });
 
         expect(client.sendMediaGroup.mock.calls[0]?.[5]).toBe(true);
     });
@@ -86,7 +86,7 @@ describe("TelegramUserDestinationSender", () => {
     it("leaves text-only sends unchanged when caption above is requested", async () => {
         const client = createFakeTelegramUserClient();
 
-        await new TelegramUserDestinationSender(client, Peer).sendSocialPost(post([]), undefined, undefined, true);
+        await new TelegramUserDestinationSender(client, Peer).sendSocialPost(post([]), { hasSpoiler: true });
 
         expect(client.sendText.mock.calls[0]).toHaveLength(3);
         expect(client.sendMedia).not.toHaveBeenCalled();
@@ -103,7 +103,7 @@ describe("TelegramUserDestinationSender", () => {
         });
 
         const result = await new TelegramUserDestinationSender(client, Peer)
-            .sendSocialPost(post([{ kind: "photo", url: "https://example.com/a.jpg" }]), progress);
+            .sendSocialPost(post([{ kind: "photo", url: "https://example.com/a.jpg" }]), { onProgress: progress });
 
         expect(result).toEqual({ ok: true });
         expect(fetchMock).toHaveBeenCalledTimes(1);

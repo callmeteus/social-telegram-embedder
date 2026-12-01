@@ -1,3 +1,5 @@
+import type { SocialNetworkId } from "./SocialNetwork";
+
 /** Kinds of Telegram chats reachable from the user account. */
 export enum TelegramPeerKind {
     USER = "USER",
@@ -11,7 +13,9 @@ export enum DestinationRefType {
     /** A channel configured on the options page (bot or webhook based). */
     CHANNEL = "CHANNEL",
     /** A live chat of a connected Telegram user account. */
-    TELEGRAM_PEER = "TELEGRAM_PEER"
+    TELEGRAM_PEER = "TELEGRAM_PEER",
+    /** A social profile or page published through the browser session. */
+    SOCIAL_PROFILE = "SOCIAL_PROFILE"
 }
 
 /** Points to a channel configured on the options page. */
@@ -34,8 +38,17 @@ export interface TelegramPeerDestinationRef {
     topicId?: number;
 }
 
+/** Points to a social profile or page configured on the options page. */
+export interface SocialProfileDestinationRef {
+    type: DestinationRefType.SOCIAL_PROFILE;
+    network: SocialNetworkId;
+    profileId: string;
+    /** Title snapshot so recents render before the config loads. */
+    title: string;
+}
+
 /** Any destination a post can be sent to. */
-export type DestinationRef = ChannelDestinationRef | TelegramPeerDestinationRef;
+export type DestinationRef = ChannelDestinationRef | TelegramPeerDestinationRef | SocialProfileDestinationRef;
 
 /** A destination used recently, newest first in the config. */
 export interface RecentDestination {
@@ -58,6 +71,10 @@ export const MaxDestinationsPerSend = 10;
 export function getDestinationRefKey(ref: DestinationRef): string {
     if (ref.type === DestinationRefType.CHANNEL) {
         return `channel:${ref.channelId}`;
+    }
+
+    if (ref.type === DestinationRefType.SOCIAL_PROFILE) {
+        return `social:${ref.network}:${ref.profileId}`;
     }
 
     const base = `peer:${ref.connectionId}:${ref.peerId}`;

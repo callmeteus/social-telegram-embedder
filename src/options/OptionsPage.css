@@ -717,3 +717,36 @@ html.x2tg-options--popup .bot-token-row__action {
         justify-content: flex-end;
     }
 }
+
+.social-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    align-items: end;
+    margin: 12px 0;
+}
+
+.social-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.social-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border: 1px solid #22303d;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, .02);
+}
+
+.social-row__name { font-weight: 600; }
+
+.social-row__meta { color: #93a7bb; font-size: 12px; }
+
+.social-row__remove { margin-left: auto; }
