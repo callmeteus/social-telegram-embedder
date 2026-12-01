@@ -5,6 +5,7 @@ export const SendStalledMessage = "SEND_STALLED";
  * Thrown when a send makes no progress for longer than the allowed idle window.
  */
 export class SendStalledError extends Error {
+    /** Creates the error for the given idle window. */
     public constructor(idleMs: number) {
         super(`${SendStalledMessage}: no progress for ${idleMs} ms`);
         this.name = "SendStalledError";

@@ -1,7 +1,12 @@
 import { normalizeWhitespace } from "./PostTextUtils";
 
+/** Selector for the Facebook author name of a post. */
 export const FB_PROFILE_NAME_SELECTOR = '[data-ad-rendering-role="profile_name"]';
+
+/** Attribute marking a post that already received the send button. */
 export const INJECTED_POST_ATTR = "data-x2tg-fb-injected";
+
+/** Attribute marking a post whose action bar already received the button. */
 export const INJECTED_ACTION_BAR_ATTR = "data-x2tg-fb-action-bar-injected";
 
 const REEL_SHARE_ARIA_LABELS = ["Compartilhar", "Share"];

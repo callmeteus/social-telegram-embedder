@@ -1,5 +1,10 @@
+/** Selector for an X post article, covering timeline and detail layouts. */
 export const X_POST_ARTICLE_SELECTOR = 'article[data-testid="tweet"], article[role="article"]';
+
+/** Attribute marking a post that already received the send button. */
 export const INJECTED_POST_ATTR = "data-x2tg-injected";
+
+/** Attribute marking a post whose action bar already received the button. */
 export const INJECTED_ACTION_BAR_ATTR = "data-x2tg-action-bar-injected";
 
 /**

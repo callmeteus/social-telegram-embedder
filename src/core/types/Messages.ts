@@ -74,6 +74,7 @@ export interface ChannelPhotoResponse {
     dataUrl: string | null;
 }
 
+/** Every message the service worker can receive from an extension page or content script. */
 export type RuntimeMessage =
     | SendPostMessage
     | PublishCrossPostMessage

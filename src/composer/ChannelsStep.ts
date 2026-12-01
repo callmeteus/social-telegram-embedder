@@ -64,6 +64,7 @@ export class ChannelsStep {
     private query = "";
     private kindFilter = "all";
 
+    /** Creates the channels step for a composer model. */
     public constructor(
         private readonly model: ComposerModel,
         private readonly options: ChannelsStepOptions

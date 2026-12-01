@@ -10,8 +10,10 @@ import { publishToSite } from "./SitePublishBridge";
  * It never publishes: the user confirms on the site.
  */
 export class SocialSiteDestinationSender implements DestinationSender {
+    /** Creates a sender for one social profile. */
     public constructor(private readonly profile: SocialProfileConnection) {}
 
+    /** Pre-fills the site composer with the post, media, audience and stickers. */
     public sendSocialPost(post: OutboundPost, options: SendSocialPostOptions = {}): Promise<SendResult> {
         return publishToSite({
             profile: this.profile,
@@ -23,6 +25,7 @@ export class SocialSiteDestinationSender implements DestinationSender {
         });
     }
 
+    /** Pre-fills the site composer with a link only. */
     public sendLink(url: string): Promise<SendResult> {
         return publishToSite({
             profile: this.profile,
@@ -32,6 +35,7 @@ export class SocialSiteDestinationSender implements DestinationSender {
         });
     }
 
+    /** Social profiles cannot send a test message. */
     public sendTestMessage(): Promise<SendResult> {
         return Promise.resolve({
             ok: false,

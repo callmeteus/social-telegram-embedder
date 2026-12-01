@@ -1,6 +1,8 @@
 import { preferTwitterLargeMediaUrl } from "../../../core/media/TwitterMediaUrl";
 import { buildSocialPostText, SocialCaptionAuthorStyle } from "../../../core/telegram/SocialCaption";
 import { buildTelegramCaption } from "../../../core/telegram/Caption";
+
+/** Author and status identifiers of a tweet. */
 export interface FixupxTweetIdentity {
     username: string;
     statusId: string;
@@ -229,6 +231,9 @@ function xProfileUrl(handle: string | null | undefined): string | undefined {
     return screenName ? `https://x.com/${encodeURIComponent(screenName)}` : undefined;
 }
 
+/**
+ * Builds the caption text for a tweet, including retweet attribution.
+ */
 export function buildTweetPostText(tweet: FxTwitterApiTweet): string {
     const retweet = tweet.retweet;
     const authorHandle = readFxTwitterAuthorHandle(tweet.author);

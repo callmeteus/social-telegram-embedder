@@ -183,6 +183,9 @@ export function extractReelPostUrl(
         ?? extractPostUrlFromElement(snapshotRoot);
 }
 
+/**
+ * Reads a Facebook post, reel or watch URL from the links inside a post.
+ */
 export function extractPostUrlFromElement(root: Element): string | null {
     const selectors = [
         'a[href*="/posts/pfbid"]',

@@ -131,6 +131,7 @@ class DestinationPickerView {
     private readonly keyHandler = (event: KeyboardEvent): void => this.handleKey(event);
     private readonly outsideClickHandler = (event: MouseEvent): void => this.handleOutsideClick(event);
 
+    /** Builds the picker overlay and starts listening for keys and outside clicks. */
     public constructor(options: DestinationPickerOptions) {
         this.options = options;
         this.pinned = options.config.pinnedDestinations;
@@ -276,6 +277,7 @@ class DestinationPickerView {
         }, 0);
     }
 
+    /** Closes the picker, its account connections, drag handling and caption editor. */
     public destroy(): void {
         this.accounts.close();
         this.reorder.destroy();
