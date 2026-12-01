@@ -20,6 +20,22 @@ export interface ResolvedDestination {
     error?: string;
 }
 
+/** One destination of a shared send loop. */
+export interface PublishRunnerTarget {
+    ref: DestinationRef;
+    /** Resolves the sender and its label right before the send. */
+    resolve(): Promise<ResolvedDestination>;
+    /** Sends with the resolved sender. */
+    send(sender: DestinationSender, onProgress?: SendProgressCallback): Promise<SendResult>;
+}
+
+/** Inputs of the shared loop used by every multi-destination send. */
+export interface PublishRunnerOptions {
+    targets: PublishRunnerTarget[];
+    onProgress?: SendProgressCallback;
+    sleep(ms: number): Promise<void>;
+}
+
 /** Side effects of a multi-destination send; injected for tests. */
 export interface MultiDestinationSendDeps {
     resolveDestination(ref: DestinationRef): Promise<ResolvedDestination>;
@@ -72,27 +88,20 @@ export function dedupeDestinationRefs(raw: unknown): DestinationRef[] {
 }
 
 /**
- * Sends one post to every destination in order. Media is downloaded once and reused,
- * consecutive sends from the same Telegram account are spaced out, a FLOOD_WAIT skips the
- * remaining sends of that account, and one failure never cancels the rest.
+ * Runs every target in order. Consecutive sends from the same Telegram account are spaced out,
+ * a FLOOD_WAIT skips the remaining sends of that account, and one failure never cancels the rest.
  */
-export async function sendToDestinations(
-    params: MultiDestinationSendParams,
-    deps: MultiDestinationSendDeps
-): Promise<MultiDestinationSendResult> {
-    const { destinations, onProgress } = params;
-    const isMulti = destinations.length > 1;
-    const post = isMulti && params.post && params.post.media.length > 0
-        ? await deps.prefetchMedia(params.post, onProgress)
-        : params.post;
+export async function runPublishTargets(options: PublishRunnerOptions): Promise<MultiDestinationSendResult> {
+    const { targets, onProgress } = options;
+    const isMulti = targets.length > 1;
     const outcomes: DestinationSendOutcome[] = [];
     const succeeded: DestinationRef[] = [];
     const floodWaits = new Map<string, number>();
 
-    for (let index = 0; index < destinations.length; index++) {
-        const ref = destinations[index];
-        const accountId = ref.type === DestinationRefType.TELEGRAM_PEER ? ref.connectionId : null;
-        const resolved = await deps.resolveDestination(ref);
+    for (let index = 0; index < targets.length; index++) {
+        const target = targets[index];
+        const accountId = target.ref.type === DestinationRefType.TELEGRAM_PEER ? target.ref.connectionId : null;
+        const resolved = await target.resolve();
         const floodWaitSeconds = accountId !== null ? floodWaits.get(accountId) : undefined;
 
         if (floodWaitSeconds !== undefined) {
@@ -112,35 +121,69 @@ export async function sendToDestinations(
         const destinationProgress: SendProgressCallback | undefined = onProgress && isMulti
             ? (update) => onProgress({
                 ...update,
-                message: t("progressDestinationPrefix", [String(index + 1), String(destinations.length), resolved.label, update.message])
+                message: t("progressDestinationPrefix", [String(index + 1), String(targets.length), resolved.label, update.message])
             })
             : onProgress;
 
-        const result: SendResult = post
-            ? await params.platform.sendPost(resolved.sender, post, destinationProgress, params.captionHtml, params.hasSpoiler, params.captionAbove)
-            : await resolved.sender.sendLink(params.normalizedUrl);
+        const result = await target.send(resolved.sender, destinationProgress);
 
-        outcomes.push({ label: resolved.label, ok: result.ok, error: result.ok ? undefined : result.error });
+        outcomes.push({
+            label: resolved.label,
+            ok: result.ok,
+            error: result.ok ? undefined : result.error,
+            state: result.state,
+            privacyApplied: result.privacyApplied,
+            stickersApplied: result.stickersApplied
+        });
 
         if (result.ok) {
-            succeeded.push(ref);
+            succeeded.push(target.ref);
         } else
         if (result.floodWaitSeconds !== undefined && accountId !== null) {
             floodWaits.set(accountId, result.floodWaitSeconds);
             console.debug("[send] flood wait %ds, skipping remaining destinations of account %s", result.floodWaitSeconds, accountId);
         }
 
-        const next = destinations[index + 1];
-        const nextSameAccount = accountId !== null && next?.type === DestinationRefType.TELEGRAM_PEER && next.connectionId === accountId;
+        const next = targets[index + 1];
+        const nextSameAccount = accountId !== null
+            && next?.ref.type === DestinationRefType.TELEGRAM_PEER
+            && next.ref.connectionId === accountId;
 
         if (nextSameAccount && !floodWaits.has(accountId)) {
-            await deps.sleep(TelegramUserSendDelayMs);
+            await options.sleep(TelegramUserSendDelayMs);
         }
     }
 
-    console.debug("[send] %d of %d destinations succeeded", succeeded.length, destinations.length);
+    console.debug("[send] %d of %d destinations succeeded", succeeded.length, targets.length);
 
     return { result: summarizeOutcomes(outcomes), succeeded };
+}
+
+/**
+ * Sends one social post to every destination in order. Media is downloaded once and reused.
+ */
+export async function sendToDestinations(
+    params: MultiDestinationSendParams,
+    deps: MultiDestinationSendDeps
+): Promise<MultiDestinationSendResult> {
+    const { destinations, onProgress } = params;
+    const isMulti = destinations.length > 1;
+    const post = isMulti && params.post && params.post.media.length > 0
+        ? await deps.prefetchMedia(params.post, onProgress)
+        : params.post;
+    const targets: PublishRunnerTarget[] = destinations.map((ref) => ({
+        ref,
+        resolve: () => deps.resolveDestination(ref),
+        send: (sender, destinationProgress) => post
+            ? params.platform.sendPost(sender, post, destinationProgress, params.captionHtml, params.hasSpoiler, params.captionAbove)
+            : sender.sendLink(params.normalizedUrl)
+    }));
+
+    return runPublishTargets({
+        targets,
+        onProgress,
+        sleep: (ms) => deps.sleep(ms)
+    });
 }
 
 /**
