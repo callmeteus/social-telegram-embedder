@@ -141,8 +141,23 @@ describe("telegramHtmlToFormattedText", () => {
             .toEqual({ text: "Ana & Bia said <hi>", bold: [{ offset: 0, length: 9 }] });
     });
 
-    it("strips unknown tags and ignores empty or unclosed bold", () => {
-        expect(telegramHtmlToFormattedText("<i>x</i><b></b> y <b>z")).toEqual({ text: "x y z", bold: [] });
+    it("strips unknown tags and ignores empty bold", () => {
+        expect(telegramHtmlToFormattedText("<foo>x</foo><b></b> y")).toEqual({ text: "x y", bold: [] });
+    });
+
+    it("parses every rich formatting range", () => {
+        const result = telegramHtmlToFormattedText('<b>a</b><i>b</i><u>c</u><s>d</s><tg-spoiler>e</tg-spoiler><code>f</code><pre>g</pre><blockquote>h</blockquote><a href="https://x.test">i</a>');
+
+        expect(result.text).toBe("abcdefghi");
+        expect(result.bold).toEqual([{ offset: 0, length: 1 }]);
+        expect(result.italic).toEqual([{ offset: 1, length: 1 }]);
+        expect(result.underline).toEqual([{ offset: 2, length: 1 }]);
+        expect(result.strike).toEqual([{ offset: 3, length: 1 }]);
+        expect(result.spoiler).toEqual([{ offset: 4, length: 1 }]);
+        expect(result.code).toEqual([{ offset: 5, length: 1 }]);
+        expect(result.pre).toEqual([{ offset: 6, length: 1 }]);
+        expect(result.blockquote).toEqual([{ offset: 7, length: 1 }]);
+        expect(result.links).toEqual([{ offset: 8, length: 1, url: "https://x.test" }]);
     });
 
     it("uses UTF-16 offsets for emoji", () => {

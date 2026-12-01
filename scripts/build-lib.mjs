@@ -47,6 +47,7 @@ export const entries = [
     { in: "src/content/InstagramVideoMapBootstrap.ts", out: "instagram-video-map-bootstrap" },
     { in: "src/injected/InstagramVideoMap.ts", out: "instagram-video-map" },
     { in: "src/options/OptionsPage.ts", out: "options" },
+    { in: "src/composer/ComposerPage.ts", out: "composer" },
     { in: "src/popup/Popup.ts", out: "popup" }
 ];
 
@@ -68,6 +69,8 @@ export const staticAssetPaths = [
     join(root, "src/options/SendChannels.css"),
     join(root, "src/options/TelegramAccountSection.css"),
     join(root, "src/options/SetupWizard.css"),
+    join(root, "src/composer/ComposerPage.html"),
+    join(root, "src/composer/ComposerPage.css"),
     join(root, "src/popup/Popup.html"),
     join(root, "src/popup/Popup.css"),
     join(root, "src/content/styles/content.css"),
@@ -107,6 +110,8 @@ async function copyStaticAssetsOnce() {
     await copyFileWithRetry(join(root, "src/options/SendChannels.css"), join(output, "send-channels.css"));
     await copyFileWithRetry(join(root, "src/options/TelegramAccountSection.css"), join(output, "account.css"));
     await copyFileWithRetry(join(root, "src/options/SetupWizard.css"), join(output, "setup.css"));
+    await copyFileWithRetry(join(root, "src/composer/ComposerPage.html"), join(output, "composer.html"));
+    await copyFileWithRetry(join(root, "src/composer/ComposerPage.css"), join(output, "composer.css"));
     await copyFileWithRetry(join(root, "src/popup/Popup.html"), join(output, "popup.html"));
     await copyFileWithRetry(join(root, "src/popup/Popup.css"), join(output, "popup.css"));
     await copyFileWithRetry(join(root, "src/content/styles/content.css"), join(output, "content.css"));

@@ -3,56 +3,108 @@ import { escapeTelegramHtml } from "./SocialCaption";
 /** Telegram's hard limit for a photo/video caption, in visible characters. */
 export const TelegramCaptionLimit = 1024;
 
-const BLOCK_END_PATTERN = /<\/(?:div|p|li|h[1-6]|blockquote)\s*>/gi;
+const BLOCK_END_PATTERN = /<\/(?:div|p|li|h[1-6])\s*>/gi;
 const LINE_BREAK_PATTERN = /<br\s*\/?>/gi;
 const DROPPED_BLOCK_PATTERN = /<(script|style|noscript|template|iframe|object)\b[^>]*>[\s\S]*?<\/\1\s*>/gi;
 const DROPPED_TAG_PATTERN = /<(?:script|style|noscript|template|iframe|object|embed)\b[^>]*\/?>/gi;
-const TAG_PATTERN = /^<[^>]*>$/;
+const TAG_TOKEN_PATTERN = /(<[^>]*>)/;
 const ANY_TAG_PATTERN = /<[^>]*>/g;
-const LINK_OPEN_PATTERN = /^<a\s+href="(https?:\/\/[^"]+)"\s*>$/i;
-const LINK_CLOSE_PATTERN = /^<\/a\s*>$/i;
-const INLINE_TAG_SPLIT = /(<b>|<\/b>|<a\s+href="[^"]*">|<\/a>)/gi;
 
-/**
- * Normalizes the inline tags Telegram accepts in captions: bold and safe HTTP links.
- *
- * @param token - Raw tag token from the caption HTML.
- * @returns The normalized tag, or null when the tag must be dropped.
- */
-function normalizeInlineTag(token: string): string | null {
-    if (/^<b>$/i.test(token)) {
-        return "<b>";
-    }
+/** Tags Telegram renders, normalized to lowercase names. */
+type InlineTagName = "b" | "i" | "u" | "s" | "code" | "pre" | "blockquote" | "tg-spoiler" | "a";
 
-    if (/^<\/b>$/i.test(token)) {
-        return "</b>";
-    }
+/** One normalized opening or closing tag. */
+interface InlineTag {
+    name: InlineTagName;
+    open: boolean;
+    html: string;
+}
 
-    const link = token.match(LINK_OPEN_PATTERN);
+const ALIASES: Record<string, InlineTagName> = {
+    b: "b",
+    strong: "b",
+    i: "i",
+    em: "i",
+    u: "u",
+    ins: "u",
+    s: "s",
+    strike: "s",
+    del: "s",
+    code: "code",
+    pre: "pre",
+    blockquote: "blockquote",
+    "tg-spoiler": "tg-spoiler"
+};
 
-    if (link) {
-        return `<a href="${link[1]}">`;
-    }
-
-    if (LINK_CLOSE_PATTERN.test(token)) {
-        return "</a>";
-    }
-
-    return null;
+function closingHtml(name: InlineTagName): string {
+    return name === "a" ? "</a>" : `</${name}>`;
 }
 
 /**
- * Returns the closing tag matching an inline tag.
+ * Normalizes a tag Telegram understands, or null when it must be dropped.
  */
-function closingTag(tag: string): string {
-    return tag === "<b>" ? "</b>" : "</a>";
+export function normalizeInlineTag(token: string): InlineTag | null {
+    const raw = token.trim();
+
+    if (!raw.startsWith("<")) {
+        return null;
+    }
+
+    const lower = raw.toLowerCase();
+
+    if (lower.startsWith("<a ")) {
+        const href = raw.match(/href\s*=\s*"([^"]*)"/i)?.[1];
+
+        return href && /^https?:\/\//i.test(href)
+            ? { name: "a", open: true, html: `<a href="${href}">` }
+            : null;
+    }
+
+    if (lower === "</a>") {
+        return { name: "a", open: false, html: "</a>" };
+    }
+
+    if (lower.startsWith("<span")) {
+        return /tg-spoiler/i.test(raw)
+            ? { name: "tg-spoiler", open: true, html: "<tg-spoiler>" }
+            : null;
+    }
+
+    if (lower === "</span>") {
+        return { name: "tg-spoiler", open: false, html: "</tg-spoiler>" };
+    }
+
+    const close = lower.match(/^<\/([a-z-]+)\s*>$/);
+
+    if (close) {
+        const name = ALIASES[close[1]];
+
+        return name ? { name, open: false, html: closingHtml(name) } : null;
+    }
+
+    const open = lower.match(/^<([a-z-]+)(\s[^>]*)?>$/);
+
+    if (!open) {
+        return null;
+    }
+
+    const name = ALIASES[open[1]];
+
+    if (!name) {
+        return null;
+    }
+
+    if (name === "tg-spoiler") {
+        return { name, open: true, html: "<tg-spoiler>" };
+    }
+
+    return { name, open: true, html: `<${name}>` };
 }
 
 /**
- * Keeps the caption HTML that Telegram understands: escaped text, `<b>` ranges, `<a href>` links
- * and line breaks. Everything else is dropped and inline tags are balanced.
- *
- * Shared by the content script (editor output) and the service worker (untrusted messages).
+ * Keeps the caption HTML Telegram understands, dropping everything else.
+ * Allowed: bold, italic, underline, strikethrough, spoiler, code, pre,
+ * blockquote, http links and line breaks.
  */
 export function sanitizeCaptionHtml(html: string, maxLength: number = TelegramCaptionLimit): string {
     if (!html) {
@@ -76,8 +128,8 @@ export function truncateCaptionHtml(html: string, maxLength: number = TelegramCa
         return "";
     }
 
-    const tokens = html.split(INLINE_TAG_SPLIT);
-    const openTags: string[] = [];
+    const tokens = html.split(TAG_TOKEN_PATTERN);
+    const openTags: InlineTagName[] = [];
     let visible = 0;
     let output = "";
 
@@ -86,23 +138,19 @@ export function truncateCaptionHtml(html: string, maxLength: number = TelegramCa
             continue;
         }
 
-        if (TAG_PATTERN.test(token)) {
+        if (token.startsWith("<")) {
             const tag = normalizeInlineTag(token);
 
             if (!tag) {
                 continue;
             }
 
-            output += tag;
-
-            if (tag === "<b>" || tag.startsWith("<a ")) {
-                openTags.push(tag);
-            } else if (openTags.length > 0) {
-                const expected = tag === "</b>" ? "<b>" : "<a";
-
-                if (openTags[openTags.length - 1]?.startsWith(expected)) {
-                    openTags.pop();
-                }
+            if (tag.open) {
+                openTags.push(tag.name);
+                output += tag.html;
+            } else if (openTags[openTags.length - 1] === tag.name) {
+                openTags.pop();
+                output += tag.html;
             }
 
             continue;
@@ -126,10 +174,10 @@ export function truncateCaptionHtml(html: string, maxLength: number = TelegramCa
     }
 
     while (openTags.length > 0) {
-        const tag = openTags.pop();
+        const name = openTags.pop();
 
-        if (tag) {
-            output += closingTag(tag);
+        if (name) {
+            output += closingHtml(name);
         }
     }
 
@@ -137,11 +185,11 @@ export function truncateCaptionHtml(html: string, maxLength: number = TelegramCa
 }
 
 /**
- * Drops attributes, unknown tags and unbalanced inline ranges.
+ * Drops unknown tags and unbalanced inline ranges.
  */
 function balanceInlineTags(html: string): string {
-    const tokens = html.split(/(<[^>]*>)/);
-    const openTags: string[] = [];
+    const tokens = html.split(TAG_TOKEN_PATTERN);
+    const openTags: InlineTagName[] = [];
     let output = "";
 
     for (const token of tokens) {
@@ -149,37 +197,34 @@ function balanceInlineTags(html: string): string {
             continue;
         }
 
-        if (TAG_PATTERN.test(token)) {
-            const tag = normalizeInlineTag(token);
-
-            if (!tag) {
-                continue;
-            }
-
-            if (tag === "<b>" || tag.startsWith("<a ")) {
-                output += tag;
-                openTags.push(tag);
-                continue;
-            }
-
-            const expected = tag === "</b>" ? "<b>" : "<a";
-
-            if (openTags[openTags.length - 1]?.startsWith(expected)) {
-                output += tag;
-                openTags.pop();
-            }
-
+        if (!token.startsWith("<")) {
+            output += token;
             continue;
         }
 
-        output += token;
+        const tag = normalizeInlineTag(token);
+
+        if (!tag) {
+            continue;
+        }
+
+        if (tag.open) {
+            openTags.push(tag.name);
+            output += tag.html;
+            continue;
+        }
+
+        if (openTags[openTags.length - 1] === tag.name) {
+            openTags.pop();
+            output += tag.html;
+        }
     }
 
     while (openTags.length > 0) {
-        const tag = openTags.pop();
+        const name = openTags.pop();
 
-        if (tag) {
-            output += closingTag(tag);
+        if (name) {
+            output += closingHtml(name);
         }
     }
 

@@ -1,7 +1,8 @@
 import { isTwitterTimelinePhotoUrl, preferTwitterLargeMediaUrl } from "../media/TwitterMediaUrl";
 import { resolveTelegramCaption } from "./Caption";
 import { groupSocialMediaForTelegram } from "./MediaBatch";
-import type { FetchedSocialPost, SocialMediaItem } from "../../platforms/types";
+import type { SocialMediaItem } from "../../platforms/types";
+import type { OutboundPost } from "../types/Publish";
 import { t } from "../i18n/I18n";
 import {
     fetchBlobWithProgress,
@@ -99,14 +100,14 @@ export class TelegramClient {
      */
     public async sendSocialPost(
         chatId: string,
-        post: FetchedSocialPost,
+        post: OutboundPost & { embedUrl?: string },
         onProgress?: SendProgressCallback,
         captionHtml?: string,
         hasSpoiler?: boolean,
         captionAbove?: boolean
     ): Promise<SendResult> {
         const normalizedChatId = normalizeTelegramChatId(chatId);
-        const caption = resolveTelegramCaption(captionHtml, post.embedUrl, post.text);
+        const caption = resolveTelegramCaption(captionHtml, post.embedUrl ?? "", post.text);
         const mediaTotal = post.media.length;
 
         if (post.media.length === 0) {

@@ -32,7 +32,7 @@ export interface CaptionEditor {
     destroy(): void;
 }
 
-const BLOCK_TAGS = new Set(["DIV", "P", "LI", "BLOCKQUOTE", "H1", "H2", "H3", "H4", "H5", "H6"]);
+const BLOCK_TAGS = new Set(["DIV", "P", "LI", "H1", "H2", "H3", "H4", "H5", "H6"]);
 
 /**
  * Elements whose content is never caption text. The browser never inserts them, but a paste or a
@@ -223,13 +223,14 @@ export function renderCaptionHtml(element: Element, html: string, maxLength: num
 
 function appendInline(parent: Node, line: string): void {
     const stack: Node[] = [parent];
+    const tokens = line.split(/(<\/?(?:b|i|u|s|code|pre|blockquote|tg-spoiler)>|<a\s+href="[^"]*">|<\/a>)/gi);
 
-    for (const token of line.split(/(<b>|<\/b>|<a href="[^"]*">|<\/a>)/)) {
+    for (const token of tokens) {
         if (!token) {
             continue;
         }
 
-        if (token === "</b>" || token === "</a>") {
+        if (token.startsWith("</")) {
             if (stack.length > 1) {
                 stack.pop();
             }
@@ -237,26 +238,55 @@ function appendInline(parent: Node, line: string): void {
             continue;
         }
 
-        let container = stack[stack.length - 1] ?? parent;
+        const container = createInlineElement(token);
 
-        if (token === "<b>") {
-            container = document.createElement("b");
-        } else if (token.startsWith("<a ")) {
-            const href = token.match(/href="([^"]*)"/)?.[1];
-            const anchor = document.createElement("a");
-
-            if (href) {
-                anchor.setAttribute("href", href);
-            }
-
-            container = anchor;
-        } else {
-            container.appendChild(document.createTextNode(decodeCaptionText(token)));
+        if (container) {
+            stack[stack.length - 1]?.appendChild(container);
+            stack.push(container);
             continue;
         }
 
-        stack[stack.length - 1]?.appendChild(container);
-        stack.push(container);
+        stack[stack.length - 1]?.appendChild(document.createTextNode(decodeCaptionText(token)));
+    }
+}
+
+/**
+ * Builds the DOM element for an allowed caption tag.
+ */
+function createInlineElement(token: string): HTMLElement | null {
+    switch (token.toLowerCase()) {
+        case "<b>":
+            return document.createElement("b");
+        case "<i>":
+            return document.createElement("i");
+        case "<u>":
+            return document.createElement("u");
+        case "<s>":
+            return document.createElement("s");
+        case "<code>":
+            return document.createElement("code");
+        case "<pre>":
+            return document.createElement("pre");
+        case "<blockquote>":
+            return document.createElement("blockquote");
+        case "<tg-spoiler>": {
+            const span = document.createElement("span");
+
+            span.className = "tg-spoiler";
+            return span;
+        }
+        default: {
+            const href = token.match(/href="([^"]*)"/)?.[1];
+
+            if (!href) {
+                return null;
+            }
+
+            const anchor = document.createElement("a");
+
+            anchor.setAttribute("href", href);
+            return anchor;
+        }
     }
 }
 
@@ -306,6 +336,34 @@ function serializeNode(node: Node): string {
 
     if (node.tagName === "B" || node.tagName === "STRONG") {
         return inner.trim() ? `<b>${inner}</b>` : inner;
+    }
+
+    if (node.tagName === "I" || node.tagName === "EM") {
+        return inner.trim() ? `<i>${inner}</i>` : inner;
+    }
+
+    if (node.tagName === "U" || node.tagName === "INS") {
+        return inner.trim() ? `<u>${inner}</u>` : inner;
+    }
+
+    if (node.tagName === "S" || node.tagName === "STRIKE" || node.tagName === "DEL") {
+        return inner.trim() ? `<s>${inner}</s>` : inner;
+    }
+
+    if (node.tagName === "CODE") {
+        return inner.trim() ? `<code>${inner}</code>` : inner;
+    }
+
+    if (node.tagName === "PRE") {
+        return inner.trim() ? `<pre>${inner}</pre>` : inner;
+    }
+
+    if (node.tagName === "BLOCKQUOTE") {
+        return inner.trim() ? `<blockquote>${inner}</blockquote>` : inner;
+    }
+
+    if (node.tagName === "SPAN" && node.classList.contains("tg-spoiler")) {
+        return inner.trim() ? `<tg-spoiler>${inner}</tg-spoiler>` : inner;
     }
 
     if (node.tagName === "A") {

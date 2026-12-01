@@ -1,4 +1,6 @@
 import type { DestinationRef, RecentDestination } from "./DestinationRef";
+import type { SocialNetworkId } from "./SocialNetwork";
+import type { SocialProfileKind } from "./Publish";
 
 /** Messaging services that can receive posts. */
 export enum DestinationProvider {
@@ -64,8 +66,21 @@ export interface DiscordDestinationChannel extends BaseDestinationChannel {
 /** Any destination channel, discriminated by `provider`. */
 export type DestinationChannel = TelegramDestinationChannel | DiscordDestinationChannel;
 
+/**
+ * A social profile or page the user connected through the browser session.
+ * No credentials are stored: publishing reuses the account already logged in on the site.
+ */
+export interface SocialProfileConnection {
+    id: string;
+    network: SocialNetworkId;
+    label: string;
+    /** Public profile or page URL, used to open the right site. */
+    profileUrl: string;
+    kind: SocialProfileKind;
+}
+
 /** Current schema version of the persisted configuration. */
-export const CurrentConfigVersion = 5;
+export const CurrentConfigVersion = 6;
 
 /** Extension settings persisted in chrome.storage.sync. */
 export interface ExtensionConfig {
@@ -73,6 +88,8 @@ export interface ExtensionConfig {
     /** Bots and accounts, in the order shown on the options page. */
     connections: SendConnection[];
     channels: DestinationChannel[];
+    /** Social profiles and pages used by the composer. */
+    socialProfiles: SocialProfileConnection[];
     /** Newest first, capped at MaxRecentDestinations. */
     recentDestinations: RecentDestination[];
     /** Destinations the user pinned to the top of the picker, in pin order. */
@@ -89,6 +106,7 @@ export function createDefaultExtensionConfig(): ExtensionConfig {
         version: CurrentConfigVersion,
         connections: [],
         channels: [],
+        socialProfiles: [],
         recentDestinations: [],
         pinnedDestinations: [],
         hideRecentChats: false

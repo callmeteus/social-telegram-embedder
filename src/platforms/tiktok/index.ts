@@ -26,7 +26,7 @@ export const tiktokPlatform: SocialPlatform = {
         hasSpoiler?: boolean,
         captionAbove?: boolean
     ): Promise<SendResult> {
-        return sender.sendSocialPost(post, onProgress, captionHtml, hasSpoiler, captionAbove);
+        return sender.sendSocialPost(post, { onProgress, captionHtml, hasSpoiler, captionAbove });
     },
     progressMessages: {
         fetching: "progressFetchingPost",

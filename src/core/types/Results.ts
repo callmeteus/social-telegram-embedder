@@ -1,4 +1,5 @@
 import type { DetectedTelegramChannel } from "../telegram/DiscoverChannels";
+import type { PublishOutcomeState } from "./Publish";
 
 /** Result of a Telegram send operation. */
 export interface SendResult {
@@ -6,6 +7,12 @@ export interface SendResult {
     error?: string;
     /** Set when Telegram asked to wait before sending again (seconds). */
     floodWaitSeconds?: number;
+    /** Whether the destination published or is waiting for the user to confirm. */
+    state?: PublishOutcomeState;
+    /** False when the site composer could not apply the requested audience. */
+    privacyApplied?: boolean;
+    /** False when the site composer could not place every sticker. */
+    stickersApplied?: boolean;
 }
 
 /** Outcome for one destination of a send. */
@@ -13,6 +20,9 @@ export interface DestinationSendOutcome {
     label: string;
     ok: boolean;
     error?: string;
+    state?: PublishOutcomeState;
+    privacyApplied?: boolean;
+    stickersApplied?: boolean;
 }
 
 /** Result of SEND_POST: overall status plus one outcome per destination. */
