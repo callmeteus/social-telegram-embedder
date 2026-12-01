@@ -41,6 +41,7 @@ export class PinnedReorder {
     private readonly cancelHandler = (event: PointerEvent): void => this.handleUp(event, false);
     private readonly clickHandler = (event: MouseEvent): void => this.handleClick(event);
 
+    /** Attaches drag handling to the picker list. */
     public constructor(list: HTMLElement, handlers: PinnedReorderHandlers) {
         this.list = list;
         this.handlers = handlers;

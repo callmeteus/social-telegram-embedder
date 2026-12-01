@@ -43,6 +43,7 @@ export interface TelegramUserSessionDeps {
 export class TelegramUserSessionError extends Error {
     public readonly error: TelegramUserError;
 
+    /** Creates the error from the classified Telegram error. */
     public constructor(error: TelegramUserError) {
         super(`[telegram-user] ${error.code}`);
         this.error = error;
@@ -76,6 +77,7 @@ export class TelegramUserSession {
     private holds = 0;
     private idleTimer: ReturnType<typeof setTimeout> | null = null;
 
+    /** Creates the session for one account connection and its dependencies. */
     public constructor(deps: TelegramUserSessionDeps) {
         this.connectionId = deps.connectionId;
         this.deps = deps;

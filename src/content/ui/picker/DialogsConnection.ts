@@ -49,6 +49,7 @@ export class DialogsConnection {
     private closed = false;
     private nextRequestId = 1;
 
+    /** Opens the dialogs port of one account and starts forwarding its messages. */
     public constructor(
         connectionId: string,
         handlers: DialogsConnectionHandlers,

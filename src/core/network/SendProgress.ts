@@ -39,4 +39,5 @@ export interface SendProgressUpdate {
     percent?: number;
 }
 
+/** Progress callback used while sending a social post. */
 export type SendProgressCallback = (update: SendProgressUpdate) => void;

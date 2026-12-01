@@ -44,6 +44,7 @@ interface FeedEntry {
 export class AccountFeeds {
     private readonly entries = new Map<string, FeedEntry>();
 
+    /** Opens a dialogs connection for each account and forwards its events. */
     public constructor(connectionIds: string[], handlers: AccountFeedsHandlers, connect?: DialogsPortFactory) {
         for (const connectionId of connectionIds) {
             const feed: AccountFeed = { connectionId, session: null, dialogs: [], folders: [], done: false, searchResults: [] };
