@@ -21,18 +21,13 @@ import {
 import type { PublishCrossPostMessage, SendPostResult } from "../../core/types";
 import {
     MaxOutboundMedia,
-    PublishOutcomeState,
     type OutboundPost,
     type PublishPrivacy,
     type PublishTarget,
     type StorySticker
 } from "../../core/types/Publish";
-import type { DestinationSendOutcome } from "../../core/types/Results";
-import { SocialNetworkId } from "../../core/types/SocialNetwork";
 import { SocialSiteDestinationSender } from "../publish/SocialSiteDestinationSender";
-
-/** Pause between consecutive sends from the same Telegram account. */
-const PublishUserSendDelayMs = 1500;
+import { runPublishTargets, type PublishRunnerTarget } from "./MultiDestinationSend";
 
 interface PreparedPublishTarget {
     ref: DestinationRef;
@@ -85,9 +80,6 @@ export async function handlePublishCrossPost(message: PublishCrossPostMessage): 
 
     const config = await loadConfig();
     const onProgress = createProgressBroadcaster(message.requestId);
-    const outcomes: DestinationSendOutcome[] = [];
-    const succeeded: DestinationRef[] = [];
-    const floodWaits = new Map<string, number>();
     const prepared = await prepareTargets(config, message, onProgress);
     const accountIds = new Set<string>();
 
@@ -100,72 +92,40 @@ export async function handlePublishCrossPost(message: PublishCrossPostMessage): 
     const releases = Array.from(accountIds, (connectionId) => telegramUserSessions.get(connectionId).acquire());
 
     try {
-        for (let index = 0; index < prepared.length; index++) {
-            const target = prepared[index];
-            const accountId = target.ref.type === DestinationRefType.TELEGRAM_PEER ? target.ref.connectionId : null;
-            const floodWaitSeconds = accountId === null ? undefined : floodWaits.get(accountId);
-
-            if (floodWaitSeconds !== undefined) {
-                outcomes.push({
-                    label: target.label,
-                    ok: false,
-                    error: formatTelegramUserError({ code: TelegramUserErrorCode.FLOOD_WAIT, waitSeconds: floodWaitSeconds })
-                });
-                continue;
-            }
-
-            if (!target.sender) {
-                outcomes.push({ label: target.label, ok: false, error: target.error ?? t("errorDestinationNotSupported") });
-                continue;
-            }
-
-            const progress = prepared.length > 1
-                ? (update: { message: string; percent?: number }) => onProgress?.({
-                    ...update,
-                    message: t("progressDestinationPrefix", [String(index + 1), String(prepared.length), target.label, update.message])
-                })
-                : onProgress;
-
-            const result = await target.sender.sendSocialPost(target.post, {
-                onProgress: progress,
-                captionHtml: target.captionHtml,
-                channelId: target.channelId,
-                privacy: target.privacy,
-                storyStickers: target.stickers
-            });
-
-            outcomes.push({
-                label: target.label,
-                ok: result.ok,
-                error: result.ok ? undefined : result.error,
-                state: result.state,
-                privacyApplied: result.privacyApplied,
-                stickersApplied: result.stickersApplied
-            });
-
-            if (result.ok) {
-                succeeded.push(target.ref);
-            } else if (result.floodWaitSeconds !== undefined && accountId !== null) {
-                floodWaits.set(accountId, result.floodWaitSeconds);
-            }
-
-            const next = prepared[index + 1];
-            const nextSameAccount = accountId !== null
-                && next?.ref.type === DestinationRefType.TELEGRAM_PEER
-                && next.ref.connectionId === accountId;
-
-            if (nextSameAccount && !floodWaits.has(accountId)) {
-                await new Promise((resolve) => setTimeout(resolve, PublishUserSendDelayMs));
-            }
-        }
+        const { result, succeeded } = await runPublishTargets({
+            targets: prepared.map(toRunnerTarget),
+            onProgress,
+            sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+        });
 
         await recordRecentDestinations(succeeded);
-        return summarize(outcomes);
+        return result;
     } finally {
         for (const release of releases) {
             release();
         }
     }
+}
+
+/**
+ * Turns a prepared target into one entry of the shared send loop.
+ */
+function toRunnerTarget(target: PreparedPublishTarget): PublishRunnerTarget {
+    return {
+        ref: target.ref,
+        resolve: async () => ({
+            label: target.label,
+            sender: target.sender,
+            error: target.error
+        }),
+        send: (sender, onProgress) => sender.sendSocialPost(target.post, {
+            onProgress,
+            captionHtml: target.captionHtml,
+            channelId: target.channelId,
+            privacy: target.privacy,
+            storyStickers: target.stickers
+        })
+    };
 }
 
 async function prepareTargets(
@@ -203,6 +163,7 @@ async function prepareTargets(
             }
         } else {
             const resolved = await resolveTelegramSender(config, target.ref);
+
             sender = resolved.sender;
             error = resolved.error;
         }
@@ -305,36 +266,4 @@ function describeRef(config: ExtensionConfig, ref: DestinationRef): string {
     }
 
     return ref.title;
-}
-
-function summarize(outcomes: DestinationSendOutcome[]): SendPostResult {
-    const failures = outcomes.filter((outcome) => !outcome.ok);
-    const prefilled = outcomes.filter((outcome) => outcome.ok && outcome.state === PublishOutcomeState.PREFILLED).length;
-
-    if (outcomes.length === 1) {
-        return {
-            ok: outcomes[0].ok,
-            error: outcomes[0].error,
-            outcomes,
-            state: outcomes[0].state
-        };
-    }
-
-    if (failures.length === 0) {
-        return {
-            ok: true,
-            outcomes,
-            state: prefilled > 0 ? PublishOutcomeState.PREFILLED : PublishOutcomeState.PUBLISHED
-        };
-    }
-
-    return {
-        ok: false,
-        error: t("sentPartialSummary", [
-            String(outcomes.length - failures.length),
-            String(outcomes.length),
-            failures.map((failure) => `${failure.label} (${failure.error ?? t("sendFailed")})`).join("; ")
-        ]),
-        outcomes
-    };
 }
