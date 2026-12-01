@@ -9,9 +9,10 @@ import { renderDiagnosticRows } from "../core/diagnostics/renderDiagnosticRows";
 import { applyOptionsPageI18n } from "../core/i18n/ApplyOptionsPageI18n";
 import { t } from "../core/i18n/I18n";
 import { createConnectionId } from "../core/storage/Connections";
-import { loadConfig, saveHideRecentChats } from "../core/storage/Storage";
+import { loadConfig, removeSocialProfile, saveHideRecentChats, saveSocialProfile } from "../core/storage/Storage";
 import { hasTelegramApiCredentials } from "../core/telegram-user/Credentials";
-import { SendConnectionType, type ExtensionConfig } from "../core/types/Config";
+import { SendConnectionType, type ExtensionConfig, type SocialProfileConnection } from "../core/types/Config";
+import { SocialNetworkId } from "../core/types/SocialNetwork";
 
 const connectionsView = document.getElementById("connections-view") as HTMLElement;
 const connectionsList = document.getElementById("connections-list") as HTMLElement;
@@ -23,6 +24,13 @@ const subtitle = document.querySelector<HTMLElement>(".page__subtitle");
 const versionLabel = document.getElementById("options-version") as HTMLElement;
 const diagnosticsView = document.getElementById("diagnostics-view") as HTMLElement;
 const diagnosticsRows = document.getElementById("diagnostics-rows") as HTMLElement;
+const socialView = document.getElementById("social-view") as HTMLElement;
+const socialList = document.getElementById("social-list") as HTMLElement;
+const socialNetwork = document.getElementById("social-network") as HTMLSelectElement;
+const socialLabel = document.getElementById("social-label") as HTMLInputElement;
+const socialUrl = document.getElementById("social-url") as HTMLInputElement;
+const socialKind = document.getElementById("social-kind") as HTMLSelectElement;
+const socialAdd = document.getElementById("social-add") as HTMLButtonElement;
 
 let config: ExtensionConfig | null = null;
 let current: OptionsRoute = { view: OptionsView.LIST };
@@ -59,6 +67,9 @@ async function init(): Promise<void> {
     });
     document.getElementById("bot-back")?.addEventListener("click", () => navigate({ view: OptionsView.LIST }));
     document.getElementById("account-back")?.addEventListener("click", () => navigate({ view: OptionsView.LIST }));
+    socialAdd?.addEventListener("click", () => {
+        void addSocialProfile();
+    });
 
     window.addEventListener("popstate", () => {
         const route = parseOptionsRoute(window.location.hash);
@@ -93,6 +104,7 @@ async function refreshConfig(): Promise<void> {
         connectionId: connection.id
     }));
     await renderDiagnostics(config);
+    renderSocialProfiles(config);
 
     if (current.view === OptionsView.LIST || current.view === OptionsView.ADD) {
         applyVisibility();
@@ -188,6 +200,7 @@ function applyVisibility(): void {
 
     connectionsView.hidden = !onList;
     preferencesView.hidden = !onList;
+    socialView.hidden = !onList;
     diagnosticsView.hidden = !onList;
     setupWizard?.setVisible(onChooser, hasConnections);
     botSection.hidden = current.view !== OptionsView.BOT;
@@ -223,4 +236,91 @@ function isExtensionToolbarPopup(): boolean {
     }
 
     return window.innerWidth > 0 && window.innerWidth < 560;
+}
+
+/**
+ * Renders the social profiles used by the composer.
+ */
+function renderSocialProfiles(current: ExtensionConfig): void {
+    socialList.replaceChildren();
+
+    if (current.socialProfiles.length === 0) {
+        const empty = document.createElement("li");
+
+        empty.className = "hint";
+        empty.textContent = t("optionsSocialEmpty");
+        socialList.appendChild(empty);
+        return;
+    }
+
+    for (const profile of current.socialProfiles) {
+        const row = document.createElement("li");
+        const name = document.createElement("span");
+        const meta = document.createElement("span");
+        const remove = document.createElement("button");
+
+        row.className = "social-row";
+        name.className = "social-row__name";
+        name.textContent = profile.label;
+        meta.className = "social-row__meta";
+        meta.textContent = `${socialNetworkLabel(profile.network)} · ${t(profile.kind === "page" ? "optionsSocialKindPage" : "optionsSocialKindProfile")}`;
+        remove.type = "button";
+        remove.className = "btn btn--danger btn--sm social-row__remove";
+        remove.textContent = t("optionsSocialRemove");
+        remove.addEventListener("click", () => {
+            void removeSocialProfile(profile.id).then(() => refreshConfig());
+        });
+
+        row.append(name, meta, remove);
+        socialList.appendChild(row);
+    }
+}
+
+/**
+ * Reads the form and saves a new social profile.
+ */
+async function addSocialProfile(): Promise<void> {
+    const label = socialLabel.value.trim();
+
+    if (!label) {
+        socialLabel.focus();
+        return;
+    }
+
+    const profile: SocialProfileConnection = {
+        id: createConnectionId(),
+        network: socialNetworkFromValue(socialNetwork.value),
+        label,
+        profileUrl: socialUrl.value.trim(),
+        kind: socialKind.value === "page" ? "page" : "profile"
+    };
+
+    await saveSocialProfile(profile);
+    socialLabel.value = "";
+    socialUrl.value = "";
+    await refreshConfig();
+}
+
+function socialNetworkFromValue(value: string): SocialNetworkId {
+    if (value === "facebook") {
+        return SocialNetworkId.FACEBOOK;
+    }
+
+    if (value === "instagram") {
+        return SocialNetworkId.INSTAGRAM;
+    }
+
+    return SocialNetworkId.X;
+}
+
+function socialNetworkLabel(network: SocialNetworkId): string {
+    if (network === SocialNetworkId.FACEBOOK) {
+        return "Facebook";
+    }
+
+    if (network === SocialNetworkId.INSTAGRAM) {
+        return "Instagram";
+    }
+
+    return "X";
 }

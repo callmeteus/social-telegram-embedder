@@ -17,6 +17,9 @@ import {
 import { albumCaptionAboveParams, singleMediaCaptionAboveParams } from "./CaptionAboveParams";
 import { t } from "../../core/i18n/I18n";
 import { LegacyAccountConnectionId } from "../../core/storage/Connections";
+import { toTelegramStickerArea } from "../../core/publish/StoryStickerPlacement";
+import { PublishPrivacy, type StorySticker } from "../../core/types/Publish";
+import type { TelegramStoryOptions } from "../../core/telegram-user/TelegramUserClient";
 import type { TelegramApiCredentials } from "../../core/telegram-user/Credentials";
 import {
     DialogListActionType,
@@ -399,6 +402,31 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
         console.debug("[telegram-user] sent album to %d", peerId);
     }
 
+    public async sendStory(
+        file: OutgoingMediaFile,
+        caption?: FormattedText,
+        options: TelegramStoryOptions = {}
+    ): Promise<void> {
+        const media = toInputMedia(file, caption, false, false);
+        const privacyRules = [privacyRuleFor(options.privacy)];
+        const interactiveElements = (options.stickers ?? [])
+            .map(toMediaArea)
+            .filter((area): area is tl.TypeMediaArea => area !== null);
+
+        console.debug("[telegram-user] sending story (%d bytes, %d stickers)", file.blob.size, interactiveElements.length);
+
+        await runWithStallGuard(async () => {
+            await this.client.sendStory({
+                ...(options.peerId ? { peer: options.peerId } : {}),
+                media,
+                privacyRules,
+                interactiveElements
+            });
+        }, SEND_IDLE_TIMEOUT_MS);
+
+        console.debug("[telegram-user] story sent");
+    }
+
     private matchFolders(dialog: Dialog): number[] {
         return this.folderMatchers.filter((matcher) => matcher.includes(dialog)).map((matcher) => matcher.folder.id);
     }
@@ -687,9 +715,21 @@ function logUploadProgress(index: number, uploaded: number, total: number): void
 }
 
 function toTextWithEntities(text: FormattedText): TextWithEntities {
+    const entities: TextWithEntities["entities"] = [
+        ...text.bold.map((range) => ({ _: "messageEntityBold" as const, offset: range.offset, length: range.length })),
+        ...(text.italic ?? []).map((range) => ({ _: "messageEntityItalic" as const, offset: range.offset, length: range.length })),
+        ...(text.underline ?? []).map((range) => ({ _: "messageEntityUnderline" as const, offset: range.offset, length: range.length })),
+        ...(text.strike ?? []).map((range) => ({ _: "messageEntityStrike" as const, offset: range.offset, length: range.length })),
+        ...(text.spoiler ?? []).map((range) => ({ _: "messageEntitySpoiler" as const, offset: range.offset, length: range.length })),
+        ...(text.code ?? []).map((range) => ({ _: "messageEntityCode" as const, offset: range.offset, length: range.length })),
+        ...(text.pre ?? []).map((range) => ({ _: "messageEntityPre" as const, offset: range.offset, length: range.length, language: "" })),
+        ...(text.blockquote ?? []).map((range) => ({ _: "messageEntityBlockquote" as const, offset: range.offset, length: range.length })),
+        ...(text.links ?? []).map((range) => ({ _: "messageEntityTextUrl" as const, offset: range.offset, length: range.length, url: range.url }))
+    ];
+
     return {
         text: text.text,
-        entities: text.bold.map((range) => ({ _: "messageEntityBold", offset: range.offset, length: range.length }))
+        entities
     };
 }
 
@@ -711,4 +751,44 @@ function toInputMedia(file: OutgoingMediaFile, caption: FormattedText | undefine
     }
 
     return InputMedia.video(file.blob, { ...params, supportsStreaming: true });
+}
+
+/**
+ * Maps the composer audience to a Telegram privacy rule.
+ */
+function privacyRuleFor(privacy?: PublishPrivacy): tl.TypeInputPrivacyRule {
+    if (privacy === PublishPrivacy.CONTACTS) {
+        return { _: "inputPrivacyValueAllowContacts" };
+    }
+
+    if (privacy === PublishPrivacy.CLOSE_FRIENDS) {
+        return { _: "inputPrivacyValueAllowCloseFriends" };
+    }
+
+    return { _: "inputPrivacyValueAllowAll" };
+}
+
+/**
+ * Converts a composer sticker into a Telegram URL media area.
+ */
+function toMediaArea(sticker: StorySticker): tl.TypeMediaArea | null {
+    const area = toTelegramStickerArea(sticker);
+
+    if (!area || area.kind !== "url") {
+        return null;
+    }
+
+    return {
+        _: "mediaAreaUrl",
+        coordinates: {
+            _: "mediaAreaCoordinates",
+            x: area.x,
+            y: area.y,
+            w: area.w,
+            h: area.h,
+            rotation: area.rotation,
+            radius: area.radius
+        },
+        url: area.url
+    };
 }

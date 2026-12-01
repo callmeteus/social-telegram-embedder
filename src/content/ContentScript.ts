@@ -11,6 +11,8 @@ import { handleSendPostDone } from "./send/SendResultHandler";
 import { socialPlatforms } from "../platforms/registry";
 import { dismissProgressToast, updateProgressToast } from "./ui/Toast";
 import { startInstagramVideoMapListener } from "./media/InstagramVideoMap";
+import { prefillSiteComposer } from "./publish/SitePublisher";
+import { SitePublishMessageType, type SitePublishRequest } from "../core/types/SitePublish";
 
 let domObserver: MutationObserver | null = null;
 let rescanTimer: number | undefined;
@@ -20,27 +22,38 @@ let contentScriptStopped = false;
 const RESCAN_INTERVAL_MS = 1000;
 
 try {
-    runtime.onMessage.addListener((message: ContentMessage) => {
+    runtime.onMessage.addListener((message: ContentMessage | SitePublishRequest, _sender, sendResponse) => {
+        if ((message as { type?: string }).type === SitePublishMessageType.REQUEST) {
+            const request = message as SitePublishRequest;
+
+            void prefillSiteComposer(request.payload).then(sendResponse);
+            return true;
+        }
+
         if (!isExtensionContextValid()) {
             stopContentScript();
-            return;
+            return false;
         }
 
-        if (message.type === ContentMessageType.SEND_PROGRESS) {
-            const progress = message as SendProgressPayload;
+        const contentMessage = message as ContentMessage;
+
+        if (contentMessage.type === ContentMessageType.SEND_PROGRESS) {
+            const progress = contentMessage as SendProgressPayload;
 
             updateProgressToast(progress.requestId, progress.message, progress.percent);
-            return;
+            return false;
         }
 
-        if (message.type === ContentMessageType.SEND_PROGRESS_END) {
-            dismissProgressToast((message as SendProgressEndPayload).requestId);
-            return;
+        if (contentMessage.type === ContentMessageType.SEND_PROGRESS_END) {
+            dismissProgressToast((contentMessage as SendProgressEndPayload).requestId);
+            return false;
         }
 
-        if (message.type === ContentMessageType.SEND_POST_DONE) {
-            handleSendPostDone(message as SendPostDonePayload);
+        if (contentMessage.type === ContentMessageType.SEND_POST_DONE) {
+            handleSendPostDone(contentMessage as SendPostDonePayload);
         }
+
+        return false;
     });
 } catch (err) {
     if (isExtensionContextError(err)) {

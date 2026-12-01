@@ -1,12 +1,21 @@
 import type { DialogListAction, TelegramDialogEntry, TelegramFolder } from "./Dialogs";
 import type { FormattedText } from "./FormattedText";
 import type { TelegramUserAccount } from "./SessionTypes";
+import type { PublishPrivacy, StorySticker } from "../types/Publish";
 
 /** Media file ready to upload through MTProto. */
 export interface OutgoingMediaFile {
     kind: "photo" | "video" | "gif";
     blob: Blob;
     fileName: string;
+}
+
+/** Options for posting a story from the account. */
+export interface TelegramStoryOptions {
+    /** Peer to post as: the account itself, or a channel the account manages. */
+    peerId?: number;
+    privacy?: PublishPrivacy;
+    stickers?: StorySticker[];
 }
 
 /** Upload progress for one file: bytes uploaded out of total. */
@@ -37,6 +46,8 @@ export interface TelegramUserMessenger {
         hasSpoiler?: boolean,
         captionAbove?: boolean
     ): Promise<void>;
+    /** Posts a story as the account, with optional audience and stickers. */
+    sendStory(file: OutgoingMediaFile, caption?: FormattedText, options?: TelegramStoryOptions): Promise<void>;
 }
 
 /** Callbacks for the QR login flow. */

@@ -1,6 +1,7 @@
-import { runtime, scripting } from "../core/extension/BrowserApi";
+import { browserApi, getExtensionUrl, runtime, scripting, tabs } from "../core/extension/BrowserApi";
 import { validateSendPostRequest } from "./handlers/SendPostHandler";
-import { startSendJob } from "./SendJobRunner";
+import { validatePublishRequest } from "./handlers/PublishCrossPostHandler";
+import { startPublishJob, startSendJob } from "./SendJobRunner";
 import { routeTelegramUserPort, telegramUserSessions } from "./telegram-user";
 import { recoverTelegramAccountConnections } from "./telegram-user/AccountRecovery";
 import { createDestinationSender } from "../core/destinations";
@@ -45,6 +46,41 @@ runtime.onConnect.addListener((port) => {
 void recoverTelegramAccountConnections();
 
 /**
+ * Developer shortcut that reloads the unpacked extension without the extensions page.
+ */
+browserApi.commands.onCommand.addListener((command) => {
+    if (command === "reload-extension") {
+        console.debug("[dev] reloading the extension from the keyboard command");
+        runtime.reload();
+    }
+});
+
+/**
+ * Opens the composer tab, reusing one that is already open.
+ */
+browserApi.action.onClicked.addListener(() => {
+    void openComposerTab();
+});
+
+async function openComposerTab(): Promise<void> {
+    const url = getExtensionUrl("composer.html");
+
+    try {
+        const openTabs = await tabs.query({});
+        const existing = openTabs.find((tab) => tab.url?.startsWith(url));
+
+        if (existing?.id !== undefined) {
+            await tabs.update(existing.id, { active: true });
+            return;
+        }
+
+        await tabs.create({ url });
+    } catch (err) {
+        console.debug("[composer] could not open the tab: %O", err);
+    }
+}
+
+/**
  * Handles runtime messages from content script and options page.
  * SEND_POST is answered right away (the job runs in the worker) so the tab can close.
  */
@@ -78,6 +114,19 @@ runtime.onMessage.addListener((
         }
 
         startSendJob(message, sender);
+        sendResponse({ accepted: true, requestId: message.requestId } satisfies SendPostAccepted);
+        return false;
+    }
+
+    if (message.type === RuntimeMessageType.PUBLISH_CROSSPOST) {
+        const invalid = validatePublishRequest(message);
+
+        if (invalid) {
+            sendResponse({ ok: false, error: invalid } satisfies SendResult);
+            return false;
+        }
+
+        startPublishJob(message, sender);
         sendResponse({ accepted: true, requestId: message.requestId } satisfies SendPostAccepted);
         return false;
     }

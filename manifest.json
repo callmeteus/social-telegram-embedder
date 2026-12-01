@@ -14,8 +14,7 @@
         "128": "icons/icon128.png"
     },
     "action": {
-        "default_title": "__MSG_extName__",
-        "default_popup": "popup.html"
+        "default_title": "__MSG_extName__"
     },
     "permissions": [
         "storage",
@@ -55,6 +54,14 @@
     ],
     "background": {
         "service_worker": "background.js"
+    },
+    "commands": {
+        "reload-extension": {
+            "suggested_key": {
+                "default": "Ctrl+Shift+U"
+            },
+            "description": "__MSG_reloadExtensionCommand__"
+        }
     },
     "content_scripts": [
         {

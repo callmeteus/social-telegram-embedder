@@ -4,6 +4,7 @@ import {
     SendConnectionType,
     type ExtensionConfig,
     type SendConnection,
+    type SocialProfileConnection,
     type TelegramAccountConnection,
     type TelegramBotConnection
 } from "../types/Config";
@@ -101,14 +102,64 @@ export function withConnection(config: ExtensionConfig, connection: SendConnecti
 export function withoutConnection(config: ExtensionConfig, connectionId: string): ExtensionConfig {
     const channels = config.channels.filter((channel) => channel.provider !== DestinationProvider.TELEGRAM || channel.connectionId !== connectionId);
     const channelIds = new Set(channels.map((channel) => channel.id));
-    const keep = (ref: DestinationRef): boolean => ref.type === DestinationRefType.CHANNEL
-        ? channelIds.has(ref.channelId)
-        : ref.connectionId !== connectionId;
+    const keep = (ref: DestinationRef): boolean => {
+        if (ref.type === DestinationRefType.CHANNEL) {
+            return channelIds.has(ref.channelId);
+        }
+
+        if (ref.type === DestinationRefType.SOCIAL_PROFILE) {
+            return true;
+        }
+
+        return ref.connectionId !== connectionId;
+    };
 
     return {
         ...config,
         connections: config.connections.filter((connection) => connection.id !== connectionId),
         channels,
+        recentDestinations: config.recentDestinations.filter((recent) => keep(recent.ref)),
+        pinnedDestinations: config.pinnedDestinations.filter(keep)
+    };
+}
+
+/**
+ * Finds a social profile by id.
+ */
+export function findSocialProfile(config: ExtensionConfig, profileId: string): SocialProfileConnection | undefined {
+    return config.socialProfiles.find((profile) => profile.id === profileId);
+}
+
+/**
+ * Every social profile, in list order.
+ */
+export function getSocialProfiles(config: ExtensionConfig): SocialProfileConnection[] {
+    return config.socialProfiles;
+}
+
+/**
+ * Returns the config with the social profile added at the end, or replaced in place.
+ */
+export function withSocialProfile(config: ExtensionConfig, profile: SocialProfileConnection): ExtensionConfig {
+    const exists = config.socialProfiles.some((entry) => entry.id === profile.id);
+
+    return {
+        ...config,
+        socialProfiles: exists
+            ? config.socialProfiles.map((entry) => entry.id === profile.id ? profile : entry)
+            : [...config.socialProfiles, profile]
+    };
+}
+
+/**
+ * Returns the config without the social profile, its recents and its pins.
+ */
+export function withoutSocialProfile(config: ExtensionConfig, profileId: string): ExtensionConfig {
+    const keep = (ref: DestinationRef): boolean => ref.type !== DestinationRefType.SOCIAL_PROFILE || ref.profileId !== profileId;
+
+    return {
+        ...config,
+        socialProfiles: config.socialProfiles.filter((profile) => profile.id !== profileId),
         recentDestinations: config.recentDestinations.filter((recent) => keep(recent.ref)),
         pinnedDestinations: config.pinnedDestinations.filter(keep)
     };

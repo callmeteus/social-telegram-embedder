@@ -17,6 +17,11 @@ export function createDestinationSender(
     ref: DestinationRef,
     telegramUser: TelegramUserMessenger | null = null
 ): DestinationSender | null {
+    if (ref.type === DestinationRefType.SOCIAL_PROFILE) {
+        console.debug("[destinations] social profiles are published through the site bridge");
+        return null;
+    }
+
     if (ref.type === DestinationRefType.TELEGRAM_PEER) {
         if (!telegramUser) {
             console.debug("[destinations] Telegram account not connected for peer destination");

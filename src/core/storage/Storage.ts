@@ -3,6 +3,7 @@ import {
     createDefaultExtensionConfig,
     type DestinationChannel,
     type ExtensionConfig,
+    type SocialProfileConnection,
     type TelegramAccountConnection,
     type TelegramDestinationChannel
 } from "../types/Config";
@@ -15,7 +16,14 @@ import {
     type RecentDestination
 } from "../types/DestinationRef";
 import { migrateConfig } from "./ConfigMigrations";
-import { findBotConnection, getAccountConnections, withConnection, withoutConnection } from "./Connections";
+import {
+    findBotConnection,
+    getAccountConnections,
+    withConnection,
+    withSocialProfile,
+    withoutConnection,
+    withoutSocialProfile
+} from "./Connections";
 import { isExtensionContextError, isExtensionContextValid } from "../extension";
 import { storage } from "../extension/BrowserApi";
 
@@ -74,7 +82,8 @@ export async function saveHideRecentChats(hideRecentChats: boolean): Promise<voi
  * Returns true when a Telegram account is connected or at least one channel is ready.
  */
 export function isConfigReady(config: ExtensionConfig): boolean {
-    return getAccountConnections(config).length > 0
+    return config.socialProfiles.length > 0
+        || getAccountConnections(config).length > 0
         || config.channels.some((channel) => isChannelReady(config, channel));
 }
 
@@ -264,4 +273,18 @@ export function findChannelById(
     channelId: string
 ): DestinationChannel | undefined {
     return config.channels.find((channel) => channel.id === channelId);
+}
+
+/**
+ * Adds or updates a social profile used by the composer.
+ */
+export async function saveSocialProfile(profile: SocialProfileConnection): Promise<void> {
+    await saveConfig(withSocialProfile(await loadConfig(), profile));
+}
+
+/**
+ * Removes a social profile with its recents and pins.
+ */
+export async function removeSocialProfile(profileId: string): Promise<void> {
+    await saveConfig(withoutSocialProfile(await loadConfig(), profileId));
 }

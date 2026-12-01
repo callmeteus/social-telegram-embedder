@@ -1,8 +1,7 @@
-import type { DestinationSender } from "./DestinationSender";
-import type { SendProgressCallback } from "../network/SendProgress";
+import type { DestinationSender, SendSocialPostOptions } from "./DestinationSender";
 import type { TelegramClient } from "../telegram/TelegramClient";
 import type { SendResult } from "../types/Results";
-import type { FetchedSocialPost } from "../../platforms/types";
+import type { OutboundPost } from "../types/Publish";
 
 /**
  * Sends to a single Telegram chat through the Bot API.
@@ -17,14 +16,15 @@ export class TelegramDestinationSender implements DestinationSender {
         private readonly chatId: string
     ) {}
 
-    public sendSocialPost(
-        post: FetchedSocialPost,
-        onProgress?: SendProgressCallback,
-        captionHtml?: string,
-        hasSpoiler?: boolean,
-        captionAbove?: boolean
-    ): Promise<SendResult> {
-        return this.client.sendSocialPost(this.chatId, post, onProgress, captionHtml, hasSpoiler, captionAbove);
+    public sendSocialPost(post: OutboundPost, options: SendSocialPostOptions = {}): Promise<SendResult> {
+        return this.client.sendSocialPost(
+            this.chatId,
+            post,
+            options.onProgress,
+            options.captionHtml,
+            options.hasSpoiler,
+            options.captionAbove
+        );
     }
 
     public sendLink(url: string): Promise<SendResult> {

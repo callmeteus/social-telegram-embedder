@@ -7,8 +7,10 @@ import {
     createDefaultExtensionConfig,
     type DestinationChannel,
     type ExtensionConfig,
-    type SendConnection
+    type SendConnection,
+    type SocialProfileConnection
 } from "../types/Config";
+import { SocialNetworkId } from "../types/SocialNetwork";
 import {
     DestinationRefType,
     MaxPinnedDestinations,
@@ -146,12 +148,24 @@ function migrateV4ToV5(raw: RawConfig): RawConfig {
     };
 }
 
+/**
+ * v6 (social profiles): adds `socialProfiles`, the profiles and pages the composer publishes to.
+ */
+function migrateV5ToV6(raw: RawConfig): RawConfig {
+    return {
+        ...raw,
+        version: 6,
+        socialProfiles: []
+    };
+}
+
 /** Migration from key version to key + 1. Append new steps here when the schema changes. */
 const Migrations: Record<number, ConfigMigration> = {
     1: migrateV1ToV2,
     2: migrateV2ToV3,
     3: migrateV3ToV4,
-    4: migrateV4ToV5
+    4: migrateV4ToV5,
+    5: migrateV5ToV6
 };
 
 /**
@@ -198,6 +212,8 @@ function sanitizeConfig(raw: RawConfig): ExtensionConfig {
     const connections = sanitizeConnections(raw.connections);
     const botIds = new Set(connections.filter((connection) => connection.type === SendConnectionType.TELEGRAM_BOT).map((connection) => connection.id));
     const accountIds = new Set(connections.filter((connection) => connection.type === SendConnectionType.TELEGRAM_ACCOUNT).map((connection) => connection.id));
+    const socialProfiles = sanitizeSocialProfiles(raw.socialProfiles);
+    const profileIds = new Set(socialProfiles.map((profile) => profile.id));
     const rawChannels = Array.isArray(raw.channels) ? raw.channels : [];
     const channels = rawChannels
         .map(sanitizeChannel)
@@ -208,11 +224,47 @@ function sanitizeConfig(raw: RawConfig): ExtensionConfig {
         ...defaults,
         connections,
         channels,
-        recentDestinations: sanitizeRecentDestinations(raw.recentDestinations, channels, accountIds),
-        pinnedDestinations: sanitizePinnedDestinations(raw.pinnedDestinations, channels, accountIds),
+        socialProfiles,
+        recentDestinations: sanitizeRecentDestinations(raw.recentDestinations, channels, accountIds, profileIds),
+        pinnedDestinations: sanitizePinnedDestinations(raw.pinnedDestinations, channels, accountIds, profileIds),
         // Like pins, this setting was added without a version bump; coerce to a boolean here.
         hideRecentChats: raw.hideRecentChats === true
     };
+}
+
+function sanitizeSocialProfiles(raw: unknown): SocialProfileConnection[] {
+    const list = Array.isArray(raw) ? raw : [];
+    const seen = new Set<string>();
+    const profiles: SocialProfileConnection[] = [];
+
+    for (const entry of list) {
+        if (!isRecord(entry) || !isValidConnectionId(entry.id) || seen.has(entry.id)) {
+            continue;
+        }
+
+        const network = Object.values(SocialNetworkId).find((value) => value === entry.network);
+
+        if (!network) {
+            continue;
+        }
+
+        const label = asString(entry.label).trim().slice(0, 64);
+
+        if (!label) {
+            continue;
+        }
+
+        seen.add(entry.id);
+        profiles.push({
+            id: entry.id,
+            network,
+            label,
+            profileUrl: asString(entry.profileUrl).slice(0, 512),
+            kind: entry.kind === "page" ? "page" : "profile"
+        });
+    }
+
+    return profiles;
 }
 
 function sanitizeConnections(raw: unknown): SendConnection[] {
@@ -281,7 +333,12 @@ function sanitizeChannel(raw: unknown): DestinationChannel | null {
 /**
  * Keeps well-formed recents pointing at existing channels or valid peers, deduped and capped.
  */
-function sanitizeRecentDestinations(raw: unknown, channels: DestinationChannel[], accountIds: Set<string>): RecentDestination[] {
+function sanitizeRecentDestinations(
+    raw: unknown,
+    channels: DestinationChannel[],
+    accountIds: Set<string>,
+    profileIds: Set<string>
+): RecentDestination[] {
     if (!Array.isArray(raw)) {
         return [];
     }
@@ -297,7 +354,7 @@ function sanitizeRecentDestinations(raw: unknown, channels: DestinationChannel[]
 
         const ref = sanitizeDestinationRef(entry.ref);
 
-        if (!ref || !isReachableRef(ref, channelIds, accountIds)) {
+        if (!ref || !isReachableRef(ref, channelIds, accountIds, profileIds)) {
             continue;
         }
 
@@ -322,7 +379,12 @@ function sanitizeRecentDestinations(raw: unknown, channels: DestinationChannel[]
  * Keeps well-formed pins pointing at existing channels or valid peers, deduped and capped.
  * Pins were added after v4 without a schema bump, so a missing list simply means none.
  */
-function sanitizePinnedDestinations(raw: unknown, channels: DestinationChannel[], accountIds: Set<string>): DestinationRef[] {
+function sanitizePinnedDestinations(
+    raw: unknown,
+    channels: DestinationChannel[],
+    accountIds: Set<string>,
+    profileIds: Set<string>
+): DestinationRef[] {
     if (!Array.isArray(raw)) {
         return [];
     }
@@ -334,7 +396,7 @@ function sanitizePinnedDestinations(raw: unknown, channels: DestinationChannel[]
     for (const entry of raw) {
         const ref = sanitizeDestinationRef(entry);
 
-        if (!ref || !isReachableRef(ref, channelIds, accountIds) || seen.has(getDestinationRefKey(ref))) {
+        if (!ref || !isReachableRef(ref, channelIds, accountIds, profileIds) || seen.has(getDestinationRefKey(ref))) {
             continue;
         }
 
@@ -349,8 +411,21 @@ function sanitizePinnedDestinations(raw: unknown, channels: DestinationChannel[]
     return pins;
 }
 
-function isReachableRef(ref: DestinationRef, channelIds: Set<string>, accountIds: Set<string>): boolean {
-    return ref.type === DestinationRefType.CHANNEL ? channelIds.has(ref.channelId) : accountIds.has(ref.connectionId);
+function isReachableRef(
+    ref: DestinationRef,
+    channelIds: Set<string>,
+    accountIds: Set<string>,
+    profileIds: Set<string>
+): boolean {
+    if (ref.type === DestinationRefType.CHANNEL) {
+        return channelIds.has(ref.channelId);
+    }
+
+    if (ref.type === DestinationRefType.SOCIAL_PROFILE) {
+        return profileIds.has(ref.profileId);
+    }
+
+    return accountIds.has(ref.connectionId);
 }
 
 /**
@@ -383,6 +458,22 @@ export function sanitizeDestinationRef(raw: unknown): DestinationRef | null {
             kind,
             title: asString(raw.title).slice(0, 128),
             ...(topicId === undefined ? {} : { topicId })
+        };
+    }
+
+    if (raw.type === DestinationRefType.SOCIAL_PROFILE) {
+        const network = Object.values(SocialNetworkId).find((value) => value === raw.network);
+        const profileId = asString(raw.profileId);
+
+        if (!network || !isValidConnectionId(profileId)) {
+            return null;
+        }
+
+        return {
+            type: DestinationRefType.SOCIAL_PROFILE,
+            network,
+            profileId,
+            title: asString(raw.title).slice(0, 64)
         };
     }
 

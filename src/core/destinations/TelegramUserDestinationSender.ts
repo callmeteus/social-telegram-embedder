@@ -1,4 +1,4 @@
-import type { DestinationSender } from "./DestinationSender";
+import type { DestinationSender, SendSocialPostOptions } from "./DestinationSender";
 import { t } from "../i18n/I18n";
 import { fetchBlobWithProgress, formatDownloadProgressMessage } from "../network/FetchProgress";
 import type { SendProgressCallback } from "../network/SendProgress";
@@ -9,15 +9,16 @@ import { classifyTelegramUserError, formatTelegramUserError } from "../telegram-
 import { telegramHtmlToFormattedText, type FormattedText } from "../telegram-user/FormattedText";
 import type { OutgoingMediaFile, TelegramUserMessenger } from "../telegram-user/TelegramUserClient";
 import { TelegramUserErrorCode } from "../telegram-user/SessionTypes";
-import type { TelegramPeerDestinationRef } from "../types/DestinationRef";
+import { TelegramPeerKind, type TelegramPeerDestinationRef } from "../types/DestinationRef";
+import { PublishChannelId, PublishOutcomeState, type OutboundPost } from "../types/Publish";
 import type { SendResult } from "../types/Results";
-import type { FetchedSocialPost, SocialMediaItem } from "../../platforms/types";
+import type { SocialMediaItem } from "../../platforms/types";
 
 const DOWNLOAD_FAILED_PREFIX = "Download failed";
 
 /**
  * Sends to a chat of the connected Telegram user account through MTProto.
- * Media is uploaded as files, so videos are not bound by the Bot API 50 MB limit.
+ * Stories are posted by the account itself.
  */
 export class TelegramUserDestinationSender implements DestinationSender {
     /**
@@ -29,35 +30,33 @@ export class TelegramUserDestinationSender implements DestinationSender {
         private readonly ref: TelegramPeerDestinationRef
     ) {}
 
-    public async sendSocialPost(
-        post: FetchedSocialPost,
-        onProgress?: SendProgressCallback,
-        captionHtml?: string,
-        hasSpoiler?: boolean,
-        captionAbove?: boolean
-    ): Promise<SendResult> {
-        const captionHtmlResolved = resolveTelegramCaption(captionHtml, post.embedUrl, post.text);
+    public async sendSocialPost(post: OutboundPost & { embedUrl?: string }, options: SendSocialPostOptions = {}): Promise<SendResult> {
+        if (options.channelId === PublishChannelId.TELEGRAM_STORY) {
+            return this.sendStory(post, options);
+        }
+
+        const captionHtmlResolved = resolveTelegramCaption(options.captionHtml, post.embedUrl ?? "", post.text);
         const caption = telegramHtmlToFormattedText(captionHtmlResolved);
         const mediaTotal = post.media.length;
 
         try {
             if (mediaTotal === 0) {
-                onProgress?.({ message: t("progressSendingLink") });
+                options.onProgress?.({ message: t("progressSendingLink") });
                 await this.messenger.sendText(this.ref.peerId, caption, this.ref.topicId);
                 return { ok: true };
             }
 
             if (mediaTotal === 1) {
-                const file = await downloadMedia(post.media[0], 1, 1, onProgress);
+                const file = await downloadMedia(post.media[0], 1, 1, options.onProgress);
 
-                onProgress?.({ message: t("progressSendingToTelegram") });
+                options.onProgress?.({ message: t("progressSendingToTelegram") });
                 await this.messenger.sendMedia(this.ref.peerId, file, caption, (uploaded, total) => {
-                    onProgress?.(formatUploadProgress(1, 1, uploaded, total));
-                }, this.ref.topicId, hasSpoiler, captionAbove);
+                    options.onProgress?.(formatUploadProgress(1, 1, uploaded, total));
+                }, this.ref.topicId, options.hasSpoiler, options.captionAbove);
                 return { ok: true };
             }
 
-            await this.sendBatches(post, caption, onProgress, hasSpoiler, captionAbove);
+            await this.sendBatches(post, caption, options);
             return { ok: true };
         } catch (err) {
             return toFailure(err);
@@ -72,13 +71,29 @@ export class TelegramUserDestinationSender implements DestinationSender {
         return this.sendPlainText(t("testChannelMessage"));
     }
 
-    private async sendBatches(
-        post: FetchedSocialPost,
-        caption: FormattedText,
-        onProgress?: SendProgressCallback,
-        hasSpoiler?: boolean,
-        captionAbove?: boolean
-    ): Promise<void> {
+    private async sendStory(post: OutboundPost & { embedUrl?: string }, options: SendSocialPostOptions): Promise<SendResult> {
+        if (post.media.length !== 1) {
+            return { ok: false, error: t("composerHintStoryMedia", "1") };
+        }
+
+        try {
+            const file = await downloadMedia(post.media[0], 1, 1, options.onProgress);
+            const captionHtmlResolved = resolveTelegramCaption(options.captionHtml, "", post.text);
+            const caption = telegramHtmlToFormattedText(captionHtmlResolved);
+
+            options.onProgress?.({ message: t("composerProgressStory") });
+            await this.messenger.sendStory(file, caption, {
+                peerId: this.ref.kind === TelegramPeerKind.USER ? undefined : this.ref.peerId,
+                privacy: this.ref.kind === TelegramPeerKind.CHANNEL ? undefined : options.privacy,
+                stickers: options.storyStickers ?? []
+            });
+            return { ok: true, state: PublishOutcomeState.PUBLISHED };
+        } catch (err) {
+            return toFailure(err);
+        }
+    }
+
+    private async sendBatches(post: OutboundPost & { embedUrl?: string }, caption: FormattedText, options: SendSocialPostOptions): Promise<void> {
         const batches = groupSocialMediaForTelegram(post.media);
         const mediaTotal = post.media.length;
         let mediaIndex = 0;
@@ -87,19 +102,19 @@ export class TelegramUserDestinationSender implements DestinationSender {
             const batch = batches[batchIndex];
 
             if (batch.length === 1) {
-                const file = await downloadMedia(batch[0], mediaIndex + 1, mediaTotal, onProgress);
+                const file = await downloadMedia(batch[0], mediaIndex + 1, mediaTotal, options.onProgress);
 
-                onProgress?.({ message: t("progressSendingToTelegramIndexed", [String(mediaIndex + 1), String(mediaTotal)]) });
+                options.onProgress?.({ message: t("progressSendingToTelegramIndexed", [String(mediaIndex + 1), String(mediaTotal)]) });
                 await this.messenger.sendMedia(
                     this.ref.peerId,
                     file,
                     batchIndex === 0 ? caption : undefined,
                     (uploaded, total) => {
-                        onProgress?.(formatUploadProgress(mediaIndex + 1, mediaTotal, uploaded, total));
+                        options.onProgress?.(formatUploadProgress(mediaIndex + 1, mediaTotal, uploaded, total));
                     },
                     this.ref.topicId,
-                    hasSpoiler,
-                    captionAbove
+                    options.hasSpoiler,
+                    options.captionAbove
                 );
 
                 mediaIndex += 1;
@@ -109,10 +124,10 @@ export class TelegramUserDestinationSender implements DestinationSender {
             const files: OutgoingMediaFile[] = [];
 
             for (let index = 0; index < batch.length; index++) {
-                files.push(await downloadMedia(batch[index], mediaIndex + index + 1, mediaTotal, onProgress));
+                files.push(await downloadMedia(batch[index], mediaIndex + index + 1, mediaTotal, options.onProgress));
             }
 
-            onProgress?.({
+            options.onProgress?.({
                 message: t("progressSendingMediaRange", [
                     String(mediaIndex + 1),
                     String(mediaIndex + batch.length),
@@ -127,11 +142,11 @@ export class TelegramUserDestinationSender implements DestinationSender {
                 files,
                 batchIndex === 0 ? caption : undefined,
                 (index, uploaded, total) => {
-                    onProgress?.(formatUploadProgress(startIndex + index + 1, mediaTotal, uploaded, total));
+                    options.onProgress?.(formatUploadProgress(startIndex + index + 1, mediaTotal, uploaded, total));
                 },
                 this.ref.topicId,
-                hasSpoiler,
-                captionAbove
+                options.hasSpoiler,
+                options.captionAbove
             );
 
             mediaIndex += batch.length;

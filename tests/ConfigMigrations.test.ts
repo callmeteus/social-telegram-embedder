@@ -38,6 +38,8 @@ describe("migrateConfig", () => {
 
             pinnedDestinations: [],
 
+            socialProfiles: [],
+
             hideRecentChats: false
         });
         expect(isConfigReady(result.config)).toBe(true);
@@ -159,6 +161,8 @@ describe("migrateConfig", () => {
             ],
 
             pinnedDestinations: [{ type: DestinationRefType.CHANNEL, channelId: "b" }],
+
+            socialProfiles: [],
 
             hideRecentChats: true
         };
