@@ -136,3 +136,30 @@ Items are grouped by area, then by file or route. Each item is one test case, ta
 - [x] [edge] Delay only between consecutive account sends; flood wait skips remaining account sends
 - [x] [security] More than 10 destinations refused; duplicates and malformed refs dropped first
 - [ ] [happy] Manual: one X post to a bot channel, a contact and a group in one click with one forced failure
+
+### `src/platforms/x/content/history/HistoryCard.ts`, `HistoryReviewQueue.ts`, `HistoryReviewPanel.ts`, `HistoryReview.ts`
+
+- [x] [happy] Card captures post URL, author, body, preview and send photo URLs
+- [x] [happy] Queue keeps DOM order and asks each post once
+- [x] [happy] Answered posts (yes or no) are never offered again and leave the history list
+- [x] [happy] Sends and answers counted separately; the queue can be cleared
+- [x] [happy] Concluding clicks the bookmark only when the post is currently saved
+- [x] [happy] Sending one chosen image builds a snapshot with only that photo
+- [x] [sad] Timeline article without a status link is ignored
+- [x] [edge] Posts inside a dialog are skipped
+- [x] [edge] Media tracking markers do not skip videos and GIFs
+- [x] [edge] Videos and GIFs preview their poster frame and send through the API
+- [x] [edge] Saved-state detection for the bookmark click covers English and Portuguese labels
+- [x] [edge] Rate limit seconds come from the structured flood wait or from "retry after N" in the message
+- [x] [edge] A failed send keeps the post in review instead of advancing and hiding it
+- [x] [happy] The queued send result reaches the caller that is waiting for it, with a timeout fallback
+- [x] [edge] Flood wait of a failed send survives the multi-destination summary
+- [x] [edge] Videos, truncated grids and text-only posts send without a DOM snapshot so the worker resolves them
+- [ ] [happy] Manual: history walk on x.com/i/history with yes/no on real posts into a bot channel and a Telegram account
+- [ ] [edge] Manual: header button sits beside the page title and reviewed posts leave the list
+- [ ] [edge] Manual: auto-scroll stops at the end of the history and the panel says End of history
+
+### `src/content/ui/picker/DestinationPicker.ts` channel-only mode
+
+- [x] [happy] Caption editor hidden, mode title and confirm label used
+- [x] [happy] Picked channel is sent with an empty caption and both toggles off

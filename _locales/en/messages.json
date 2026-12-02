@@ -1002,5 +1002,65 @@
     },
     "popupVersion": {
         "message": "Version $1"
+    },
+    "historyModeOpen": {
+        "message": "Review history"
+    },
+    "historyModeTitle": {
+        "message": "History"
+    },
+    "historyModeChooseChannel": {
+        "message": "Choose the channel"
+    },
+    "historyModeStart": {
+        "message": "Start"
+    },
+    "historyModeYes": {
+        "message": "Yes"
+    },
+    "historyModeNo": {
+        "message": "No"
+    },
+    "historyModeStop": {
+        "message": "Stop"
+    },
+    "historyModeLoading": {
+        "message": "Loading history..."
+    },
+    "historyModeEnd": {
+        "message": "End of history"
+    },
+    "historyModeProgress": {
+        "message": "$1 sent · $2 seen"
+    },
+    "historyModeSending": {
+        "message": "Sending..."
+    },
+    "historyModeSent": {
+        "message": "Sent"
+    },
+    "historyModeSkipped": {
+        "message": "Skipped"
+    },
+    "historyModeDuplicate": {
+        "message": "Already sent"
+    },
+    "historyModeSendFailed": {
+        "message": "Could not send"
+    },
+    "historyModeRateLimitWait": {
+        "message": "Telegram asked to wait $1s. Retrying automatically."
+    },
+    "historyModeNoText": {
+        "message": "No text in this post"
+    },
+    "historyModeImageLabel": {
+        "message": "Image $1"
+    },
+    "historyModeImageOnly": {
+        "message": "Send only image $1"
+    },
+    "historyModeAllImages": {
+        "message": "All $1 images"
     }
 }

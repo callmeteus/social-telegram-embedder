@@ -127,6 +127,7 @@ Compare the output with the contents of the `.sha256` file from the release.
 - **Searchable live picker** - search bar, recent destinations, live chat list with avatars
 - **Hide recent chats option** - show only pinned destinations and your chat list in the picker (off by default)
 - **Send to several destinations at once** - up to 10 per click, across bot channels and account chats
+- **History review** - a button at the top of X walks the timeline keeping each post on screen; choose the channel once, then answer Yes or No for each post and the page loads more history by itself
 
 ---
 

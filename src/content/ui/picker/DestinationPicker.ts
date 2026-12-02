@@ -66,6 +66,15 @@ export interface DestinationPickerOptions {
     ): void;
     /** Draft caption shown in the editor, usually built with `buildCaptionDraftHtml`. */
     initialCaptionHtml?: string;
+    /**
+     * Hides the caption editor. The send then carries the generated caption and no spoiler or
+     * caption-position choice, which is what modes that only need a destination want.
+     */
+    hideCaption?: boolean;
+    /** Overrides the picker title, e.g. when the picker only chooses the channel of a mode. */
+    title?: string;
+    /** Overrides the confirm button label; the selected count is appended when there is one. */
+    sendLabel?: string;
     /** Overrides the dialogs port of each Telegram account (tests). */
     connectDialogs?: DialogsPortFactory;
     /** Overrides how bot channel photos are loaded (tests). */
@@ -138,10 +147,17 @@ class DestinationPickerView {
         this.overlay.className = "x2tg-picker-overlay";
 
         this.picker = document.createElement("div");
-        this.picker.className = "x2tg-picker x2tg-picker--destinations x2tg-picker--with-caption";
+        this.picker.className = "x2tg-picker x2tg-picker--destinations";
+
+        if (!options.hideCaption) {
+            this.picker.classList.add("x2tg-picker--with-caption");
+        } else {
+            this.picker.classList.add("x2tg-picker--channel-only");
+        }
+
         this.picker.setAttribute("role", "dialog");
         this.picker.setAttribute("aria-modal", "true");
-        this.picker.setAttribute("aria-label", t("pickerTitle"));
+        this.picker.setAttribute("aria-label", options.title ?? t("pickerTitle"));
 
         if (options.platformId === SocialPlatformId.FACEBOOK) {
             this.overlay.classList.add("x2tg-picker-overlay--facebook");
@@ -150,7 +166,7 @@ class DestinationPickerView {
 
         this.titleEl = document.createElement("h2");
         this.titleEl.className = "x2tg-picker__title";
-        this.titleEl.textContent = t("pickerTitle");
+        this.titleEl.textContent = options.title ?? t("pickerTitle");
 
         this.backButton = document.createElement("button");
         this.backButton.type = "button";
@@ -231,7 +247,11 @@ class DestinationPickerView {
         destinationsColumn.className = "x2tg-picker__destinations-col";
         destinationsColumn.append(this.searchInput, this.topicSearchInput, this.list);
         body.className = "x2tg-picker__body";
-        body.append(destinationsColumn, this.caption.element);
+        body.append(destinationsColumn);
+
+        if (!options.hideCaption) {
+            body.append(this.caption.element);
+        }
 
         this.picker.append(header, body, this.footer);
         this.overlay.appendChild(this.picker);
@@ -579,7 +599,7 @@ class DestinationPickerView {
 
         this.footerCount.textContent = describeFooter(count, this.notice);
         this.sendButton.disabled = count === 0;
-        this.sendButton.textContent = count > 0 ? t("pickerSendToSelected", String(count)) : t("pickerSend");
+        this.sendButton.textContent = describeSendLabel(count, this.options.sendLabel);
         this.sendButton.title = SEND_SHORTCUT_LABEL;
     }
 
@@ -651,9 +671,10 @@ class DestinationPickerView {
 
     private send(destinations: PickedDestination[]): void {
         const onSend = this.options.onSend;
-        const captionHtml = this.caption.getHtml();
-        const hasSpoiler = this.caption.getHasSpoiler();
-        const captionAbove = this.caption.getCaptionAbove();
+        const hideCaption = this.options.hideCaption === true;
+        const captionHtml = hideCaption ? "" : this.caption.getHtml();
+        const hasSpoiler = hideCaption ? false : this.caption.getHasSpoiler();
+        const captionAbove = hideCaption ? false : this.caption.getCaptionAbove();
         const ghost = capturePickerSendGhost(this.overlay, this.picker);
 
         closeDestinationPicker();
@@ -858,6 +879,14 @@ class DestinationPickerView {
 
 function toPicked(item: PickerItem): PickedDestination {
     return { ref: item.ref, label: item.title };
+}
+
+function describeSendLabel(count: number, label?: string): string {
+    if (label) {
+        return count > 0 ? `${label} (${count})` : label;
+    }
+
+    return count > 0 ? t("pickerSendToSelected", String(count)) : t("pickerSend");
 }
 
 function describeFooter(count: number, notice: FooterNotice): string {
