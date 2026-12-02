@@ -8,7 +8,9 @@ import type { SendResult } from "../../core/types/Results";
 import type { FetchedSocialPost, SocialPlatform } from "../types";
 import { SocialPlatformId } from "../types";
 
-/** FurAffinity platform adapter. */
+/**
+ * FurAffinity platform adapter.
+ */
 export const furaffinityPlatform: SocialPlatform = {
     id: SocialPlatformId.FURAFINITY,
     label: "FurAffinity",

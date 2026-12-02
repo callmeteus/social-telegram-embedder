@@ -30,7 +30,9 @@ export class TelegramUserDestinationSender implements DestinationSender {
         private readonly ref: TelegramPeerDestinationRef
     ) {}
 
-    /** Sends the post to the chat, or posts a story when the channel is a story. */
+    /**
+     * Sends the post to the chat, or posts a story when the channel is a story.
+     */
     public async sendSocialPost(post: OutboundPost & { embedUrl?: string }, options: SendSocialPostOptions = {}): Promise<SendResult> {
         if (options.channelId === PublishChannelId.TELEGRAM_STORY) {
             return this.sendStory(post, options);
@@ -64,12 +66,16 @@ export class TelegramUserDestinationSender implements DestinationSender {
         }
     }
 
-    /** Sends only the post link. */
+    /**
+     * Sends only the post link.
+     */
     public async sendLink(url: string): Promise<SendResult> {
         return this.sendPlainText(url);
     }
 
-    /** Sends a test message to the chat. */
+    /**
+     * Sends a test message to the chat.
+     */
     public async sendTestMessage(): Promise<SendResult> {
         return this.sendPlainText(t("testChannelMessage"));
     }

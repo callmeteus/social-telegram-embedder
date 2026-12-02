@@ -6,27 +6,47 @@ import {
 } from "../../../core/telegram/CaptionHtml";
 import { escapeTelegramHtml } from "../../../core/telegram/SocialCaption";
 
-/** Options for {@link createCaptionEditor}. */
+/**
+ * Options for {@link createCaptionEditor}.
+ */
 export interface CaptionEditorOptions {
-    /** Caption HTML to prefill (escaped text plus `<b>`), usually {@link buildCaptionDraftHtml}. */
+    /**
+     * Caption HTML to prefill (escaped text plus `<b>`), usually {@link buildCaptionDraftHtml}.
+     */
     initialHtml?: string;
-    /** Visible character limit; defaults to the Telegram caption limit. */
+    /**
+     * Visible character limit; defaults to the Telegram caption limit.
+     */
     maxLength?: number;
-    /** Whether the media spoiler toggle starts checked. */
+    /**
+     * Whether the media spoiler toggle starts checked.
+     */
     initialHasSpoiler?: boolean;
-    /** Whether the caption-above-media toggle starts on. Defaults to false. */
+    /**
+     * Whether the caption-above-media toggle starts on. Defaults to false.
+     */
     captionAbove?: boolean;
 }
 
-/** The caption editor mounted inside the destination picker. */
+/**
+ * The caption editor mounted inside the destination picker.
+ */
 export interface CaptionEditor {
-    /** Root element to place in the picker layout. */
+    /**
+     * Root element to place in the picker layout.
+     */
     element: HTMLElement;
-    /** Sanitized caption HTML, or "" when the user left it empty. */
+    /**
+     * Sanitized caption HTML, or "" when the user left it empty.
+     */
     getHtml(): string;
-    /** Whether the media spoiler toggle is checked. */
+    /**
+     * Whether the media spoiler toggle is checked.
+     */
     getHasSpoiler(): boolean;
-    /** Whether Telegram should show the caption above the attached media. */
+    /**
+     * Whether Telegram should show the caption above the attached media.
+     */
     getCaptionAbove(): boolean;
     focus(): void;
     destroy(): void;

@@ -5,14 +5,18 @@ import {
 } from "../types/Publish";
 import { getPublishChannel } from "./PublishChannels";
 
-/** Editable field of a sticker row. */
+/**
+ * Editable field of a sticker row.
+ */
 export interface StoryStickerField {
     key: "title" | "value" | "subtitle";
     placeholderKey: string;
     required: boolean;
 }
 
-/** Result of validating one sticker. */
+/**
+ * Result of validating one sticker.
+ */
 export interface StoryStickerValidation {
     ok: boolean;
     reason?: string;

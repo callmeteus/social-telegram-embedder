@@ -3,25 +3,35 @@ import type { FormattedText } from "./FormattedText";
 import type { TelegramUserAccount } from "./SessionTypes";
 import type { PublishPrivacy, StorySticker } from "../types/Publish";
 
-/** Media file ready to upload through MTProto. */
+/**
+ * Media file ready to upload through MTProto.
+ */
 export interface OutgoingMediaFile {
     kind: "photo" | "video" | "gif";
     blob: Blob;
     fileName: string;
 }
 
-/** Options for posting a story from the account. */
+/**
+ * Options for posting a story from the account.
+ */
 export interface TelegramStoryOptions {
-    /** Peer to post as: the account itself, or a channel the account manages. */
+    /**
+     * Peer to post as: the account itself, or a channel the account manages.
+     */
     peerId?: number;
     privacy?: PublishPrivacy;
     stickers?: StorySticker[];
 }
 
-/** Upload progress for one file: bytes uploaded out of total. */
+/**
+ * Upload progress for one file: bytes uploaded out of total.
+ */
 export type UploadProgressCallback = (uploaded: number, total: number) => void;
 
-/** Sending surface used by the Telegram account destination. */
+/**
+ * Sending surface used by the Telegram account destination.
+ */
 export interface TelegramUserMessenger {
     sendText(peerId: number, text: FormattedText, topicId?: number): Promise<void>;
     /**
@@ -46,15 +56,21 @@ export interface TelegramUserMessenger {
         hasSpoiler?: boolean,
         captionAbove?: boolean
     ): Promise<void>;
-    /** Posts a story as the account, with optional audience and stickers. */
+    /**
+     * Posts a story as the account, with optional audience and stickers.
+     */
     sendStory(file: OutgoingMediaFile, caption?: FormattedText, options?: TelegramStoryOptions): Promise<void>;
 }
 
-/** Callbacks for the QR login flow. */
+/**
+ * Callbacks for the QR login flow.
+ */
 export interface QrLoginParams {
     onUrl(url: string, expiresAt: Date): void;
     onScanned(): void;
-    /** Called when the account has a 2FA password; resolves with what the user typed. */
+    /**
+     * Called when the account has a 2FA password; resolves with what the user typed.
+     */
     password(): Promise<string>;
     onInvalidPassword(): void;
     signal: AbortSignal;
@@ -67,13 +83,17 @@ export interface QrLoginParams {
 export interface TelegramUserClient extends TelegramUserMessenger {
     connect(): Promise<void>;
     destroy(): Promise<void>;
-    /** The authorized account, verified against the server, or null when the session is not logged in. */
+    /**
+     * The authorized account, verified against the server, or null when the session is not logged in.
+     */
     getAuthorizedAccount(): Promise<TelegramUserAccount | null>;
     startUpdates(): Promise<void>;
     signInQr(params: QrLoginParams): Promise<TelegramUserAccount>;
     getPasswordHint(): Promise<string | null>;
     sendCode(phone: string): Promise<{ phoneCodeHash: string } | { account: TelegramUserAccount }>;
-    /** Throws SESSION_PASSWORD_NEEDED when the account has 2FA. */
+    /**
+     * Throws SESSION_PASSWORD_NEEDED when the account has 2FA.
+     */
     signIn(phone: string, phoneCodeHash: string, code: string): Promise<TelegramUserAccount>;
     checkPassword(password: string): Promise<TelegramUserAccount>;
     logOut(): Promise<void>;
@@ -82,10 +102,14 @@ export interface TelegramUserClient extends TelegramUserMessenger {
      * folders they belong to.
      */
     loadFolders(): Promise<TelegramFolder[]>;
-    /** Streams dialogs the account can post to, page by page, in server order. */
+    /**
+     * Streams dialogs the account can post to, page by page, in server order.
+     */
     loadDialogs(onPage: (entries: TelegramDialogEntry[]) => void): Promise<void>;
     searchPeers(query: string, limit: number): Promise<TelegramDialogEntry[]>;
-    /** Small profile photo as JPEG bytes, or null. */
+    /**
+     * Small profile photo as JPEG bytes, or null.
+     */
     getAvatar(peerId: number): Promise<Uint8Array | null>;
     onDialogAction(listener: (action: DialogListAction) => void): () => void;
     onSessionRevoked(listener: () => void): () => void;

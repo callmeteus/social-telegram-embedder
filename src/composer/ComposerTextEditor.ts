@@ -4,7 +4,9 @@ import { decodeCaptionText, TelegramCaptionLimit } from "../core/telegram/Captio
 import { t } from "../core/i18n/I18n";
 import { createLucideSvgElement } from "../core/ui/LucideIcon";
 
-/** Options for the composer rich text editor. */
+/**
+ * Options for the composer rich text editor.
+ */
 export interface ComposerTextEditorOptions {
     initialHtml?: string;
     placeholder?: string;
@@ -12,7 +14,9 @@ export interface ComposerTextEditorOptions {
     onChange?(html: string): void;
 }
 
-/** Rich text editor used by the composer, with Telegram formatting tools. */
+/**
+ * Rich text editor used by the composer, with Telegram formatting tools.
+ */
 export interface ComposerTextEditor {
     element: HTMLElement;
     getHtml(): string;

@@ -8,7 +8,9 @@ import type { SendResult } from "../../core/types/Results";
 import type { FetchedSocialPost, SocialPlatform } from "../types";
 import { SocialPlatformId } from "../types";
 
-/** E621 platform adapter. */
+/**
+ * E621 platform adapter.
+ */
 export const e621Platform: SocialPlatform = {
     id: SocialPlatformId.E621,
     label: "e621",

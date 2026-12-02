@@ -12,7 +12,9 @@ const allStickerTypes = [
     StoryStickerType.HASHTAG,
     StoryStickerType.LOCATION
 ];
-/** Every channel the composer knows, in display order. */
+/**
+ * Every channel the composer knows, in display order.
+ */
 export const publishChannels: PublishChannelProfile[] = [
     {
         id: PublishChannelId.TELEGRAM_FEED,

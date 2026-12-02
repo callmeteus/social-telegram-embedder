@@ -16,7 +16,9 @@ export class TelegramDestinationSender implements DestinationSender {
         private readonly chatId: string
     ) {}
 
-    /** Sends the post to the configured chat through the Bot API. */
+    /**
+     * Sends the post to the configured chat through the Bot API.
+     */
     public sendSocialPost(post: OutboundPost, options: SendSocialPostOptions = {}): Promise<SendResult> {
         return this.client.sendSocialPost(
             this.chatId,
@@ -28,12 +30,16 @@ export class TelegramDestinationSender implements DestinationSender {
         );
     }
 
-    /** Sends only the post link. */
+    /**
+     * Sends only the post link.
+     */
     public sendLink(url: string): Promise<SendResult> {
         return this.client.sendMessage(this.chatId, url);
     }
 
-    /** Sends a test message to the configured chat. */
+    /**
+     * Sends a test message to the configured chat.
+     */
     public sendTestMessage(): Promise<SendResult> {
         return this.client.sendTestMessage(this.chatId);
     }

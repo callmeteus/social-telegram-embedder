@@ -13,10 +13,14 @@
  * - extension-context error strings
  */
 
-/** Underlying API object, shaped like `chrome.*` for typing purposes. */
+/**
+ * Underlying API object, shaped like `chrome.*` for typing purposes.
+ */
 type ExtensionApi = typeof chrome;
 
-/** Global object carrying the extension namespaces. */
+/**
+ * Global object carrying the extension namespaces.
+ */
 type ExtensionScope = {
     chrome?: ExtensionApi;
     browser?: ExtensionApi;
@@ -51,12 +55,16 @@ export function isFirefoxRuntime(): boolean {
     }
 }
 
-/** Scheme used by extension URLs in the current browser. */
+/**
+ * Scheme used by extension URLs in the current browser.
+ */
 export function getExtensionUrlScheme(): string {
     return isFirefoxRuntime() ? "moz-extension://" : "chrome-extension://";
 }
 
-/** Kept as a live binding for call sites that read it at module scope. */
+/**
+ * Kept as a live binding for call sites that read it at module scope.
+ */
 export const extensionUrlScheme = getExtensionUrlScheme();
 
 /**
@@ -73,22 +81,34 @@ function liveNamespace<T extends object>(select: (api: ExtensionApi) => T): T {
     });
 }
 
-/** Unified namespaces, resolved at call time. */
+/**
+ * Unified namespaces, resolved at call time.
+ */
 export const runtime = liveNamespace((api) => api.runtime);
 
-/** Storage namespace resolved at call time. */
+/**
+ * Storage namespace resolved at call time.
+ */
 export const storage = liveNamespace((api) => api.storage);
 
-/** Tabs namespace resolved at call time. */
+/**
+ * Tabs namespace resolved at call time.
+ */
 export const tabs = liveNamespace((api) => api.tabs);
 
-/** Scripting namespace resolved at call time. */
+/**
+ * Scripting namespace resolved at call time.
+ */
 export const scripting = liveNamespace((api) => api.scripting);
 
-/** i18n namespace resolved at call time. */
+/**
+ * i18n namespace resolved at call time.
+ */
 export const i18n = liveNamespace((api) => api.i18n);
 
-/** The unified API object. */
+/**
+ * The unified API object.
+ */
 export const browserApi = liveNamespace((api) => api);
 
 /**

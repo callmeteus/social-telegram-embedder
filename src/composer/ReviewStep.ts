@@ -19,12 +19,18 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
     return node;
 }
 
-/** Review step data. */
+/**
+ * Review step data.
+ */
 export interface ReviewStep {
     element: HTMLElement;
-    /** True when at least one channel has a blocking hint. */
+    /**
+     * True when at least one channel has a blocking hint.
+     */
     blocked: boolean;
-    /** Number of destinations that would be published. */
+    /**
+     * Number of destinations that would be published.
+     */
     destinationCount: number;
 }
 

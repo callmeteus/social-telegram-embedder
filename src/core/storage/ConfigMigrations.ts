@@ -21,16 +21,24 @@ import {
     type RecentDestination
 } from "../types/DestinationRef";
 
-/** Raw object read from storage before migration; any version, untrusted shape. */
+/**
+ * Raw object read from storage before migration; any version, untrusted shape.
+ */
 type RawConfig = Record<string, unknown>;
 
-/** Upgrades a raw config from version N to N + 1. */
+/**
+ * Upgrades a raw config from version N to N + 1.
+ */
 type ConfigMigration = (raw: RawConfig) => RawConfig;
 
-/** Result of running migrations on a stored config. */
+/**
+ * Result of running migrations on a stored config.
+ */
 export interface ConfigMigrationResult {
     config: ExtensionConfig;
-    /** True when the stored shape changed and must be persisted again. */
+    /**
+     * True when the stored shape changed and must be persisted again.
+     */
     migrated: boolean;
     fromVersion: number;
 }
@@ -159,7 +167,9 @@ function migrateV5ToV6(raw: RawConfig): RawConfig {
     };
 }
 
-/** Migration from key version to key + 1. Append new steps here when the schema changes. */
+/**
+ * Migration from key version to key + 1. Append new steps here when the schema changes.
+ */
 const Migrations: Record<number, ConfigMigration> = {
     1: migrateV1ToV2,
     2: migrateV2ToV3,

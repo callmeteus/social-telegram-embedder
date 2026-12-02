@@ -9,7 +9,9 @@ export enum ContentMessageType {
     SEND_POST_DONE = "SEND_POST_DONE"
 }
 
-/** Payload for send progress toast updates. */
+/**
+ * Payload for send progress toast updates.
+ */
 export interface SendProgressPayload {
     type: ContentMessageType.SEND_PROGRESS;
     requestId: string;
@@ -17,27 +19,37 @@ export interface SendProgressPayload {
     percent?: number;
 }
 
-/** Payload that closes a progress toast in tabs that will not receive the final result. */
+/**
+ * Payload that closes a progress toast in tabs that will not receive the final result.
+ */
 export interface SendProgressEndPayload {
     type: ContentMessageType.SEND_PROGRESS_END;
     requestId: string;
 }
 
-/** Payload with the final outcome of a queued send, pushed once the background job finishes. */
+/**
+ * Payload with the final outcome of a queued send, pushed once the background job finishes.
+ */
 export interface SendPostDonePayload {
     type: ContentMessageType.SEND_POST_DONE;
     requestId: string;
     result: SendPostResult;
 }
 
-/** Every message the service worker pushes into a content script tab. */
+/**
+ * Every message the service worker pushes into a content script tab.
+ */
 export type ContentMessage = SendProgressPayload | SendProgressEndPayload | SendPostDonePayload;
 
-/** Progress callback used while sending a social post. */
+/**
+ * Progress callback used while sending a social post.
+ */
 export interface SendProgressUpdate {
     message: string;
     percent?: number;
 }
 
-/** Progress callback used while sending a social post. */
+/**
+ * Progress callback used while sending a social post.
+ */
 export type SendProgressCallback = (update: SendProgressUpdate) => void;

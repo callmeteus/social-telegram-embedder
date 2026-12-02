@@ -10,10 +10,14 @@ import { requiresManualAudience } from "./PrivacyOptions";
 import { validateStorySticker } from "./StoryStickers";
 import { PublishPrivacy } from "../types/Publish";
 
-/** Visual weight of a hint. */
+/**
+ * Visual weight of a hint.
+ */
 export type HintSeverity = "info" | "warning" | "error";
 
-/** One piece of guidance for a channel. */
+/**
+ * One piece of guidance for a channel.
+ */
 export interface OptimizationHint {
     id: string;
     severity: HintSeverity;
@@ -21,7 +25,9 @@ export interface OptimizationHint {
     params?: string[];
 }
 
-/** Input used to collect hints. */
+/**
+ * Input used to collect hints.
+ */
 export interface HintInput {
     channel: PublishChannelProfile;
     content: OutboundPost;

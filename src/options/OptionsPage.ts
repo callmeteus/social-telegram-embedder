@@ -263,7 +263,7 @@ function renderSocialProfiles(current: ExtensionConfig): void {
         name.className = "social-row__name";
         name.textContent = profile.label;
         meta.className = "social-row__meta";
-        meta.textContent = `${socialNetworkLabel(profile.network)} · ${t(profile.kind === "page" ? "optionsSocialKindPage" : "optionsSocialKindProfile")}`;
+        meta.textContent = `${socialNetworkLabel(profile.network)} ï¿½ ${t(profile.kind === "page" ? "optionsSocialKindPage" : "optionsSocialKindProfile")}`;
         remove.type = "button";
         remove.className = "btn btn--danger btn--sm social-row__remove";
         remove.textContent = t("optionsSocialRemove");

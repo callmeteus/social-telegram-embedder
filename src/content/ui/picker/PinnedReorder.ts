@@ -1,16 +1,26 @@
 import { PickerPinToggleClass } from "./PickerRow";
 
-/** Class marking rows of the Pinned section, the only ones that can be dragged. */
+/**
+ * Class marking rows of the Pinned section, the only ones that can be dragged.
+ */
 export const PickerPinnedRowClass = "x2tg-picker__item--reorderable";
 
-/** Pointer travel before a press turns into a drag, so plain clicks still select. */
+/**
+ * Pointer travel before a press turns into a drag, so plain clicks still select.
+ */
 const DRAG_THRESHOLD_PX = 5;
 
-/** Callbacks fired by {@link PinnedReorder}. */
+/**
+ * Callbacks fired by {@link PinnedReorder}.
+ */
 export interface PinnedReorderHandlers {
-    /** The row with `fromKey` was dropped onto the slot of the row with `toKey`. */
+    /**
+     * The row with `fromKey` was dropped onto the slot of the row with `toKey`.
+     */
     onMove(fromKey: string, toKey: string): void;
-    /** A drag finished (moved or not); renders held back during the drag can run now. */
+    /**
+     * A drag finished (moved or not); renders held back during the drag can run now.
+     */
     onDragEnd(): void;
 }
 
@@ -41,7 +51,9 @@ export class PinnedReorder {
     private readonly cancelHandler = (event: PointerEvent): void => this.handleUp(event, false);
     private readonly clickHandler = (event: MouseEvent): void => this.handleClick(event);
 
-    /** Attaches drag handling to the picker list. */
+    /**
+     * Attaches drag handling to the picker list.
+     */
     public constructor(list: HTMLElement, handlers: PinnedReorderHandlers) {
         this.list = list;
         this.handlers = handlers;
@@ -49,17 +61,23 @@ export class PinnedReorder {
         list.addEventListener("click", this.clickHandler, true);
     }
 
-    /** True while a row is being dragged; the picker must not rebuild rows meanwhile. */
+    /**
+     * True while a row is being dragged; the picker must not rebuild rows meanwhile.
+     */
     public get dragging(): boolean {
         return this.drag?.started ?? false;
     }
 
-    /** True right after a drop, until the click that the release produces has passed. */
+    /**
+     * True right after a drop, until the click that the release produces has passed.
+     */
     public get endingDrag(): boolean {
         return this.suppressClick;
     }
 
-    /** Stops listening; an unfinished drag is dropped without moving anything. */
+    /**
+     * Stops listening; an unfinished drag is dropped without moving anything.
+     */
     public destroy(): void {
         this.stopTracking();
         this.drag = null;

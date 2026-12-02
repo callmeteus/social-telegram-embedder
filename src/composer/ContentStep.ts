@@ -6,7 +6,9 @@ import { getPublishChannel } from "../core/publish/PublishChannels";
 import { t } from "../core/i18n/I18n";
 import { MaxOutboundMedia } from "../core/types/Publish";
 
-/** Callbacks used by the content step. */
+/**
+ * Callbacks used by the content step.
+ */
 export interface ContentStepOptions {
     onChange(): void;
 }

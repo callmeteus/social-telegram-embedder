@@ -1,6 +1,8 @@
 import { escapeTelegramHtml } from "./SocialCaption";
 
-/** Telegram's hard limit for a photo/video caption, in visible characters. */
+/**
+ * Telegram's hard limit for a photo/video caption, in visible characters.
+ */
 export const TelegramCaptionLimit = 1024;
 
 const BLOCK_END_PATTERN = /<\/(?:div|p|li|h[1-6])\s*>/gi;
@@ -10,10 +12,14 @@ const DROPPED_TAG_PATTERN = /<(?:script|style|noscript|template|iframe|object|em
 const TAG_TOKEN_PATTERN = /(<[^>]*>)/;
 const ANY_TAG_PATTERN = /<[^>]*>/g;
 
-/** Tags Telegram renders, normalized to lowercase names. */
+/**
+ * Tags Telegram renders, normalized to lowercase names.
+ */
 type InlineTagName = "b" | "i" | "u" | "s" | "code" | "pre" | "blockquote" | "tg-spoiler" | "a";
 
-/** One normalized opening or closing tag. */
+/**
+ * One normalized opening or closing tag.
+ */
 interface InlineTag {
     name: InlineTagName;
     open: boolean;

@@ -10,56 +10,82 @@ import { DestinationRefType, getDestinationRefKey, type DestinationRef } from ".
 import type { DestinationSendOutcome, SendPostResult, SendResult } from "../../core/types/Results";
 import type { FetchedSocialPost, SocialPlatform } from "../../platforms/types";
 
-/** Pause between consecutive sends from the Telegram account, to stay clear of flood limits. */
+/**
+ * Pause between consecutive sends from the Telegram account, to stay clear of flood limits.
+ */
 export const TelegramUserSendDelayMs = 1500;
 
-/** A destination ready to send to, or the reason it cannot be used. */
+/**
+ * A destination ready to send to, or the reason it cannot be used.
+ */
 export interface ResolvedDestination {
     label: string;
     sender: DestinationSender | null;
     error?: string;
 }
 
-/** One destination of a shared send loop. */
+/**
+ * One destination of a shared send loop.
+ */
 export interface PublishRunnerTarget {
     ref: DestinationRef;
-    /** Resolves the sender and its label right before the send. */
+    /**
+     * Resolves the sender and its label right before the send.
+     */
     resolve(): Promise<ResolvedDestination>;
-    /** Sends with the resolved sender. */
+    /**
+     * Sends with the resolved sender.
+     */
     send(sender: DestinationSender, onProgress?: SendProgressCallback): Promise<SendResult>;
 }
 
-/** Inputs of the shared loop used by every multi-destination send. */
+/**
+ * Inputs of the shared loop used by every multi-destination send.
+ */
 export interface PublishRunnerOptions {
     targets: PublishRunnerTarget[];
     onProgress?: SendProgressCallback;
     sleep(ms: number): Promise<void>;
 }
 
-/** Side effects of a multi-destination send; injected for tests. */
+/**
+ * Side effects of a multi-destination send; injected for tests.
+ */
 export interface MultiDestinationSendDeps {
     resolveDestination(ref: DestinationRef): Promise<ResolvedDestination>;
     prefetchMedia(post: FetchedSocialPost, onProgress?: SendProgressCallback): Promise<FetchedSocialPost>;
     sleep(ms: number): Promise<void>;
 }
 
-/** What to send and where. */
+/**
+ * What to send and where.
+ */
 export interface MultiDestinationSendParams {
     platform: Pick<SocialPlatform, "sendPost">;
-    /** Post details, or null to send only the link. */
+    /**
+     * Post details, or null to send only the link.
+     */
     post: FetchedSocialPost | null;
     normalizedUrl: string;
     destinations: DestinationRef[];
     onProgress?: SendProgressCallback;
-    /** Caption edited in the picker (Telegram HTML); replaces the generated one when set. */
+    /**
+     * Caption edited in the picker (Telegram HTML); replaces the generated one when set.
+     */
     captionHtml?: string;
-    /** Whether the picker requested a media spoiler. */
+    /**
+     * Whether the picker requested a media spoiler.
+     */
     hasSpoiler?: boolean;
-    /** Whether Telegram should show the caption above the media. */
+    /**
+     * Whether Telegram should show the caption above the media.
+     */
     captionAbove?: boolean;
 }
 
-/** Result plus the destinations that succeeded (for recents). */
+/**
+ * Result plus the destinations that succeeded (for recents).
+ */
 export interface MultiDestinationSendResult {
     result: SendPostResult;
     succeeded: DestinationRef[];

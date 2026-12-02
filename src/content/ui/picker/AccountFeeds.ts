@@ -2,26 +2,38 @@ import { DialogsConnection, type DialogsPortFactory } from "./DialogsConnection"
 import type { TelegramDialogEntry, TelegramFolder } from "../../../core/telegram-user/Dialogs";
 import { TelegramUserSessionState, type TelegramUserSessionSnapshot } from "../../../core/telegram-user/SessionTypes";
 
-/** What the picker knows about one Telegram account at a given moment. */
+/**
+ * What the picker knows about one Telegram account at a given moment.
+ */
 export interface AccountFeed {
     connectionId: string;
     session: TelegramUserSessionSnapshot | null;
     dialogs: TelegramDialogEntry[];
-    /** The account's chat folders, in its folder order. */
+    /**
+     * The account's chat folders, in its folder order.
+     */
     folders: TelegramFolder[];
-    /** True once the initial chat list finished loading. */
+    /**
+     * True once the initial chat list finished loading.
+     */
     done: boolean;
-    /** Server results for the current query. */
+    /**
+     * Server results for the current query.
+     */
     searchResults: TelegramDialogEntry[];
 }
 
-/** Callbacks fired as any account's data changes. */
+/**
+ * Callbacks fired as any account's data changes.
+ */
 export interface AccountFeedsHandlers {
     onChange(): void;
     onAvatar(connectionId: string, peerId: number, dataUrl: string | null): void;
 }
 
-/** Overall state of the connected accounts, used for the picker status line. */
+/**
+ * Overall state of the connected accounts, used for the picker status line.
+ */
 export enum AccountFeedsStatus {
     NONE = "NONE",
     CONNECTING = "CONNECTING",
@@ -44,7 +56,9 @@ interface FeedEntry {
 export class AccountFeeds {
     private readonly entries = new Map<string, FeedEntry>();
 
-    /** Opens a dialogs connection for each account and forwards its events. */
+    /**
+     * Opens a dialogs connection for each account and forwards its events.
+     */
     public constructor(connectionIds: string[], handlers: AccountFeedsHandlers, connect?: DialogsPortFactory) {
         for (const connectionId of connectionIds) {
             const feed: AccountFeed = { connectionId, session: null, dialogs: [], folders: [], done: false, searchResults: [] };
@@ -80,17 +94,23 @@ export class AccountFeeds {
         }
     }
 
-    /** Current data of every account, in connection order. */
+    /**
+     * Current data of every account, in connection order.
+     */
     public get feeds(): AccountFeed[] {
         return Array.from(this.entries.values(), (entry) => entry.feed);
     }
 
-    /** True while any account search is in flight. */
+    /**
+     * True while any account search is in flight.
+     */
     public get searchPending(): boolean {
         return Array.from(this.entries.values()).some((entry) => entry.searchPending);
     }
 
-    /** True when at least one account can search right now. */
+    /**
+     * True when at least one account can search right now.
+     */
     public get canSearch(): boolean {
         return this.feeds.some((feed) => feed.session?.state === TelegramUserSessionState.READY);
     }
@@ -131,7 +151,9 @@ export class AccountFeeds {
         }
     }
 
-    /** Drops search results and ignores searches still in flight. */
+    /**
+     * Drops search results and ignores searches still in flight.
+     */
     public clearSearch(): void {
         for (const entry of this.entries.values()) {
             entry.feed.searchResults = [];
@@ -140,19 +162,25 @@ export class AccountFeeds {
         }
     }
 
-    /** Marks searches as about to start so the picker can show "Searching". */
+    /**
+     * Marks searches as about to start so the picker can show "Searching".
+     */
     public markSearchPending(): void {
         for (const entry of this.entries.values()) {
             entry.searchPending = entry.feed.session?.state === TelegramUserSessionState.READY;
         }
     }
 
-    /** Requests a chat photo from the account that owns the chat. */
+    /**
+     * Requests a chat photo from the account that owns the chat.
+     */
     public requestAvatar(connectionId: string, peerId: number): void {
         this.entries.get(connectionId)?.connection.requestAvatar(peerId);
     }
 
-    /** Closes every port so the background can go idle. */
+    /**
+     * Closes every port so the background can go idle.
+     */
     public close(): void {
         for (const entry of this.entries.values()) {
             entry.connection.close();

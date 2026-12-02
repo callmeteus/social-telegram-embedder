@@ -28,7 +28,9 @@ import {
 import type { SocialMediaItem } from "../platforms/types";
 import type { TelegramDialogEntry } from "../core/telegram-user/Dialogs";
 
-/** A destination the composer can select, with its display data. */
+/**
+ * A destination the composer can select, with its display data.
+ */
 export interface ComposerDestination {
     ref: DestinationRef;
     title: string;
@@ -38,15 +40,23 @@ export interface ComposerDestination {
     profileKind?: SocialProfileKind;
 }
 
-/** Editable state of one channel tab. */
+/**
+ * Editable state of one channel tab.
+ */
 export interface ChannelDraft {
     channelId: PublishChannelId;
-    /** Telegram HTML of the channel text. */
+    /**
+     * Telegram HTML of the channel text.
+     */
     captionHtml: string;
-    /** Plain text derived from the HTML, used by non-Telegram channels. */
+    /**
+     * Plain text derived from the HTML, used by non-Telegram channels.
+     */
     text: string;
     edited: boolean;
-    /** Null means the shared media is used. */
+    /**
+     * Null means the shared media is used.
+     */
     media: SocialMediaItem[] | null;
     privacy: PublishPrivacy;
     stickers: StorySticker[];
@@ -54,11 +64,17 @@ export interface ChannelDraft {
     comment?: string;
 }
 
-/** Everything the composer page holds. */
+/**
+ * Everything the composer page holds.
+ */
 export interface ComposerModel {
-    /** Telegram HTML of the shared text. */
+    /**
+     * Telegram HTML of the shared text.
+     */
     sharedCaptionHtml: string;
-    /** Plain text derived from the shared HTML. */
+    /**
+     * Plain text derived from the shared HTML.
+     */
     sharedText: string;
     sharedMedia: SocialMediaItem[];
     destinations: Record<PublishChannelId, ComposerDestination[]>;
@@ -67,7 +83,9 @@ export interface ComposerModel {
     activeTab: PublishChannelId | null;
 }
 
-/** Account dialogs keyed by connection id. */
+/**
+ * Account dialogs keyed by connection id.
+ */
 export interface DialogsByAccount {
     connectionId: string;
     entries: TelegramDialogEntry[];

@@ -10,10 +10,14 @@ import {
 } from "../types/Config";
 import { DestinationRefType, type DestinationRef } from "../types/DestinationRef";
 
-/** Id given to the bot of a pre-v4 config, so every context migrates to the same id. */
+/**
+ * Id given to the bot of a pre-v4 config, so every context migrates to the same id.
+ */
 export const LegacyBotConnectionId = "telegram-bot";
 
-/** Id given to the account of a pre-v4 config; its session keeps the original database. */
+/**
+ * Id given to the account of a pre-v4 config; its session keeps the original database.
+ */
 export const LegacyAccountConnectionId = "telegram-account";
 
 const CONNECTION_ID_PATTERN = /^[a-z0-9-]{1,64}$/i;

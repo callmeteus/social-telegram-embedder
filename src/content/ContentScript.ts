@@ -18,7 +18,9 @@ let domObserver: MutationObserver | null = null;
 let rescanTimer: number | undefined;
 let contentScriptStopped = false;
 
-/** Re-scans for late-rendered action bars on SPAs such as Instagram reels. */
+/**
+ * Re-scans for late-rendered action bars on SPAs such as Instagram reels.
+ */
 const RESCAN_INTERVAL_MS = 1000;
 
 try {

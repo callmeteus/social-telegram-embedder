@@ -8,7 +8,9 @@ const FacebookAudiences: PublishPrivacy[] = [
     PublishPrivacy.ONLY_ME
 ];
 
-/** Audience options per channel and destination kind. */
+/**
+ * Audience options per channel and destination kind.
+ */
 export function getPrivacyOptions(
     channelId: PublishChannelId,
     destinationKind: SocialProfileKind = "profile"
@@ -26,14 +28,18 @@ export function getPrivacyOptions(
     }
 }
 
-/** Safe default audience for a channel. */
+/**
+ * Safe default audience for a channel.
+ */
 export function defaultPrivacy(channelId: PublishChannelId, destinationKind: SocialProfileKind = "profile"): PublishPrivacy {
     const options = getPrivacyOptions(channelId, destinationKind);
 
     return options[0] ?? PublishPrivacy.PUBLIC;
 }
 
-/** True when the channel offers more than one audience. */
+/**
+ * True when the channel offers more than one audience.
+ */
 export function isPrivacyConfigurable(
     channelId: PublishChannelId,
     destinationKind: SocialProfileKind = "profile"
@@ -41,7 +47,9 @@ export function isPrivacyConfigurable(
     return getPrivacyOptions(channelId, destinationKind).length > 1;
 }
 
-/** Coerces an untrusted audience to one the channel accepts. */
+/**
+ * Coerces an untrusted audience to one the channel accepts.
+ */
 export function normalizePrivacy(
     channelId: PublishChannelId,
     destinationKind: SocialProfileKind,
@@ -52,12 +60,16 @@ export function normalizePrivacy(
     return options.find((option) => option === value) ?? defaultPrivacy(channelId, destinationKind);
 }
 
-/** True for audiences that need a friend list chosen on the site. */
+/**
+ * True for audiences that need a friend list chosen on the site.
+ */
 export function requiresManualAudience(privacy: PublishPrivacy): boolean {
     return privacy === PublishPrivacy.FRIENDS_EXCEPT || privacy === PublishPrivacy.FRIENDS_SPECIFIC;
 }
 
-/** i18n key with the audience label. */
+/**
+ * i18n key with the audience label.
+ */
 export function privacyLabelKey(privacy: PublishPrivacy): string {
     switch (privacy) {
         case PublishPrivacy.CONTACTS:

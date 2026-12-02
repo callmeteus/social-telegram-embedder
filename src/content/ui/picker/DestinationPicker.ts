@@ -36,20 +36,26 @@ const SCROLL_LOAD_THRESHOLD_PX = 120;
 const KEY_EVENTS = ["keydown", "keyup", "keypress"] as const;
 const SEND_SHORTCUT_LABEL = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ Enter" : "Ctrl+Enter";
 
-/** Footer notice replacing the selection summary until the next selection change. */
+/**
+ * Footer notice replacing the selection summary until the next selection change.
+ */
 enum FooterNotice {
     NONE = "NONE",
     SELECTION_LIMIT = "SELECTION_LIMIT",
     PIN_LIMIT = "PIN_LIMIT"
 }
 
-/** A destination chosen in the picker. */
+/**
+ * A destination chosen in the picker.
+ */
 export interface PickedDestination {
     ref: DestinationRef;
     label: string;
 }
 
-/** Options for {@link showDestinationPicker}. */
+/**
+ * Options for {@link showDestinationPicker}.
+ */
 export interface DestinationPickerOptions {
     config: ExtensionConfig;
     platformId?: SocialPlatformId;
@@ -64,19 +70,31 @@ export interface DestinationPickerOptions {
         hasSpoiler: boolean,
         captionAbove: boolean
     ): void;
-    /** Draft caption shown in the editor, usually built with `buildCaptionDraftHtml`. */
+    /**
+     * Draft caption shown in the editor, usually built with `buildCaptionDraftHtml`.
+     */
     initialCaptionHtml?: string;
-    /** Overrides the dialogs port of each Telegram account (tests). */
+    /**
+     * Overrides the dialogs port of each Telegram account (tests).
+     */
     connectDialogs?: DialogsPortFactory;
-    /** Overrides how bot channel photos are loaded (tests). */
+    /**
+     * Overrides how bot channel photos are loaded (tests).
+     */
     loadChannelPhoto?: (channelId: string) => Promise<string | null>;
-    /** Overrides how a pin to the top is saved (tests). */
+    /**
+     * Overrides how a pin to the top is saved (tests).
+     */
     savePinToggle?: (ref: DestinationRef) => Promise<unknown>;
-    /** Overrides how a new pin order is saved (tests). */
+    /**
+     * Overrides how a new pin order is saved (tests).
+     */
     savePinOrder?: (refs: DestinationRef[]) => Promise<unknown>;
 }
 
-/** Avatars survive across picker openings for the page lifetime, keyed by {@link getAvatarKey}. */
+/**
+ * Avatars survive across picker openings for the page lifetime, keyed by {@link getAvatarKey}.
+ */
 const avatarCache = new Map<string, string | null>();
 const requestedAvatars = new Set<string>();
 
@@ -114,7 +132,9 @@ class DestinationPickerView {
     private readonly caption: CaptionEditor;
     private readonly accounts: AccountFeeds;
     private readonly reorder: PinnedReorder;
-    /** Keys of the visible Pinned rows, in order (for Alt+Arrow moves). */
+    /**
+     * Keys of the visible Pinned rows, in order (for Alt+Arrow moves).
+     */
     private pinnedRowKeys: string[] = [];
     private renderPending = false;
     private readonly selection = new Map<string, PickedDestination>();
@@ -131,7 +151,9 @@ class DestinationPickerView {
     private readonly keyHandler = (event: KeyboardEvent): void => this.handleKey(event);
     private readonly outsideClickHandler = (event: MouseEvent): void => this.handleOutsideClick(event);
 
-    /** Builds the picker overlay and starts listening for keys and outside clicks. */
+    /**
+     * Builds the picker overlay and starts listening for keys and outside clicks.
+     */
     public constructor(options: DestinationPickerOptions) {
         this.options = options;
         this.pinned = options.config.pinnedDestinations;
@@ -277,7 +299,9 @@ class DestinationPickerView {
         }, 0);
     }
 
-    /** Closes the picker, its account connections, drag handling and caption editor. */
+    /**
+     * Closes the picker, its account connections, drag handling and caption editor.
+     */
     public destroy(): void {
         this.accounts.close();
         this.reorder.destroy();

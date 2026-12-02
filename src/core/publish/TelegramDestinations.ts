@@ -2,10 +2,14 @@ import { DestinationProvider, SendConnectionType, type ExtensionConfig } from ".
 import { DestinationRefType, TelegramPeerKind, type DestinationRef } from "../types/DestinationRef";
 import type { TelegramDialogEntry } from "../telegram-user/Dialogs";
 
-/** How a Telegram destination is reached. */
+/**
+ * How a Telegram destination is reached.
+ */
 export type TelegramDestinationRoute = "account" | "bot";
 
-/** A Telegram chat or channel the composer can target. */
+/**
+ * A Telegram chat or channel the composer can target.
+ */
 export interface TelegramDestination {
     ref: DestinationRef;
     title: string;
@@ -14,7 +18,9 @@ export interface TelegramDestination {
     supportsStory: boolean;
 }
 
-/** Dialogs of one connected account, already filtered to writable chats. */
+/**
+ * Dialogs of one connected account, already filtered to writable chats.
+ */
 export interface TelegramAccountDialogs {
     connectionId: string;
     entries: TelegramDialogEntry[];

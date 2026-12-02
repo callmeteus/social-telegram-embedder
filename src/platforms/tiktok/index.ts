@@ -8,7 +8,9 @@ import type { DestinationSender } from "../../core/destinations";
 import type { SendProgressCallback } from "../../core/network/SendProgress";
 import type { SendResult } from "../../core/types/Results";
 
-/** TikTok platform adapter. */
+/**
+ * TikTok platform adapter.
+ */
 export const tiktokPlatform: SocialPlatform = {
     id: SocialPlatformId.TIKTOK,
     label: "TikTok",
