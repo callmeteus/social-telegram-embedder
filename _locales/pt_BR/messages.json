@@ -1002,5 +1002,65 @@
     },
     "popupVersion": {
         "message": "Versão $1"
+    },
+    "historyModeOpen": {
+        "message": "Revisar histórico"
+    },
+    "historyModeTitle": {
+        "message": "Histórico"
+    },
+    "historyModeChooseChannel": {
+        "message": "Escolha o canal"
+    },
+    "historyModeStart": {
+        "message": "Começar"
+    },
+    "historyModeYes": {
+        "message": "Sim"
+    },
+    "historyModeNo": {
+        "message": "Não"
+    },
+    "historyModeStop": {
+        "message": "Parar"
+    },
+    "historyModeLoading": {
+        "message": "Carregando o histórico..."
+    },
+    "historyModeEnd": {
+        "message": "Fim do histórico"
+    },
+    "historyModeProgress": {
+        "message": "$1 enviados · $2 vistos"
+    },
+    "historyModeSending": {
+        "message": "Enviando..."
+    },
+    "historyModeSent": {
+        "message": "Enviado"
+    },
+    "historyModeSkipped": {
+        "message": "Pulado"
+    },
+    "historyModeDuplicate": {
+        "message": "Já enviado"
+    },
+    "historyModeSendFailed": {
+        "message": "Não foi possível enviar"
+    },
+    "historyModeRateLimitWait": {
+        "message": "O Telegram pediu para aguardar $1s. Vou tentar de novo automaticamente."
+    },
+    "historyModeNoText": {
+        "message": "Post sem texto"
+    },
+    "historyModeImageLabel": {
+        "message": "Imagem $1"
+    },
+    "historyModeImageOnly": {
+        "message": "Enviar só a imagem $1"
+    },
+    "historyModeAllImages": {
+        "message": "Todas as $1"
     }
 }
