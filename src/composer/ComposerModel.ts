@@ -93,6 +93,10 @@ export interface DialogsByAccount {
 
 /**
  * Builds the initial destination map for every channel.
+ *
+ * @param config - Extension configuration.
+ * @param dialogs - Writable account dialogs.
+ * @returns Destinations per channel.
  */
 export function buildDestinations(
     config: ExtensionConfig,
@@ -176,6 +180,10 @@ function defaultSelectedDestinations(
 
 /**
  * Profile kind used to resolve privacy options for a channel.
+ *
+ * @param model - Composer model.
+ * @param channelId - Channel identifier.
+ * @returns The result.
  */
 export function destinationKindOf(model: ComposerModel, channelId: PublishChannelId): SocialProfileKind {
     return model.destinations[channelId][0]?.profileKind ?? "profile";
@@ -183,6 +191,11 @@ export function destinationKindOf(model: ComposerModel, channelId: PublishChanne
 
 /**
  * Creates the model with the channels that have at least one destination.
+ *
+ * @param config - Extension configuration.
+ * @param dialogs - Dialogs.
+ * @param sharedCaptionHtml - Shared Caption Html.
+ * @returns The result.
  */
 export function createModel(
     config: ExtensionConfig,
@@ -230,6 +243,9 @@ export function createModel(
 
 /**
  * Re-adapts every channel that the user did not edit.
+ *
+ * @param model - Composer model.
+ * @param captionHtml - Caption Html.
  */
 export function applySharedCaption(model: ComposerModel, captionHtml: string): void {
     model.sharedCaptionHtml = captionHtml;
@@ -255,6 +271,9 @@ export function applySharedCaption(model: ComposerModel, captionHtml: string): v
 
 /**
  * Adds a sticker to the channel, respecting the channel limit.
+ *
+ * @param draft - Channel draft.
+ * @param type - Sticker type.
  */
 export function addSticker(draft: ChannelDraft, type: StoryStickerType): void {
     const channel = getPublishChannel(draft.channelId);
@@ -272,6 +291,10 @@ export function addSticker(draft: ChannelDraft, type: StoryStickerType): void {
 
 /**
  * Returns the effective media of a channel.
+ *
+ * @param model - Composer model.
+ * @param channelId - Channel identifier.
+ * @returns Matching items.
  */
 export function channelMedia(model: ComposerModel, channelId: PublishChannelId): SocialMediaItem[] {
     return model.drafts[channelId]?.media ?? model.sharedMedia;
@@ -279,6 +302,10 @@ export function channelMedia(model: ComposerModel, channelId: PublishChannelId):
 
 /**
  * Collects hints for one channel.
+ *
+ * @param model - Composer model.
+ * @param channelId - Channel identifier.
+ * @returns Hints for the channel.
  */
 export function channelHints(model: ComposerModel, channelId: PublishChannelId): OptimizationHint[] {
     const draft = model.drafts[channelId];
@@ -295,6 +322,10 @@ export function channelHints(model: ComposerModel, channelId: PublishChannelId):
 
 /**
  * True when any selected destination blocks publishing.
+ *
+ * @param model - Composer model.
+ * @param channelId - Channel identifier.
+ * @returns True when the condition holds.
  */
 export function channelBlocked(model: ComposerModel, channelId: PublishChannelId): boolean {
     return model.drafts[channelId].selected.length > 0 && hasBlockingHint(channelHints(model, channelId));
@@ -302,6 +333,10 @@ export function channelBlocked(model: ComposerModel, channelId: PublishChannelId
 
 /**
  * Builds the publish targets from the current model.
+ *
+ * @param model - Composer model.
+ * @param channelIds - Channels to include.
+ * @returns Targets for the selected channels.
  */
 export function buildTargets(model: ComposerModel, channelIds: PublishChannelId[] = model.activeChannels): PublishTarget[] {
     const targets: PublishTarget[] = [];
@@ -342,6 +377,9 @@ export function buildTargets(model: ComposerModel, channelIds: PublishChannelId[
 
 /**
  * Shared content sent with the job.
+ *
+ * @param model - Composer model.
+ * @returns Shared content sent with the job.
  */
 export function sharedContent(model: ComposerModel): OutboundPost {
     return {
@@ -353,6 +391,9 @@ export function sharedContent(model: ComposerModel): OutboundPost {
 
 /**
  * Sticker types the channel accepts.
+ *
+ * @param channelId - Channel identifier.
+ * @returns Matching items.
  */
 export function channelStickerTypes(channelId: PublishChannelId): StoryStickerType[] {
     return supportedStoryStickers(channelId);
@@ -360,6 +401,9 @@ export function channelStickerTypes(channelId: PublishChannelId): StoryStickerTy
 
 /**
  * Sticker limit of the channel.
+ *
+ * @param channelId - Channel identifier.
+ * @returns Numeric value.
  */
 export function channelStickerLimit(channelId: PublishChannelId): number {
     return maxStoryStickers(channelId);
@@ -367,6 +411,10 @@ export function channelStickerLimit(channelId: PublishChannelId): number {
 
 /**
  * Privacy options of the channel.
+ *
+ * @param channelId - Channel identifier.
+ * @param destinationKind - Profile or page kind.
+ * @returns Matching items.
  */
 export function channelPrivacyOptions(channelId: PublishChannelId, destinationKind: SocialProfileKind = "profile"): PublishPrivacy[] {
     return getPrivacyOptions(channelId, destinationKind);
@@ -374,6 +422,10 @@ export function channelPrivacyOptions(channelId: PublishChannelId, destinationKi
 
 /**
  * Normalizes the privacy of a draft.
+ *
+ * @param draft - Channel draft.
+ * @param destinationKind - Profile or page kind.
+ * @param privacy - Audience chosen for the channel.
  */
 export function setDraftPrivacy(draft: ChannelDraft, destinationKind: SocialProfileKind, privacy: PublishPrivacy): void {
     draft.privacy = normalizePrivacy(draft.channelId, destinationKind, privacy);
@@ -381,6 +433,9 @@ export function setDraftPrivacy(draft: ChannelDraft, destinationKind: SocialProf
 
 /**
  * Human label of the channel kind.
+ *
+ * @param channelId - Channel identifier.
+ * @returns Text value.
  */
 export function channelKindLabel(channelId: PublishChannelId): string {
     return getPublishChannel(channelId).kind === PublishKind.STORY ? "story" : "feed";
@@ -388,6 +443,9 @@ export function channelKindLabel(channelId: PublishChannelId): string {
 
 /**
  * Label used in counters and the review, telling feed and story apart.
+ *
+ * @param channelId - Channel identifier.
+ * @returns Label used in counters and the review.
  */
 export function channelDisplayName(channelId: PublishChannelId): string {
     const channel = getPublishChannel(channelId);

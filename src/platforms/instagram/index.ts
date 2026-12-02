@@ -10,6 +10,8 @@ import { SocialPlatformId } from "../types";
 
 /**
  * Instagram platform adapter.
+ *
+ * @returns Resolves with the value, or null when unavailable.
  */
 export const instagramPlatform: SocialPlatform = {
     id: SocialPlatformId.INSTAGRAM,

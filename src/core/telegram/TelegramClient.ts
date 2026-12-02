@@ -77,6 +77,11 @@ export class TelegramClient {
 
     /**
      * Sends a text message to a Telegram chat or channel.
+     *
+     * @param chatId - Chat Id.
+     * @param text - Text to process.
+     * @param parseMode - Parse Mode.
+     * @returns Resolves with the result.
      */
     public async sendMessage(
         chatId: string,
@@ -97,6 +102,14 @@ export class TelegramClient {
      * behind a spoiler when `hasSpoiler` is set. A caption `<spoiler>` entity is independent of
      * this flag: the editor only produces escaped text and `<b>` ranges, so the media toggle is
      * the supported spoiler for picker captions.
+     *
+     * @param chatId - Chat Id.
+     * @param post - Post to publish.
+     * @param onProgress - Progress callback.
+     * @param captionHtml - Caption Html.
+     * @param hasSpoiler - Has Spoiler.
+     * @param captionAbove - Caption Above.
+     * @returns Resolves with the result.
      */
     public async sendSocialPost(
         chatId: string,
@@ -159,6 +172,8 @@ export class TelegramClient {
 
     /**
      * Validates the bot token via getMe; on success also returns the bot username.
+     *
+     * @returns The result.
      */
     public async getMe(): Promise<SendResult & { username?: string }> {
         const data = await this.requestRaw<{ username?: string }>("getMe", {});
@@ -172,6 +187,9 @@ export class TelegramClient {
 
     /**
      * Sends a test message to verify channel access, then deletes it from the channel.
+     *
+     * @param chatId - Chat Id.
+     * @returns Resolves with the result.
      */
     public async sendTestMessage(chatId: string): Promise<SendResult> {
         const normalizedChatId = normalizeTelegramChatId(chatId);
@@ -203,6 +221,8 @@ export class TelegramClient {
 
     /**
      * Lists channels seen in pending bot updates (getUpdates).
+     *
+     * @returns Resolves with the result.
      */
     public async discoverChannels(): Promise<DiscoverChannelsResponse> {
         const webhookResponse = await this.requestRaw<TelegramWebhookInfo>("getWebhookInfo", {});

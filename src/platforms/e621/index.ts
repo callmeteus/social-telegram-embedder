@@ -10,6 +10,8 @@ import { SocialPlatformId } from "../types";
 
 /**
  * E621 platform adapter.
+ *
+ * @returns Resolves with the value, or null when unavailable.
  */
 export const e621Platform: SocialPlatform = {
     id: SocialPlatformId.E621,

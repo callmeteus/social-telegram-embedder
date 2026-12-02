@@ -6,6 +6,9 @@ const LINK_PATTERN = /https?:\/\/[^\s<>"']+/gi;
 
 /**
  * Removes markdown markers from plain text.
+ *
+ * @param text - Text that may contain markdown.
+ * @returns Text without markdown markers.
  */
 export function stripMarkdown(text: string): string {
     return text
@@ -18,6 +21,9 @@ export function stripMarkdown(text: string): string {
 
 /**
  * Converts Telegram caption HTML into plain text.
+ *
+ * @param html - Caption HTML.
+ * @returns Plain text of the caption.
  */
 export function toPlainText(html: string): string {
     const withBreaks = html
@@ -30,6 +36,9 @@ export function toPlainText(html: string): string {
 
 /**
  * Counts visible characters, ignoring whitespace runs at the edges.
+ *
+ * @param text - Text to measure.
+ * @returns Visible character count.
  */
 export function countVisibleChars(text: string): number {
     return text.trim().length;
@@ -37,6 +46,10 @@ export function countVisibleChars(text: string): number {
 
 /**
  * Truncates text at a word boundary, adding an ellipsis when it cuts.
+ *
+ * @param text - Text to cut.
+ * @param max - Maximum visible length.
+ * @returns Text cut at a word boundary.
  */
 export function truncateAtWord(text: string, max: number): string {
     const trimmed = text.trim();
@@ -54,6 +67,10 @@ export function truncateAtWord(text: string, max: number): string {
 
 /**
  * Keeps at most `max` hashtags, dropping the extras.
+ *
+ * @param text - Text to cap.
+ * @param max - Maximum hashtags to keep.
+ * @returns Text with at most the given hashtags.
  */
 export function capHashtags(text: string, max: number): string {
     let seen = 0;
@@ -67,6 +84,9 @@ export function capHashtags(text: string, max: number): string {
 
 /**
  * Lists hashtags found in the text.
+ *
+ * @param text - Text to scan.
+ * @returns Hashtags found in the text.
  */
 export function extractHashtags(text: string): string[] {
     return text.match(HASHTAG_PATTERN) ?? [];
@@ -74,6 +94,9 @@ export function extractHashtags(text: string): string[] {
 
 /**
  * Lists http and https links found in the text.
+ *
+ * @param text - Text to scan.
+ * @returns Links found in the text.
  */
 export function extractLinks(text: string): string[] {
     return text.match(LINK_PATTERN) ?? [];
@@ -81,6 +104,9 @@ export function extractLinks(text: string): string[] {
 
 /**
  * Escapes text and converts markdown bold into Telegram `<b>` tags.
+ *
+ * @param text - Plain text.
+ * @returns Escaped HTML with bold tags.
  */
 export function toTelegramCaptionHtml(text: string): string {
     const escaped = text

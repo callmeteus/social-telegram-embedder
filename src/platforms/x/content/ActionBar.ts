@@ -5,16 +5,23 @@ export const X_POST_ARTICLE_SELECTOR = 'article[data-testid="tweet"], article[ro
 
 /**
  * Attribute marking a post that already received the send button.
+ *
+ * @returns The value, or null when unavailable.
  */
 export const INJECTED_POST_ATTR = "data-x2tg-injected";
 
 /**
  * Attribute marking a post whose action bar already received the button.
+ *
+ * @returns The value, or null when unavailable.
  */
 export const INJECTED_ACTION_BAR_ATTR = "data-x2tg-action-bar-injected";
 
 /**
  * Finds the tweet post container for an action bar, including non-article timeline layouts.
+ *
+ * @param actionBar - Action Bar.
+ * @returns The value, or null when unavailable.
  */
 export function findTweetPostRootFromActionBar(actionBar: Element): Element | null {
     const article = actionBar.closest(X_POST_ARTICLE_SELECTOR);
@@ -45,6 +52,9 @@ export function findTweetPostRootFromActionBar(actionBar: Element): Element | nu
 
 /**
  * Collects tweet action bars inside a DOM subtree.
+ *
+ * @param root - Root.
+ * @returns Matching items.
  */
 export function collectTweetActionBars(root: ParentNode): Element[] {
     if (root instanceof Element && isTweetActionBar(root)) {
@@ -60,6 +70,9 @@ export function collectTweetActionBars(root: ParentNode): Element[] {
 
 /**
  * Detects X/Twitter action toolbars across timeline and detail layouts.
+ *
+ * @param element - Target element.
+ * @returns True when the condition holds.
  */
 export function isTweetActionBar(element: Element): boolean {
     if (element.getAttribute("role") !== "group") {
@@ -91,6 +104,9 @@ export function isTweetActionBar(element: Element): boolean {
 
 /**
  * Finds the most specific action bar inside a post container.
+ *
+ * @param postElement - Post Element.
+ * @returns The value, or null when unavailable.
  */
 export function findActionBar(postElement: Element): Element | null {
     const candidates = Array.from(postElement.querySelectorAll('[role="group"]'))
@@ -105,6 +121,9 @@ export function findActionBar(postElement: Element): Element | null {
 
 /**
  * Finds the native share button across X layout variants.
+ *
+ * @param scope - Scope.
+ * @returns The value, or null when unavailable.
  */
 export function findShareButton(scope: Element): HTMLButtonElement | null {
     const byTestId = scope.querySelector('[data-testid="share"]');
@@ -130,6 +149,10 @@ export function findShareButton(scope: Element): HTMLButtonElement | null {
 
 /**
  * Walks up from a control button to the slot wrapper that is a direct child of the action bar.
+ *
+ * @param button - Button.
+ * @param actionBar - Action Bar.
+ * @returns The value, or null when unavailable.
  */
 export function resolveActionSlot(button: HTMLButtonElement, actionBar: Element): HTMLElement | null {
     let slot: HTMLElement | null = button.parentElement;
@@ -147,6 +170,9 @@ export function resolveActionSlot(button: HTMLButtonElement, actionBar: Element)
 
 /**
  * Resolves where to insert the Telegram button relative to the share control.
+ *
+ * @param actionBar - Action Bar.
+ * @returns The value, or null when unavailable.
  */
 export function findShareInsertAnchor(actionBar: Element): Element | null {
     const shareButton = findShareButton(actionBar);

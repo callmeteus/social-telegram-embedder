@@ -60,6 +60,9 @@ export type SendPostResponse = SendPostAccepted | SendResult;
 
 /**
  * Type guard for {@link SendPostAccepted}.
+ *
+ * @param response - Response to inspect.
+ * @returns The result.
  */
 export function isSendPostAccepted(response: SendPostResponse | undefined): response is SendPostAccepted {
     return Boolean(response && "accepted" in response && response.accepted);

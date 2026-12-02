@@ -53,6 +53,9 @@ export class PinnedReorder {
 
     /**
      * Attaches drag handling to the picker list.
+     *
+     * @param list - List.
+     * @param handlers - Handlers.
      */
     public constructor(list: HTMLElement, handlers: PinnedReorderHandlers) {
         this.list = list;

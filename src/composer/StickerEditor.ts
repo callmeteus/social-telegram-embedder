@@ -28,6 +28,11 @@ const FieldPlaceholders: Record<string, string> = {
 
 /**
  * Builds the sticker editor for a story channel.
+ *
+ * @param channelId - Channel identifier.
+ * @param stickers - Story stickers.
+ * @param onChange - Called after a sticker changes.
+ * @returns The sticker editor.
  */
 export function createStickerEditor(
     channelId: PublishChannelId,

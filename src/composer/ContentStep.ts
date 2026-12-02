@@ -29,6 +29,10 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
 
 /**
  * Renders the shared text and media step with the rich text editor.
+ *
+ * @param model - Composer model.
+ * @param options - Change callback.
+ * @returns The rendered step.
  */
 export function createContentStep(model: ComposerModel, options: ContentStepOptions): HTMLElement {
     const section = el("section", "content-step");

@@ -29,6 +29,9 @@ const TelegramPostPattern = /^https?:\/\/t\.me\/(?:c\/)?([A-Za-z0-9_]+)\/(\d+)\/
 
 /**
  * Sticker types the channel accepts.
+ *
+ * @param channelId - Channel identifier.
+ * @returns Sticker types the channel accepts.
  */
 export function supportedStoryStickers(channelId: PublishChannelId): StoryStickerType[] {
     return getPublishChannel(channelId).storyStickers.types;
@@ -36,6 +39,9 @@ export function supportedStoryStickers(channelId: PublishChannelId): StorySticke
 
 /**
  * Maximum number of stickers on the channel story.
+ *
+ * @param channelId - Channel identifier.
+ * @returns Maximum number of stickers.
  */
 export function maxStoryStickers(channelId: PublishChannelId): number {
     return getPublishChannel(channelId).storyStickers.max;
@@ -43,6 +49,9 @@ export function maxStoryStickers(channelId: PublishChannelId): number {
 
 /**
  * Editable fields of a sticker type.
+ *
+ * @param type - Sticker type.
+ * @returns Editable fields of the type.
  */
 export function fieldsForSticker(type: StoryStickerType): StoryStickerField[] {
     switch (type) {
@@ -68,6 +77,10 @@ export function fieldsForSticker(type: StoryStickerType): StoryStickerField[] {
 
 /**
  * Creates a sticker with sensible defaults.
+ *
+ * @param type - Sticker type.
+ * @param id - Stable sticker id.
+ * @returns New sticker with defaults.
  */
 export function createStorySticker(type: StoryStickerType, id: string = type): StorySticker {
     switch (type) {
@@ -99,6 +112,9 @@ export function createStorySticker(type: StoryStickerType, id: string = type): S
 
 /**
  * Text drawn on the sticker chip and in the preview.
+ *
+ * @param sticker - Story sticker.
+ * @returns Text drawn on the sticker.
  */
 export function storyStickerText(sticker: StorySticker): string {
     const title = sticker.title?.trim() ?? "";
@@ -128,6 +144,10 @@ export function storyStickerText(sticker: StorySticker): string {
 
 /**
  * Validates one sticker for a channel.
+ *
+ * @param channelId - Channel identifier.
+ * @param sticker - Story sticker.
+ * @returns Validation result with the failure reason.
  */
 export function validateStorySticker(channelId: PublishChannelId, sticker: StorySticker): StoryStickerValidation {
     if (!supportedStoryStickers(channelId).includes(sticker.type)) {
@@ -166,6 +186,8 @@ export function validateStorySticker(channelId: PublishChannelId, sticker: Story
 
 /**
  * Extracts channel and message id from a t.me post link.
+ *
+ * @param link - t.me post link.
  */
 export function parseTelegramPostLink(link: string): { channel: string; messageId: number } | null {
     const match = link.trim().match(TelegramPostPattern);
@@ -182,6 +204,8 @@ export function parseTelegramPostLink(link: string): { channel: string; messageI
 
 /**
  * Parses "lat,lng" coordinates.
+ *
+ * @param value - lat,lng text.
  */
 export function parseCoordinates(value: string): { latitude: number; longitude: number } | null {
     if (!CoordinatesPattern.test(value.trim())) {

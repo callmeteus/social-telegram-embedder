@@ -54,6 +54,9 @@ function isShareablePostPath(pathname: string): boolean {
 
 /**
  * Normalizes a Facebook post URL by stripping tracking params.
+ *
+ * @param rawUrl - Raw Url.
+ * @returns The value, or null when unavailable.
  */
 export function normalizeFacebookPostUrl(rawUrl: string): string | null {
     try {
@@ -77,6 +80,9 @@ export function normalizeFacebookPostUrl(rawUrl: string): string | null {
 
 /**
  * Builds a normalized post URL from the current page when it is a post view.
+ *
+ * @param location - Location.
+ * @returns The value, or null when unavailable.
  */
 export function facebookPostUrlFromPage(location: Location): string | null {
     return normalizeFacebookPostUrl(location.href);
@@ -96,6 +102,9 @@ const FACEBOOK_PROFILE_PATH_MARKERS = new Set([
 
 /**
  * Extracts the profile/page slug from a Facebook post URL.
+ *
+ * @param rawUrl - Raw Url.
+ * @returns The value, or null when unavailable.
  */
 export function extractFacebookProfileSlug(rawUrl: string): string | null {
     try {
@@ -123,6 +132,9 @@ export function extractFacebookProfileSlug(rawUrl: string): string | null {
 
 /**
  * Builds a readable page name from a Facebook profile slug.
+ *
+ * @param slug - Slug.
+ * @returns Text value.
  */
 export function humanizeFacebookSlug(slug: string): string {
     return slug
@@ -137,6 +149,9 @@ export function humanizeFacebookSlug(slug: string): string {
  */
 /**
  * Builds a reel URL from a Facebook video id attribute.
+ *
+ * @param videoId - Video Id.
+ * @returns The value, or null when unavailable.
  */
 export function facebookReelUrlFromVideoId(videoId: string): string | null {
     const trimmed = videoId.trim();
@@ -150,6 +165,9 @@ export function facebookReelUrlFromVideoId(videoId: string): string | null {
 
 /**
  * Finds a reel URL from a video container in the DOM.
+ *
+ * @param root - Root.
+ * @returns The value, or null when unavailable.
  */
 export function extractReelUrlFromVideoContainer(root: Element): string | null {
     const videoHost = root.matches("[data-video-id]")
@@ -166,6 +184,9 @@ export function extractReelUrlFromVideoContainer(root: Element): string | null {
 
 /**
  * Returns true when the current page is a dedicated Facebook reel viewer.
+ *
+ * @param location - Location.
+ * @returns True when the condition holds.
  */
 export function isFacebookReelViewerPage(location: Location = window.location): boolean {
     return /\/reel\//.test(location.pathname);
@@ -173,6 +194,10 @@ export function isFacebookReelViewerPage(location: Location = window.location): 
 
 /**
  * Resolves a reel URL without walking up into unrelated feed posts.
+ *
+ * @param snapshotRoot - Snapshot Root.
+ * @param location - Location.
+ * @returns The value, or null when unavailable.
  */
 export function extractReelPostUrl(
     snapshotRoot: Element,
@@ -185,6 +210,9 @@ export function extractReelPostUrl(
 
 /**
  * Reads a Facebook post, reel or watch URL from the links inside a post.
+ *
+ * @param root - Root.
+ * @returns The value, or null when unavailable.
  */
 export function extractPostUrlFromElement(root: Element): string | null {
     const selectors = [
@@ -229,6 +257,9 @@ export function extractPostUrlFromElement(root: Element): string | null {
 
 /**
  * Walks up from an action bar to find a permalink for the post.
+ *
+ * @param actionBar - Action Bar.
+ * @returns The value, or null when unavailable.
  */
 export function extractPostUrlFromActionBar(actionBar: Element): string | null {
     let node: Element | null = actionBar;

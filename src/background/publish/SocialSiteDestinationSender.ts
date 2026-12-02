@@ -11,11 +11,17 @@ import { publishToSite } from "./SitePublishBridge";
 export class SocialSiteDestinationSender implements DestinationSender {
     /**
      * Creates a sender for one social profile.
+     *
+     * @param profile - Social profile.
      */
     public constructor(private readonly profile: SocialProfileConnection) {}
 
     /**
      * Pre-fills the site composer with the post, media, audience and stickers.
+     *
+     * @param post - Post to publish.
+     * @param options - Options for the operation.
+     * @returns Resolves with the result.
      */
     public sendSocialPost(post: OutboundPost, options: SendSocialPostOptions = {}): Promise<SendResult> {
         return publishToSite({
@@ -30,6 +36,9 @@ export class SocialSiteDestinationSender implements DestinationSender {
 
     /**
      * Pre-fills the site composer with a link only.
+     *
+     * @param url - URL.
+     * @returns Resolves with the result.
      */
     public sendLink(url: string): Promise<SendResult> {
         return publishToSite({
@@ -42,6 +51,8 @@ export class SocialSiteDestinationSender implements DestinationSender {
 
     /**
      * Social profiles cannot send a test message.
+     *
+     * @returns Resolves with the result.
      */
     public sendTestMessage(): Promise<SendResult> {
         return Promise.resolve({

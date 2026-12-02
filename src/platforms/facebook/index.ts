@@ -11,6 +11,8 @@ import type { SendResult } from "../../core/types/Results";
 
 /**
  * Facebook platform adapter.
+ *
+ * @returns Resolves with the value, or null when unavailable.
  */
 export const facebookPlatform: SocialPlatform = {
     id: SocialPlatformId.FACEBOOK,

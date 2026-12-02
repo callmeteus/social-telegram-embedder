@@ -48,6 +48,9 @@ function closingHtml(name: InlineTagName): string {
 
 /**
  * Normalizes a tag Telegram understands, or null when it must be dropped.
+ *
+ * @param token - Tag token.
+ * @returns Normalized tag, or null when it must be dropped.
  */
 export function normalizeInlineTag(token: string): InlineTag | null {
     const raw = token.trim();
@@ -111,6 +114,10 @@ export function normalizeInlineTag(token: string): InlineTag | null {
  * Keeps the caption HTML Telegram understands, dropping everything else.
  * Allowed: bold, italic, underline, strikethrough, spoiler, code, pre,
  * blockquote, http links and line breaks.
+ *
+ * @param html - Caption HTML.
+ * @param maxLength - Maximum visible length.
+ * @returns Sanitized caption HTML.
  */
 export function sanitizeCaptionHtml(html: string, maxLength: number = TelegramCaptionLimit): string {
     if (!html) {
@@ -128,6 +135,10 @@ export function sanitizeCaptionHtml(html: string, maxLength: number = TelegramCa
 
 /**
  * Truncates caption HTML to a visible length, never cutting inside a tag.
+ *
+ * @param html - Caption HTML.
+ * @param maxLength - Maximum visible length.
+ * @returns Truncated caption HTML.
  */
 export function truncateCaptionHtml(html: string, maxLength: number = TelegramCaptionLimit): string {
     if (maxLength <= 0) {
@@ -248,6 +259,9 @@ const ENTITIES: Record<string, string> = {
 
 /**
  * Turns escaped caption text back into plain text (for rendering in the editor).
+ *
+ * @param value - Escaped caption text.
+ * @returns Plain text.
  */
 export function decodeCaptionText(value: string): string {
     return value.replace(ENTITY_PATTERN, (entity) => ENTITIES[entity] ?? entity);

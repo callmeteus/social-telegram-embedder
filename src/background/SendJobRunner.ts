@@ -19,6 +19,9 @@ let keepaliveTimer: ReturnType<typeof setInterval> | null = null;
 /**
  * Runs a send in the background and reports the outcome later, so the tab that asked for it can
  * close right away.
+ *
+ * @param message - Message payload.
+ * @param sender - Sender metadata.
  */
 export function startSendJob(message: SendPostMessage, sender: chrome.runtime.MessageSender): void {
     void runSendJob(message, sender);
@@ -27,6 +30,10 @@ export function startSendJob(message: SendPostMessage, sender: chrome.runtime.Me
 /**
  * Runs one send, keeping the worker alive meanwhile, then delivers the result to the tab or,
  * when it is gone, as a notification.
+ *
+ * @param message - Message payload.
+ * @param sender - Sender metadata.
+ * @returns Resolves with the result.
  */
 export async function runSendJob(
     message: SendPostMessage,
@@ -52,6 +59,9 @@ export async function runSendJob(
 
 /**
  * Runs a cross-post in the background and reports the outcome later.
+ *
+ * @param message - Message payload.
+ * @param sender - Sender metadata.
  */
 export function startPublishJob(message: PublishCrossPostMessage, sender: chrome.runtime.MessageSender): void {
     void runPublishJob(message, sender);
@@ -59,6 +69,10 @@ export function startPublishJob(message: PublishCrossPostMessage, sender: chrome
 
 /**
  * Runs one cross-post, keeping the worker alive, then delivers the result.
+ *
+ * @param message - Message payload.
+ * @param sender - Sender metadata.
+ * @returns Resolves with the result.
  */
 export async function runPublishJob(
     message: PublishCrossPostMessage,
@@ -84,6 +98,10 @@ export async function runPublishJob(
 
 /**
  * Sends the final result to the tab that started the send, or notifies the user when it is gone.
+ *
+ * @param tabId - Tab identifier.
+ * @param requestId - Request Id.
+ * @param result - Result.
  */
 export async function deliverSendResult(
     tabId: number | undefined,
@@ -111,6 +129,8 @@ export async function deliverSendResult(
 
 /**
  * Number of sends currently running in the worker (tests).
+ *
+ * @returns Numeric value.
  */
 export function activeSendJobs(): number {
     return activeJobs;
@@ -118,6 +138,8 @@ export function activeSendJobs(): number {
 
 /**
  * Whether the keepalive interval is running (tests).
+ *
+ * @returns True when the condition holds.
  */
 export function isKeepaliveRunning(): boolean {
     return keepaliveTimer !== null;

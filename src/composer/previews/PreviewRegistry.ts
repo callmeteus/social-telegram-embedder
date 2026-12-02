@@ -146,6 +146,12 @@ function renderFeedPreview(channelId: PublishChannelId, text: string, media: Soc
 
 /**
  * Renders the preview of a channel, using the channel kind to pick the layout.
+ *
+ * @param channelId - Channel identifier.
+ * @param text - Text to process.
+ * @param media - Media items.
+ * @param stickers - Story stickers.
+ * @returns The result.
  */
 export function renderPreview(
     channelId: PublishChannelId,

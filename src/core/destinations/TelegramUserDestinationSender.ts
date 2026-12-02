@@ -32,6 +32,10 @@ export class TelegramUserDestinationSender implements DestinationSender {
 
     /**
      * Sends the post to the chat, or posts a story when the channel is a story.
+     *
+     * @param post - Post to publish.
+     * @param options - Options for the operation.
+     * @returns Resolves with the result.
      */
     public async sendSocialPost(post: OutboundPost & { embedUrl?: string }, options: SendSocialPostOptions = {}): Promise<SendResult> {
         if (options.channelId === PublishChannelId.TELEGRAM_STORY) {
@@ -68,6 +72,9 @@ export class TelegramUserDestinationSender implements DestinationSender {
 
     /**
      * Sends only the post link.
+     *
+     * @param url - URL.
+     * @returns Resolves with the result.
      */
     public async sendLink(url: string): Promise<SendResult> {
         return this.sendPlainText(url);
@@ -75,6 +82,8 @@ export class TelegramUserDestinationSender implements DestinationSender {
 
     /**
      * Sends a test message to the chat.
+     *
+     * @returns Resolves with the result.
      */
     public async sendTestMessage(): Promise<SendResult> {
         return this.sendPlainText(t("testChannelMessage"));

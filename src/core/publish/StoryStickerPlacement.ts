@@ -75,6 +75,9 @@ function clamp(value: number, min: number, max: number): number {
 
 /**
  * Keeps the sticker center inside the canvas.
+ *
+ * @param placement - Sticker placement.
+ * @returns Placement inside the canvas.
  */
 export function clampToCanvas(placement: StoryStickerPlacement): StoryStickerPlacement {
     return {
@@ -85,6 +88,9 @@ export function clampToCanvas(placement: StoryStickerPlacement): StoryStickerPla
 
 /**
  * Snaps the sticker to the guide lines when close enough, without blocking free positions.
+ *
+ * @param placement - Sticker placement.
+ * @param threshold - Snap distance.
  */
 export function snapPlacement(
     placement: StoryStickerPlacement,
@@ -110,6 +116,9 @@ export function snapPlacement(
 
 /**
  * Normalizes an untrusted placement, accepting percentages or fractions.
+ *
+ * @param raw - Untrusted placement.
+ * @returns Valid placement.
  */
 export function normalizePlacement(raw: unknown): StoryStickerPlacement {
     if (!raw || typeof raw !== "object") {
@@ -133,6 +142,9 @@ export function normalizePlacement(raw: unknown): StoryStickerPlacement {
 
 /**
  * Builds the Telegram media area for a sticker, or null when the data cannot be applied.
+ *
+ * @param sticker - Story sticker.
+ * @returns Telegram area, or null when the data cannot be applied.
  */
 export function toTelegramStickerArea(sticker: StorySticker): TelegramStickerArea | null {
     const placement = normalizePlacement(sticker.placement);

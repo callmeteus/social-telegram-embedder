@@ -10,6 +10,8 @@ import { SocialPlatformId } from "../types";
 
 /**
  * FurAffinity platform adapter.
+ *
+ * @returns Resolves with the value, or null when unavailable.
  */
 export const furaffinityPlatform: SocialPlatform = {
     id: SocialPlatformId.FURAFINITY,

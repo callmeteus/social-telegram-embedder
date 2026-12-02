@@ -28,6 +28,10 @@ export interface TelegramAccountDialogs {
 
 /**
  * Lists every Telegram feed destination: bot channels plus the account chats.
+ *
+ * @param config - Extension configuration.
+ * @param dialogs - Writable account dialogs.
+ * @returns Telegram feed destinations.
  */
 export function listTelegramDestinations(
     config: ExtensionConfig,
@@ -77,6 +81,10 @@ export function listTelegramDestinations(
 /**
  * Lists the Telegram story destinations: the accounts themselves plus the channels
  * the account manages. Groups and bots cannot post stories.
+ *
+ * @param config - Extension configuration.
+ * @param dialogs - Writable account dialogs.
+ * @returns Account and channel story destinations.
  */
 export function listTelegramStoryDestinations(
     config: ExtensionConfig,
@@ -128,6 +136,9 @@ export function listTelegramStoryDestinations(
 
 /**
  * True when the destination belongs to the Telegram story channel.
+ *
+ * @param destination - Telegram destination.
+ * @returns True for the account story destination.
  */
 export function isTelegramStoryDestination(destination: TelegramDestination): boolean {
     return destination.supportsStory;

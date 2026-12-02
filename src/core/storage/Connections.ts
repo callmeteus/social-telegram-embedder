@@ -17,6 +17,8 @@ export const LegacyBotConnectionId = "telegram-bot";
 
 /**
  * Id given to the account of a pre-v4 config; its session keeps the original database.
+ *
+ * @returns The result.
  */
 export const LegacyAccountConnectionId = "telegram-account";
 
@@ -24,6 +26,9 @@ const CONNECTION_ID_PATTERN = /^[a-z0-9-]{1,64}$/i;
 
 /**
  * True for ids safe to use as storage keys and port name suffixes.
+ *
+ * @param value - Value to check.
+ * @returns The result.
  */
 export function isValidConnectionId(value: unknown): value is string {
     return typeof value === "string" && CONNECTION_ID_PATTERN.test(value);
@@ -31,6 +36,8 @@ export function isValidConnectionId(value: unknown): value is string {
 
 /**
  * Creates a new random connection id.
+ *
+ * @returns Text value.
  */
 export function createConnectionId(): string {
     return crypto.randomUUID();
@@ -38,6 +45,10 @@ export function createConnectionId(): string {
 
 /**
  * Finds a connection by id.
+ *
+ * @param config - Extension configuration.
+ * @param connectionId - Connection identifier.
+ * @returns The value, or undefined when unavailable.
  */
 export function findConnection(config: ExtensionConfig, connectionId: string): SendConnection | undefined {
     return config.connections.find((connection) => connection.id === connectionId);
@@ -45,6 +56,10 @@ export function findConnection(config: ExtensionConfig, connectionId: string): S
 
 /**
  * Finds a bot connection by id.
+ *
+ * @param config - Extension configuration.
+ * @param connectionId - Connection identifier.
+ * @returns The value, or undefined when unavailable.
  */
 export function findBotConnection(config: ExtensionConfig, connectionId: string): TelegramBotConnection | undefined {
     const connection = findConnection(config, connectionId);
@@ -54,6 +69,10 @@ export function findBotConnection(config: ExtensionConfig, connectionId: string)
 
 /**
  * Finds an account connection by id.
+ *
+ * @param config - Extension configuration.
+ * @param connectionId - Connection identifier.
+ * @returns The value, or undefined when unavailable.
  */
 export function findAccountConnection(config: ExtensionConfig, connectionId: string): TelegramAccountConnection | undefined {
     const connection = findConnection(config, connectionId);
@@ -63,6 +82,9 @@ export function findAccountConnection(config: ExtensionConfig, connectionId: str
 
 /**
  * Every Telegram account connected on this device, in list order.
+ *
+ * @param config - Extension configuration.
+ * @returns Matching items.
  */
 export function getAccountConnections(config: ExtensionConfig): TelegramAccountConnection[] {
     return config.connections.filter((connection): connection is TelegramAccountConnection => connection.type === SendConnectionType.TELEGRAM_ACCOUNT);
@@ -70,6 +92,9 @@ export function getAccountConnections(config: ExtensionConfig): TelegramAccountC
 
 /**
  * Every bot connection, in list order.
+ *
+ * @param config - Extension configuration.
+ * @returns Matching items.
  */
 export function getBotConnections(config: ExtensionConfig): TelegramBotConnection[] {
     return config.connections.filter((connection): connection is TelegramBotConnection => connection.type === SendConnectionType.TELEGRAM_BOT);
@@ -77,6 +102,9 @@ export function getBotConnections(config: ExtensionConfig): TelegramBotConnectio
 
 /**
  * Name shown for a connection: "@bot_username" or the account name.
+ *
+ * @param connection - Connection entry.
+ * @returns Text value.
  */
 export function formatConnectionName(connection: SendConnection): string {
     if (connection.type === SendConnectionType.TELEGRAM_BOT) {
@@ -88,6 +116,10 @@ export function formatConnectionName(connection: SendConnection): string {
 
 /**
  * Returns the config with the connection added at the end, or replaced in place.
+ *
+ * @param config - Extension configuration.
+ * @param connection - Connection entry.
+ * @returns The result.
  */
 export function withConnection(config: ExtensionConfig, connection: SendConnection): ExtensionConfig {
     const exists = config.connections.some((entry) => entry.id === connection.id);
@@ -102,6 +134,10 @@ export function withConnection(config: ExtensionConfig, connection: SendConnecti
 
 /**
  * Returns the config without the connection, its bot destinations, its recents and its pins.
+ *
+ * @param config - Extension configuration.
+ * @param connectionId - Connection identifier.
+ * @returns The result.
  */
 export function withoutConnection(config: ExtensionConfig, connectionId: string): ExtensionConfig {
     const channels = config.channels.filter((channel) => channel.provider !== DestinationProvider.TELEGRAM || channel.connectionId !== connectionId);
@@ -129,6 +165,10 @@ export function withoutConnection(config: ExtensionConfig, connectionId: string)
 
 /**
  * Finds a social profile by id.
+ *
+ * @param config - Extension configuration.
+ * @param profileId - Social profile identifier.
+ * @returns The value, or undefined when unavailable.
  */
 export function findSocialProfile(config: ExtensionConfig, profileId: string): SocialProfileConnection | undefined {
     return config.socialProfiles.find((profile) => profile.id === profileId);
@@ -136,6 +176,9 @@ export function findSocialProfile(config: ExtensionConfig, profileId: string): S
 
 /**
  * Every social profile, in list order.
+ *
+ * @param config - Extension configuration.
+ * @returns Matching items.
  */
 export function getSocialProfiles(config: ExtensionConfig): SocialProfileConnection[] {
     return config.socialProfiles;
@@ -143,6 +186,10 @@ export function getSocialProfiles(config: ExtensionConfig): SocialProfileConnect
 
 /**
  * Returns the config with the social profile added at the end, or replaced in place.
+ *
+ * @param config - Extension configuration.
+ * @param profile - Social profile.
+ * @returns The result.
  */
 export function withSocialProfile(config: ExtensionConfig, profile: SocialProfileConnection): ExtensionConfig {
     const exists = config.socialProfiles.some((entry) => entry.id === profile.id);
@@ -157,6 +204,10 @@ export function withSocialProfile(config: ExtensionConfig, profile: SocialProfil
 
 /**
  * Returns the config without the social profile, its recents and its pins.
+ *
+ * @param config - Extension configuration.
+ * @param profileId - Social profile identifier.
+ * @returns The result.
  */
 export function withoutSocialProfile(config: ExtensionConfig, profileId: string): ExtensionConfig {
     const keep = (ref: DestinationRef): boolean => ref.type !== DestinationRefType.SOCIAL_PROFILE || ref.profileId !== profileId;
