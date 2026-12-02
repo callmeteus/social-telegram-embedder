@@ -194,7 +194,9 @@ async function handleMessage(
     };
 }
 
-/** Bot channel photos, cached for the worker lifetime (keyed by bot token and chat id). */
+/**
+ * Bot channel photos, cached for the worker lifetime (keyed by bot token and chat id).
+ */
 const channelPhotoCache = new Map<string, Promise<string | null>>();
 
 function loadChannelPhoto(botToken: string, chatId: string): Promise<string | null> {

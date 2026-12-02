@@ -15,7 +15,9 @@ import {
     truncateAtWord
 } from "./CaptionFormat";
 
-/** Kinds of automatic change applied to a channel text. */
+/**
+ * Kinds of automatic change applied to a channel text.
+ */
 export type AdaptationChangeId =
     | "markdown-kept"
     | "markdown-removed"
@@ -26,18 +28,26 @@ export type AdaptationChangeId =
     | "hashtags-capped"
     | "hashtags-removed";
 
-/** One change applied while adapting the shared text. */
+/**
+ * One change applied while adapting the shared text.
+ */
 export interface AdaptationChange {
     id: AdaptationChangeId;
     detail?: string;
 }
 
-/** Text prepared for one channel, with what changed and any pending comment. */
+/**
+ * Text prepared for one channel, with what changed and any pending comment.
+ */
 export interface AdaptedContent {
     text: string;
-    /** Telegram-ready HTML; only set for Telegram channels. */
+    /**
+     * Telegram-ready HTML; only set for Telegram channels.
+     */
     captionHtml?: string;
-    /** Text to post as the first comment on channels that move links there. */
+    /**
+     * Text to post as the first comment on channels that move links there.
+     */
     comment?: string;
     changes: AdaptationChange[];
 }

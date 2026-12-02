@@ -5,7 +5,9 @@ import { isConfigReady } from "../src/core/storage/Storage";
 import { CurrentConfigVersion, DestinationProvider, SendConnectionType } from "../src/core/types/Config";
 import { DestinationRefType, MaxPinnedDestinations, MaxRecentDestinations, TelegramPeerKind, getDestinationRefKey } from "../src/core/types/DestinationRef";
 
-/** chrome.storage.sync allows 8 KB per item. */
+/**
+ * chrome.storage.sync allows 8 KB per item.
+ */
 const SyncItemQuotaBytes = 8192;
 
 const LegacyBot = { id: LegacyBotConnectionId, type: SendConnectionType.TELEGRAM_BOT, botToken: "123:abc", username: "" };

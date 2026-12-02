@@ -1,21 +1,33 @@
 import type { DetectedTelegramChannel } from "../telegram/DiscoverChannels";
 import type { PublishOutcomeState } from "./Publish";
 
-/** Result of a Telegram send operation. */
+/**
+ * Result of a Telegram send operation.
+ */
 export interface SendResult {
     ok: boolean;
     error?: string;
-    /** Set when Telegram asked to wait before sending again (seconds). */
+    /**
+     * Set when Telegram asked to wait before sending again (seconds).
+     */
     floodWaitSeconds?: number;
-    /** Whether the destination published or is waiting for the user to confirm. */
+    /**
+     * Whether the destination published or is waiting for the user to confirm.
+     */
     state?: PublishOutcomeState;
-    /** False when the site composer could not apply the requested audience. */
+    /**
+     * False when the site composer could not apply the requested audience.
+     */
     privacyApplied?: boolean;
-    /** False when the site composer could not place every sticker. */
+    /**
+     * False when the site composer could not place every sticker.
+     */
     stickersApplied?: boolean;
 }
 
-/** Outcome for one destination of a send. */
+/**
+ * Outcome for one destination of a send.
+ */
 export interface DestinationSendOutcome {
     label: string;
     ok: boolean;
@@ -25,7 +37,9 @@ export interface DestinationSendOutcome {
     stickersApplied?: boolean;
 }
 
-/** Result of SEND_POST: overall status plus one outcome per destination. */
+/**
+ * Result of SEND_POST: overall status plus one outcome per destination.
+ */
 export interface SendPostResult extends SendResult {
     outcomes?: DestinationSendOutcome[];
 }
@@ -39,15 +53,21 @@ export interface SendPostAccepted {
     requestId: string;
 }
 
-/** Reply to SEND_POST: accepted and queued, or rejected before any work started. */
+/**
+ * Reply to SEND_POST: accepted and queued, or rejected before any work started.
+ */
 export type SendPostResponse = SendPostAccepted | SendResult;
 
-/** Type guard for {@link SendPostAccepted}. */
+/**
+ * Type guard for {@link SendPostAccepted}.
+ */
 export function isSendPostAccepted(response: SendPostResponse | undefined): response is SendPostAccepted {
     return Boolean(response && "accepted" in response && response.accepted);
 }
 
-/** Result of discovering Telegram channels from bot updates. */
+/**
+ * Result of discovering Telegram channels from bot updates.
+ */
 export interface DiscoverChannelsResponse {
     ok: boolean;
     channels?: DetectedTelegramChannel[];

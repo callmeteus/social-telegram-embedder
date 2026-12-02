@@ -109,12 +109,16 @@ export async function deliverSendResult(
     notifySendResult(result);
 }
 
-/** Number of sends currently running in the worker (tests). */
+/**
+ * Number of sends currently running in the worker (tests).
+ */
 export function activeSendJobs(): number {
     return activeJobs;
 }
 
-/** Whether the keepalive interval is running (tests). */
+/**
+ * Whether the keepalive interval is running (tests).
+ */
 export function isKeepaliveRunning(): boolean {
     return keepaliveTimer !== null;
 }

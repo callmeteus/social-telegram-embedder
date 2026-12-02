@@ -9,7 +9,9 @@ import type { DestinationSender } from "../../core/destinations";
 import type { SendProgressCallback } from "../../core/network/SendProgress";
 import type { SendResult } from "../../core/types/Results";
 
-/** Facebook platform adapter. */
+/**
+ * Facebook platform adapter.
+ */
 export const facebookPlatform: SocialPlatform = {
     id: SocialPlatformId.FACEBOOK,
     label: "Facebook",

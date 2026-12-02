@@ -2,7 +2,9 @@ import { preferTwitterLargeMediaUrl } from "../../../core/media/TwitterMediaUrl"
 import { buildSocialPostText, SocialCaptionAuthorStyle } from "../../../core/telegram/SocialCaption";
 import { buildTelegramCaption } from "../../../core/telegram/Caption";
 
-/** Author and status identifiers of a tweet. */
+/**
+ * Author and status identifiers of a tweet.
+ */
 export interface FixupxTweetIdentity {
     username: string;
     statusId: string;
@@ -96,12 +98,18 @@ interface FxTwitterApiMosaic {
 const FXTWITTER_API_BASE = "https://api.fxtwitter.com";
 const FXTWITTER_USER_AGENT = "social-telegram-embedder/1.0.0";
 const TELEGRAM_MEDIA_GROUP_LIMIT = 10;
-/** Retries after the first failed FxTwitter API attempt. */
+/**
+ * Retries after the first failed FxTwitter API attempt.
+ */
 const FXTWITTER_FETCH_RETRY_COUNT = 3;
 const FXTWITTER_FETCH_RETRY_BASE_DELAY_MS = 400;
-/** Telegram Bot API upload limit for sendVideo. */
+/**
+ * Telegram Bot API upload limit for sendVideo.
+ */
 export const TELEGRAM_BOT_MAX_VIDEO_BYTES = 50 * 1024 * 1024;
-/** Twitter VBR streams are often smaller than peak bitrate * duration. */
+/**
+ * Twitter VBR streams are often smaller than peak bitrate * duration.
+ */
 const TWITTER_VIDEO_SIZE_ESTIMATE_FACTOR = 0.55;
 
 interface FxTwitterVideoSource {

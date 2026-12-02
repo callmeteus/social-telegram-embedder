@@ -18,7 +18,9 @@ function mapFetchedTweet(tweet: NonNullable<Awaited<ReturnType<typeof fetchTweet
     };
 }
 
-/** X/Twitter platform adapter. */
+/**
+ * X/Twitter platform adapter.
+ */
 export const xPlatform: SocialPlatform = {
     id: SocialPlatformId.X,
     label: "X",

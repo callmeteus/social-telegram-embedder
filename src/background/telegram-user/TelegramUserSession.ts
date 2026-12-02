@@ -13,37 +13,53 @@ import {
 } from "../../core/telegram-user/SessionTypes";
 import type { TelegramUserClient } from "../../core/telegram-user/TelegramUserClient";
 
-/** Default time without open pickers or sends before the connection is closed. */
+/**
+ * Default time without open pickers or sends before the connection is closed.
+ */
 const DEFAULT_IDLE_TIMEOUT_MS = 5 * 60 * 1000;
 
-/** Cached account flag persisted in synced config (no secrets). */
+/**
+ * Cached account flag persisted in synced config (no secrets).
+ */
 export interface TelegramUserAccountCache {
     enabled: boolean;
     displayName: string;
     accountId?: number;
 }
 
-/** Side effects the session needs; injected so the state machine is testable. */
+/**
+ * Side effects the session needs; injected so the state machine is testable.
+ */
 export interface TelegramUserSessionDeps {
-    /** The account connection this session belongs to. */
+    /**
+     * The account connection this session belongs to.
+     */
     connectionId: string;
     createClient(credentials: TelegramApiCredentials): TelegramUserClient;
     loadCredentials(): Promise<TelegramApiCredentials | null>;
     saveCredentials(credentials: TelegramApiCredentials): Promise<void>;
-    /** Deletes the local session database (auth key, peer cache). */
+    /**
+     * Deletes the local session database (auth key, peer cache).
+     */
     wipeSessionStorage(): Promise<void>;
     loadAccountCache(): Promise<TelegramUserAccountCache>;
     saveAccountCache(cache: TelegramUserAccountCache): Promise<void>;
-    /** True when another connection on this device is already logged in as this account. */
+    /**
+     * True when another connection on this device is already logged in as this account.
+     */
     isAccountConnectedElsewhere?(accountId: number): Promise<boolean>;
     idleTimeoutMs?: number;
 }
 
-/** Thrown by {@link TelegramUserSession.getClient} when no usable connection exists. */
+/**
+ * Thrown by {@link TelegramUserSession.getClient} when no usable connection exists.
+ */
 export class TelegramUserSessionError extends Error {
     public readonly error: TelegramUserError;
 
-    /** Creates the error from the classified Telegram error. */
+    /**
+     * Creates the error from the classified Telegram error.
+     */
     public constructor(error: TelegramUserError) {
         super(`[telegram-user] ${error.code}`);
         this.error = error;
@@ -57,7 +73,9 @@ type SessionListener = (snapshot: TelegramUserSessionSnapshot) => void;
  * idle disconnect, logout and revoked-session handling.
  */
 export class TelegramUserSession {
-    /** The account connection this session belongs to. */
+    /**
+     * The account connection this session belongs to.
+     */
     public readonly connectionId: string;
     private readonly deps: TelegramUserSessionDeps;
     private readonly idleTimeoutMs: number;
@@ -77,7 +95,9 @@ export class TelegramUserSession {
     private holds = 0;
     private idleTimer: ReturnType<typeof setTimeout> | null = null;
 
-    /** Creates the session for one account connection and its dependencies. */
+    /**
+     * Creates the session for one account connection and its dependencies.
+     */
     public constructor(deps: TelegramUserSessionDeps) {
         this.connectionId = deps.connectionId;
         this.deps = deps;
@@ -104,12 +124,16 @@ export class TelegramUserSession {
         return this.initializing;
     }
 
-    /** Current snapshot (no secrets). */
+    /**
+     * Current snapshot (no secrets).
+     */
     public getSnapshot(): TelegramUserSessionSnapshot {
         return this.snapshot;
     }
 
-    /** True when an account is logged in on this device, connected or not. */
+    /**
+     * True when an account is logged in on this device, connected or not.
+     */
     public isLoggedIn(): boolean {
         return this.loggedIn;
     }
@@ -531,7 +555,9 @@ export class TelegramUserSession {
         });
     }
 
-    /** Signs the extra session out so the account is not logged in twice on this device. */
+    /**
+     * Signs the extra session out so the account is not logged in twice on this device.
+     */
     private async refuseDuplicateAccount(client: TelegramUserClient): Promise<void> {
         console.debug("[telegram-user] account already connected on another connection, signing out the new session");
         this.resetLoginFlow();

@@ -1,7 +1,9 @@
 import { PublishChannelId, PublishKind, type PublishChannelProfile } from "../core/types/Publish";
 import { getPublishChannel } from "../core/publish/PublishChannels";
 
-/** Summary shown in the composer footer. */
+/**
+ * Summary shown in the composer footer.
+ */
 export interface SelectionSummary {
     channels: number;
     networks: number;

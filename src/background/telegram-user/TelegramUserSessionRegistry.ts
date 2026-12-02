@@ -8,7 +8,9 @@ export class TelegramUserSessionRegistry {
     private readonly sessions = new Map<string, TelegramUserSession>();
     private readonly createSession: (connectionId: string) => TelegramUserSession;
 
-    /** Creates the registry with the factory used to build sessions on demand. */
+    /**
+     * Creates the registry with the factory used to build sessions on demand.
+     */
     public constructor(createSession: (connectionId: string) => TelegramUserSession) {
         this.createSession = createSession;
     }

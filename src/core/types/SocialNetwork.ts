@@ -1,4 +1,6 @@
-/** Social networks a post can be published to. */
+/**
+ * Social networks a post can be published to.
+ */
 export enum SocialNetworkId {
     TELEGRAM = "telegram",
     X = "x",

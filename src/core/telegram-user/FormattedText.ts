@@ -1,15 +1,21 @@
-/** Range of a formatting entity in UTF-16 offsets, as MTProto expects. */
+/**
+ * Range of a formatting entity in UTF-16 offsets, as MTProto expects.
+ */
 export interface FormattedTextRange {
     offset: number;
     length: number;
 }
 
-/** Range of a text link. */
+/**
+ * Range of a text link.
+ */
 export interface FormattedTextLink extends FormattedTextRange {
     url: string;
 }
 
-/** Plain text plus the formatting ranges Telegram renders. */
+/**
+ * Plain text plus the formatting ranges Telegram renders.
+ */
 export interface FormattedText {
     text: string;
     bold: FormattedTextRange[];

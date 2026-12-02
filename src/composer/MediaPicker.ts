@@ -1,6 +1,8 @@
 import type { SocialMediaItem } from "../platforms/types";
 
-/** Largest file the composer accepts for one media item. */
+/**
+ * Largest file the composer accepts for one media item.
+ */
 export const MaxComposerMediaBytes = 4 * 1024 * 1024;
 
 /**

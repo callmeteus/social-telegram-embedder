@@ -23,7 +23,9 @@ import { PublishChannelId, PublishKind } from "../core/types/Publish";
 import { SocialNetworkId } from "../core/types/SocialNetwork";
 import type { SocialMediaItem } from "../platforms/types";
 
-/** Callbacks used by the channels step. */
+/**
+ * Callbacks used by the channels step.
+ */
 export interface ChannelsStepOptions {
     onChange(): void;
 }
@@ -64,7 +66,9 @@ export class ChannelsStep {
     private query = "";
     private kindFilter = "all";
 
-    /** Creates the channels step for a composer model. */
+    /**
+     * Creates the channels step for a composer model.
+     */
     public constructor(
         private readonly model: ComposerModel,
         private readonly options: ChannelsStepOptions
@@ -74,17 +78,23 @@ export class ChannelsStep {
         this.render();
     }
 
-    /** Channels the user kept in the draft. */
+    /**
+     * Channels the user kept in the draft.
+     */
     public get visibleChannels(): PublishChannelId[] {
         return this.model.activeChannels.filter((channelId) => !this.hidden.has(channelId));
     }
 
-    /** Channels hidden by the user. */
+    /**
+     * Channels hidden by the user.
+     */
     public get hiddenChannels(): PublishChannelId[] {
         return Array.from(this.hidden);
     }
 
-    /** Shows or hides a channel tab. */
+    /**
+     * Shows or hides a channel tab.
+     */
     public toggleChannel(channelId: PublishChannelId, visible: boolean): void {
         if (visible) {
             this.hidden.delete(channelId);
@@ -101,7 +111,9 @@ export class ChannelsStep {
         this.options.onChange();
     }
 
-    /** Re-renders the whole step. */
+    /**
+     * Re-renders the whole step.
+     */
     public render(): void {
         this.element.replaceChildren(this.renderTabs(), this.renderPanel());
     }

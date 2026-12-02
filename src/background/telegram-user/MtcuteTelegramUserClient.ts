@@ -43,7 +43,9 @@ import type {
     UploadProgressCallback
 } from "../../core/telegram-user/TelegramUserClient";
 
-/** IndexedDB database holding the auth key and peer cache of the first (pre-v4) account. */
+/**
+ * IndexedDB database holding the auth key and peer cache of the first (pre-v4) account.
+ */
 export const TelegramUserDatabaseName = "x2tg-telegram-user";
 
 /**
@@ -54,20 +56,28 @@ export function getTelegramUserDatabaseName(connectionId: string): string {
     return connectionId === LegacyAccountConnectionId ? TelegramUserDatabaseName : `${TelegramUserDatabaseName}-${connectionId}`;
 }
 
-/** WASM shipped next to background.js by the build. */
+/**
+ * WASM shipped next to background.js by the build.
+ */
 const MTCUTE_WASM_FILE = "mtcute.wasm";
 
-/** Below the 30 s service worker idle limit; WebSocket traffic keeps the worker alive (Chrome 116+). */
+/**
+ * Below the 30 s service worker idle limit; WebSocket traffic keeps the worker alive (Chrome 116+).
+ */
 const PING_INTERVAL_MS = 20_000;
 
-/** Longest gap without upload progress (or server reply) before a send is cancelled. */
+/**
+ * Longest gap without upload progress (or server reply) before a send is cancelled.
+ */
 const SEND_IDLE_TIMEOUT_MS = 60_000;
 
 const DIALOG_PAGE_SIZE = 100;
 const PEER_REFRESH_UPDATES = new Set(["updateChannel", "updateChat", "updateFolderPeers"]);
 const PIN_UPDATES = new Set(["updateDialogPinned", "updatePinnedDialogs"]);
 
-/** Dialog placement known from the last load, reused when updates only carry the peer. */
+/**
+ * Dialog placement known from the last load, reused when updates only carry the peer.
+ */
 interface DialogPlacement {
     isPinned: boolean;
     pinnedRank?: number;
@@ -76,7 +86,9 @@ interface DialogPlacement {
     folderIds?: number[];
 }
 
-/** A loaded folder and the test that tells whether a dialog belongs to it. */
+/**
+ * A loaded folder and the test that tells whether a dialog belongs to it.
+ */
 interface FolderMatcher {
     folder: TelegramFolder;
     includes: (dialog: Dialog) => boolean;
@@ -100,7 +112,9 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
     private folderMatchers: FolderMatcher[] = [];
     private updatesStarted = false;
 
-    /** Creates a client for one Telegram account connection. */
+    /**
+     * Creates a client for one Telegram account connection.
+     */
     public constructor(credentials: TelegramApiCredentials, databaseName: string) {
         this.client = new TelegramClient({
             apiId: credentials.apiId,
@@ -127,18 +141,24 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
         });
     }
 
-    /** Connects the underlying mtcute client, restoring the saved session when present. */
+    /**
+     * Connects the underlying mtcute client, restoring the saved session when present.
+     */
     public async connect(): Promise<void> {
         await this.client.connect();
     }
 
-    /** Disconnects and releases the underlying client. */
+    /**
+     * Disconnects and releases the underlying client.
+     */
     public async destroy(): Promise<void> {
         this.dialogListeners.clear();
         await this.client.destroy();
     }
 
-    /** Returns the authorized account verified against the server, or null. */
+    /**
+     * Returns the authorized account verified against the server, or null.
+     */
     public async getAuthorizedAccount(): Promise<TelegramUserAccount | null> {
         const self = await this.client.storage.self.fetch();
 
@@ -149,7 +169,9 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
         return mapAccount(await this.client.getMe());
     }
 
-    /** Starts receiving updates that keep the dialog list fresh. */
+    /**
+     * Starts receiving updates that keep the dialog list fresh.
+     */
     public async startUpdates(): Promise<void> {
         if (this.updatesStarted) {
             return;
@@ -159,7 +181,9 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
         await this.client.startUpdatesLoop();
     }
 
-    /** Runs the QR login flow until the account is authorized. */
+    /**
+     * Runs the QR login flow until the account is authorized.
+     */
     public async signInQr(params: QrLoginParams): Promise<TelegramUserAccount> {
         const user = await this.client.signInQr({
             abortSignal: params.signal,
@@ -172,12 +196,16 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
         return mapAccount(user);
     }
 
-    /** Returns the hint for the account two-step password, when present. */
+    /**
+     * Returns the hint for the account two-step password, when present.
+     */
     public async getPasswordHint(): Promise<string | null> {
         return this.client.getPasswordHint();
     }
 
-    /** Sends the login code to the phone number. */
+    /**
+     * Sends the login code to the phone number.
+     */
     public async sendCode(phone: string): Promise<{ phoneCodeHash: string } | { account: TelegramUserAccount }> {
         const result = await this.client.sendCode({ phone });
 
@@ -188,22 +216,30 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
         return { phoneCodeHash: result.phoneCodeHash };
     }
 
-    /** Signs in with the phone code, or reports that the two-step password is needed. */
+    /**
+     * Signs in with the phone code, or reports that the two-step password is needed.
+     */
     public async signIn(phone: string, phoneCodeHash: string, code: string): Promise<TelegramUserAccount> {
         return mapAccount(await this.client.signIn({ phone, phoneCodeHash, phoneCode: code }));
     }
 
-    /** Completes the login with the two-step verification password. */
+    /**
+     * Completes the login with the two-step verification password.
+     */
     public async checkPassword(password: string): Promise<TelegramUserAccount> {
         return mapAccount(await this.client.checkPassword(password));
     }
 
-    /** Ends the session on the server and wipes the local data. */
+    /**
+     * Ends the session on the server and wipes the local data.
+     */
     public async logOut(): Promise<void> {
         await this.client.logOut();
     }
 
-    /** Loads the account chat folders used by the picker. */
+    /**
+     * Loads the account chat folders used by the picker.
+     */
     public async loadFolders(): Promise<TelegramFolder[]> {
         const result = await this.client.getFolders();
         const tagsEnabled = Boolean(result.tagsEnabled);
@@ -216,7 +252,9 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
         return this.folderMatchers.map((matcher) => matcher.folder);
     }
 
-    /** Streams the dialogs the account can post to, page by page. */
+    /**
+     * Streams the dialogs the account can post to, page by page.
+     */
     public async loadDialogs(onPage: (entries: TelegramDialogEntry[]) => void): Promise<void> {
         let page: TelegramDialogEntry[] = [];
         let pinnedRank = 0;
@@ -299,7 +337,9 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
         onPage(page);
     }
 
-    /** Searches peers by title or username. */
+    /**
+     * Searches peers by title or username.
+     */
     public async searchPeers(query: string, limit: number): Promise<TelegramDialogEntry[]> {
         const found = await this.client.call({ _: "contacts.search", q: query, limit });
         const users = new Map(found.users.map((user) => [user.id, user]));
@@ -318,7 +358,9 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
         return entries;
     }
 
-    /** Returns the peer profile photo as JPEG bytes, or null. */
+    /**
+     * Returns the peer profile photo as JPEG bytes, or null.
+     */
     public async getAvatar(peerId: number): Promise<Uint8Array | null> {
         const peer = await this.client.getPeer(peerId);
         const photo = peer.photo;
@@ -330,7 +372,9 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
         return this.client.downloadAsBuffer(photo.small);
     }
 
-    /** Subscribes to dialog list actions and returns the unsubscribe function. */
+    /**
+     * Subscribes to dialog list actions and returns the unsubscribe function.
+     */
     public onDialogAction(listener: (action: DialogListAction) => void): () => void {
         this.dialogListeners.add(listener);
 
@@ -339,7 +383,9 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
         };
     }
 
-    /** Subscribes to session revocation and returns the unsubscribe function. */
+    /**
+     * Subscribes to session revocation and returns the unsubscribe function.
+     */
     public onSessionRevoked(listener: () => void): () => void {
         const handler = (err: Error): void => {
             if (isSessionRevokedError(err)) {
@@ -354,7 +400,9 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
         };
     }
 
-    /** Sends a text message to a peer, optionally inside a forum topic. */
+    /**
+     * Sends a text message to a peer, optionally inside a forum topic.
+     */
     public async sendText(peerId: number, text: FormattedText, topicId?: number): Promise<void> {
         await runWithStallGuard(async (abortSignal) => {
             await this.client.sendText(peerId, toTextWithEntities(text), {
@@ -364,7 +412,9 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
         }, SEND_IDLE_TIMEOUT_MS);
     }
 
-    /** Sends one media item with an optional caption. */
+    /**
+     * Sends one media item with an optional caption.
+     */
     public async sendMedia(
         peerId: number,
         file: OutgoingMediaFile,
@@ -392,7 +442,9 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
         console.debug("[telegram-user] sent %s to %d", file.kind, peerId);
     }
 
-    /** Sends an album with the caption on the first item. */
+    /**
+     * Sends an album with the caption on the first item.
+     */
     public async sendMediaGroup(
         peerId: number,
         files: OutgoingMediaFile[],
@@ -422,7 +474,9 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
         console.debug("[telegram-user] sent album to %d", peerId);
     }
 
-    /** Posts a story as the account or as one of its channels, with audience and stickers. */
+    /**
+     * Posts a story as the account or as one of its channels, with audience and stickers.
+     */
     public async sendStory(
         file: OutgoingMediaFile,
         caption?: FormattedText,

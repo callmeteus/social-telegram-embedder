@@ -4,10 +4,14 @@ import { snapPlacement } from "../core/publish/StoryStickerPlacement";
 import { StoryStickerType, type PublishChannelId, type StorySticker } from "../core/types/Publish";
 import { channelStickerLimit, channelStickerTypes } from "./ComposerModel";
 
-/** Sticker editor mounted inside a story channel tab. */
+/**
+ * Sticker editor mounted inside a story channel tab.
+ */
 export interface StickerEditor {
     element: HTMLElement;
-    /** Redraws chips and rows from the current array. */
+    /**
+     * Redraws chips and rows from the current array.
+     */
     refresh(): void;
 }
 

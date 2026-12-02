@@ -8,7 +8,9 @@ import type { SendResult } from "../../core/types/Results";
 import type { FetchedSocialPost, SocialPlatform } from "../types";
 import { SocialPlatformId } from "../types";
 
-/** Instagram platform adapter. */
+/**
+ * Instagram platform adapter.
+ */
 export const instagramPlatform: SocialPlatform = {
     id: SocialPlatformId.INSTAGRAM,
     label: "Instagram",

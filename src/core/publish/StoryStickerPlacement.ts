@@ -5,22 +5,34 @@ import {
 } from "../types/Publish";
 import { parseCoordinates, parseTelegramPostLink } from "./StoryStickers";
 
-/** Fractions the sticker center may reach inside the story canvas. */
+/**
+ * Fractions the sticker center may reach inside the story canvas.
+ */
 export const StoryCanvasBounds = { min: 0.03, max: 0.97 };
 
-/** Visual guide the composer draws; users may leave it. */
+/**
+ * Visual guide the composer draws; users may leave it.
+ */
 export const StorySafeArea = { minX: 0.08, maxX: 0.92, minY: 0.14, maxY: 0.86 };
 
-/** Column the sticker snaps to. */
+/**
+ * Column the sticker snaps to.
+ */
 export const StorySnapX = 0.5;
 
-/** Rows the sticker snaps to. */
+/**
+ * Rows the sticker snaps to.
+ */
 export const StorySnapYs = [0.2, 0.5, 0.78];
 
-/** Distance that triggers snapping. */
+/**
+ * Distance that triggers snapping.
+ */
 export const StorySnapThreshold = 0.05;
 
-/** Plain description of a Telegram media area, without importing mtcute here. */
+/**
+ * Plain description of a Telegram media area, without importing mtcute here.
+ */
 export type TelegramStickerArea =
     | {
         kind: "url";

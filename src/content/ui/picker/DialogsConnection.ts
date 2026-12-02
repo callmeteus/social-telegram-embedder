@@ -15,17 +15,23 @@ import {
 } from "../../../core/telegram-user/PortProtocol";
 import type { TelegramUserSessionSnapshot } from "../../../core/telegram-user/SessionTypes";
 
-/** Callbacks fired as data arrives from the background. */
+/**
+ * Callbacks fired as data arrives from the background.
+ */
 export interface DialogsConnectionHandlers {
     onSession(snapshot: TelegramUserSessionSnapshot): void;
-    /** Current ordered list; `done` once the initial load finished. */
+    /**
+     * Current ordered list; `done` once the initial load finished.
+     */
     onDialogs(dialogs: TelegramDialogEntry[], done: boolean): void;
     onFolders(folders: TelegramFolder[]): void;
     onSearchResults(requestId: number, entries: TelegramDialogEntry[]): void;
     onAvatar(peerId: number, dataUrl: string | null): void;
 }
 
-/** Opens the dialogs port of one Telegram account; replaceable in tests. */
+/**
+ * Opens the dialogs port of one Telegram account; replaceable in tests.
+ */
 export type DialogsPortFactory = (connectionId: string) => chrome.runtime.Port;
 
 /**
@@ -49,7 +55,9 @@ export class DialogsConnection {
     private closed = false;
     private nextRequestId = 1;
 
-    /** Opens the dialogs port of one account and starts forwarding its messages. */
+    /**
+     * Opens the dialogs port of one account and starts forwarding its messages.
+     */
     public constructor(
         connectionId: string,
         handlers: DialogsConnectionHandlers,
@@ -77,12 +85,16 @@ export class DialogsConnection {
         return requestId;
     }
 
-    /** Requests a chat photo. */
+    /**
+     * Requests a chat photo.
+     */
     public requestAvatar(peerId: number): void {
         this.post({ type: DialogsRequestType.GET_AVATAR, peerId });
     }
 
-    /** Closes the port so the background can go idle. */
+    /**
+     * Closes the port so the background can go idle.
+     */
     public close(): void {
         if (this.closed) {
             return;
