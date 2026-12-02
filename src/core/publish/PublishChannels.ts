@@ -114,6 +114,9 @@ export const publishChannels: PublishChannelProfile[] = [
 
 /**
  * Finds a channel profile by id.
+ *
+ * @param channelId - Channel identifier.
+ * @returns The channel profile.
  */
 export function getPublishChannel(channelId: PublishChannelId): PublishChannelProfile {
     const channel = publishChannels.find((entry) => entry.id === channelId);
@@ -127,6 +130,9 @@ export function getPublishChannel(channelId: PublishChannelId): PublishChannelPr
 
 /**
  * True for channels that carry a story link and stickers.
+ *
+ * @param channelId - Channel identifier.
+ * @returns True for story channels.
  */
 export function isStoryChannel(channelId: PublishChannelId): boolean {
     return getPublishChannel(channelId).kind === PublishKind.STORY;

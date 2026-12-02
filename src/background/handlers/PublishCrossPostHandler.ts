@@ -43,6 +43,9 @@ interface PreparedPublishTarget {
 
 /**
  * Validates the payload before the job is queued.
+ *
+ * @param message - Message to validate.
+ * @returns An error message, or null when valid.
  */
 export function validatePublishRequest(message: PublishCrossPostMessage): string | null {
     if (!Array.isArray(message.targets) || message.targets.length === 0) {
@@ -70,6 +73,9 @@ export function validatePublishRequest(message: PublishCrossPostMessage): string
 
 /**
  * Publishes authored content to every target, adapting the text per channel.
+ *
+ * @param message - Cross-post message.
+ * @returns The summarized result.
  */
 export async function handlePublishCrossPost(message: PublishCrossPostMessage): Promise<SendPostResult> {
     const invalid = validatePublishRequest(message);

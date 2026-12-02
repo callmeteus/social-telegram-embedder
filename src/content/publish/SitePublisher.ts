@@ -277,6 +277,9 @@ async function prefillInstagram(payload: SitePublishPayload): Promise<SitePublis
 
 /**
  * Routes a publish request to the network driver.
+ *
+ * @param payload - Site publish payload.
+ * @returns Resolves with the result.
  */
 export async function prefillSiteComposer(payload: SitePublishPayload): Promise<SitePublishResponse> {
     try {

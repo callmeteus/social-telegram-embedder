@@ -45,12 +45,17 @@ import type {
 
 /**
  * IndexedDB database holding the auth key and peer cache of the first (pre-v4) account.
+ *
+ * @returns Text value.
  */
 export const TelegramUserDatabaseName = "x2tg-telegram-user";
 
 /**
  * IndexedDB database of one account connection. The account migrated from a single-account
  * config keeps the original database so it stays logged in.
+ *
+ * @param connectionId - Connection identifier.
+ * @returns Text value.
  */
 export function getTelegramUserDatabaseName(connectionId: string): string {
     return connectionId === LegacyAccountConnectionId ? TelegramUserDatabaseName : `${TelegramUserDatabaseName}-${connectionId}`;
@@ -114,6 +119,9 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
 
     /**
      * Creates a client for one Telegram account connection.
+     *
+     * @param credentials - Credentials.
+     * @param databaseName - Database Name.
      */
     public constructor(credentials: TelegramApiCredentials, databaseName: string) {
         this.client = new TelegramClient({
@@ -158,6 +166,8 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
 
     /**
      * Returns the authorized account verified against the server, or null.
+     *
+     * @returns Resolves with the value, or null when unavailable.
      */
     public async getAuthorizedAccount(): Promise<TelegramUserAccount | null> {
         const self = await this.client.storage.self.fetch();
@@ -183,6 +193,9 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
 
     /**
      * Runs the QR login flow until the account is authorized.
+     *
+     * @param params - Parameters for the operation.
+     * @returns Resolves with the result.
      */
     public async signInQr(params: QrLoginParams): Promise<TelegramUserAccount> {
         const user = await this.client.signInQr({
@@ -198,6 +211,8 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
 
     /**
      * Returns the hint for the account two-step password, when present.
+     *
+     * @returns Resolves with the value, or null when unavailable.
      */
     public async getPasswordHint(): Promise<string | null> {
         return this.client.getPasswordHint();
@@ -205,6 +220,9 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
 
     /**
      * Sends the login code to the phone number.
+     *
+     * @param phone - Phone number with country code.
+     * @returns The result.
      */
     public async sendCode(phone: string): Promise<{ phoneCodeHash: string } | { account: TelegramUserAccount }> {
         const result = await this.client.sendCode({ phone });
@@ -218,6 +236,11 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
 
     /**
      * Signs in with the phone code, or reports that the two-step password is needed.
+     *
+     * @param phone - Phone number with country code.
+     * @param phoneCodeHash - Hash returned when the code was sent.
+     * @param code - Login code from Telegram.
+     * @returns Resolves with the result.
      */
     public async signIn(phone: string, phoneCodeHash: string, code: string): Promise<TelegramUserAccount> {
         return mapAccount(await this.client.signIn({ phone, phoneCodeHash, phoneCode: code }));
@@ -225,6 +248,9 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
 
     /**
      * Completes the login with the two-step verification password.
+     *
+     * @param password - Password.
+     * @returns Resolves with the result.
      */
     public async checkPassword(password: string): Promise<TelegramUserAccount> {
         return mapAccount(await this.client.checkPassword(password));
@@ -239,6 +265,8 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
 
     /**
      * Loads the account chat folders used by the picker.
+     *
+     * @returns Resolves with matching items.
      */
     public async loadFolders(): Promise<TelegramFolder[]> {
         const result = await this.client.getFolders();
@@ -254,6 +282,8 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
 
     /**
      * Streams the dialogs the account can post to, page by page.
+     *
+     * @param onPage - Called for each loaded page.
      */
     public async loadDialogs(onPage: (entries: TelegramDialogEntry[]) => void): Promise<void> {
         let page: TelegramDialogEntry[] = [];
@@ -339,6 +369,10 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
 
     /**
      * Searches peers by title or username.
+     *
+     * @param query - Search query.
+     * @param limit - Maximum number of results.
+     * @returns Resolves with matching items.
      */
     public async searchPeers(query: string, limit: number): Promise<TelegramDialogEntry[]> {
         const found = await this.client.call({ _: "contacts.search", q: query, limit });
@@ -360,6 +394,9 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
 
     /**
      * Returns the peer profile photo as JPEG bytes, or null.
+     *
+     * @param peerId - Peer identifier.
+     * @returns Resolves with the value, or null when unavailable.
      */
     public async getAvatar(peerId: number): Promise<Uint8Array | null> {
         const peer = await this.client.getPeer(peerId);
@@ -374,6 +411,9 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
 
     /**
      * Subscribes to dialog list actions and returns the unsubscribe function.
+     *
+     * @param listener - Receives each dialog list action.
+     * @returns Unsubscribe function.
      */
     public onDialogAction(listener: (action: DialogListAction) => void): () => void {
         this.dialogListeners.add(listener);
@@ -385,6 +425,9 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
 
     /**
      * Subscribes to session revocation and returns the unsubscribe function.
+     *
+     * @param listener - Called when the session is revoked.
+     * @returns Unsubscribe function.
      */
     public onSessionRevoked(listener: () => void): () => void {
         const handler = (err: Error): void => {
@@ -402,6 +445,10 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
 
     /**
      * Sends a text message to a peer, optionally inside a forum topic.
+     *
+     * @param peerId - Peer identifier.
+     * @param text - Text to process.
+     * @param topicId - Topic Id.
      */
     public async sendText(peerId: number, text: FormattedText, topicId?: number): Promise<void> {
         await runWithStallGuard(async (abortSignal) => {
@@ -414,6 +461,14 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
 
     /**
      * Sends one media item with an optional caption.
+     *
+     * @param peerId - Peer identifier.
+     * @param file - File chosen by the user.
+     * @param caption - Caption.
+     * @param onProgress - Progress callback.
+     * @param topicId - Topic Id.
+     * @param hasSpoiler - Has Spoiler.
+     * @param captionAbove - Caption Above.
      */
     public async sendMedia(
         peerId: number,
@@ -444,6 +499,10 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
 
     /**
      * Sends an album with the caption on the first item.
+     *
+     * @param peerId - Peer identifier.
+     * @param files - Files.
+     * @param caption - Caption.
      */
     public async sendMediaGroup(
         peerId: number,
@@ -476,6 +535,10 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
 
     /**
      * Posts a story as the account or as one of its channels, with audience and stickers.
+     *
+     * @param file - File chosen by the user.
+     * @param caption - Caption.
+     * @param options - Options for the operation.
      */
     public async sendStory(
         file: OutgoingMediaFile,
@@ -607,6 +670,8 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
 
 /**
  * Deletes a local session database (auth key and cached peers).
+ *
+ * @param databaseName - Database Name.
  */
 export function wipeTelegramUserDatabase(databaseName: string): Promise<void> {
     return new Promise((resolve, reject) => {

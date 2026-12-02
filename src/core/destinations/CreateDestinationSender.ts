@@ -11,6 +11,11 @@ import { DestinationRefType, type DestinationRef } from "../types/DestinationRef
 /**
  * Builds the sender for a destination, or null when it cannot be served
  * (unknown channel or bot, provider without a sender yet, or no connected Telegram account).
+ *
+ * @param config - Extension configuration.
+ * @param ref - Destination reference.
+ * @param telegramUser - Telegram User.
+ * @returns The value, or null when unavailable.
  */
 export function createDestinationSender(
     config: ExtensionConfig,

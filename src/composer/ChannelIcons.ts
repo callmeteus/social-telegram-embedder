@@ -39,6 +39,10 @@ function build(markup: string, size: number, className: string): SVGSVGElement {
 
 /**
  * Icon of a network.
+ *
+ * @param network - Social network.
+ * @param size - Icon size in pixels.
+ * @returns Icon element.
  */
 export function networkIcon(network: SocialNetworkId, size = 16): SVGSVGElement {
     return build(NetworkMarkup[network], size, `channel-icon channel-icon--${network}`);
@@ -46,6 +50,10 @@ export function networkIcon(network: SocialNetworkId, size = 16): SVGSVGElement 
 
 /**
  * Icon of a Telegram chat kind.
+ *
+ * @param kind - Telegram chat kind.
+ * @param size - Icon size in pixels.
+ * @returns Icon element.
  */
 export function chatIcon(kind: TelegramPeerKind, size = 14): SVGSVGElement {
     return build(ChatMarkup[kind], size, "channel-icon channel-icon--chat");
@@ -53,6 +61,10 @@ export function chatIcon(kind: TelegramPeerKind, size = 14): SVGSVGElement {
 
 /**
  * Icon of a story sticker type.
+ *
+ * @param type - Sticker type.
+ * @param size - Icon size in pixels.
+ * @returns Icon element.
  */
 export function stickerIcon(type: StoryStickerType, size = 14): SVGSVGElement {
     return build(StickerMarkup[type], size, "channel-icon channel-icon--sticker");

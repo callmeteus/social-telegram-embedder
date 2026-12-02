@@ -10,6 +10,10 @@ const FacebookAudiences: PublishPrivacy[] = [
 
 /**
  * Audience options per channel and destination kind.
+ *
+ * @param channelId - Channel identifier.
+ * @param destinationKind - Profile or page kind.
+ * @returns Accepted audiences, in display order.
  */
 export function getPrivacyOptions(
     channelId: PublishChannelId,
@@ -30,6 +34,10 @@ export function getPrivacyOptions(
 
 /**
  * Safe default audience for a channel.
+ *
+ * @param channelId - Channel identifier.
+ * @param destinationKind - Profile or page kind.
+ * @returns Default audience.
  */
 export function defaultPrivacy(channelId: PublishChannelId, destinationKind: SocialProfileKind = "profile"): PublishPrivacy {
     const options = getPrivacyOptions(channelId, destinationKind);
@@ -39,6 +47,10 @@ export function defaultPrivacy(channelId: PublishChannelId, destinationKind: Soc
 
 /**
  * True when the channel offers more than one audience.
+ *
+ * @param channelId - Channel identifier.
+ * @param destinationKind - Profile or page kind.
+ * @returns True when the channel offers more than one audience.
  */
 export function isPrivacyConfigurable(
     channelId: PublishChannelId,
@@ -49,6 +61,11 @@ export function isPrivacyConfigurable(
 
 /**
  * Coerces an untrusted audience to one the channel accepts.
+ *
+ * @param channelId - Channel identifier.
+ * @param destinationKind - Profile or page kind.
+ * @param value - Value to check.
+ * @returns The result.
  */
 export function normalizePrivacy(
     channelId: PublishChannelId,
@@ -62,6 +79,9 @@ export function normalizePrivacy(
 
 /**
  * True for audiences that need a friend list chosen on the site.
+ *
+ * @param privacy - Audience.
+ * @returns True when the list is chosen on the site.
  */
 export function requiresManualAudience(privacy: PublishPrivacy): boolean {
     return privacy === PublishPrivacy.FRIENDS_EXCEPT || privacy === PublishPrivacy.FRIENDS_SPECIFIC;
@@ -69,6 +89,9 @@ export function requiresManualAudience(privacy: PublishPrivacy): boolean {
 
 /**
  * i18n key with the audience label.
+ *
+ * @param privacy - Audience.
+ * @returns i18n key with the audience label.
  */
 export function privacyLabelKey(privacy: PublishPrivacy): string {
     switch (privacy) {

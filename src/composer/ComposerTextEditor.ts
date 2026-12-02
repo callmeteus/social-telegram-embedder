@@ -34,6 +34,9 @@ interface ToolbarAction {
 /**
  * Builds a contenteditable editor with Telegram formatting: bold, italic, underline,
  * strikethrough, spoiler, code, pre, quote and links.
+ *
+ * @param options - Initial HTML, placeholder and change callback.
+ * @returns The editor controller.
  */
 export function createComposerTextEditor(options: ComposerTextEditorOptions = {}): ComposerTextEditor {
     const element = document.createElement("div");

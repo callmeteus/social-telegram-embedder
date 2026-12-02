@@ -46,6 +46,9 @@ const ACTION_BAR_MARKERS = [
 
 /**
  * Detects Facebook like/comment action rows. Share is optional on some layouts.
+ *
+ * @param element - Target element.
+ * @returns True when the condition holds.
  */
 export function isFacebookActionBar(element: Element): boolean {
     return element.querySelector('[data-ad-rendering-role="like_button"]') !== null
@@ -54,6 +57,9 @@ export function isFacebookActionBar(element: Element): boolean {
 
 /**
  * Collects Facebook action bars inside a DOM subtree.
+ *
+ * @param root - Root.
+ * @returns Matching items.
  */
 export function collectFacebookActionBars(root: ParentNode): Element[] {
     const bars = new Set<Element>();
@@ -77,6 +83,9 @@ export function collectFacebookActionBars(root: ParentNode): Element[] {
 
 /**
  * Keeps only action bars that are not wrappers around another detected bar.
+ *
+ * @param bars - Bars.
+ * @returns Matching items.
  */
 export function filterNestedActionBars(bars: Element[]): Element[] {
     return bars.filter((bar) => !bars.some((other) => other !== bar && bar.contains(other)));
@@ -101,6 +110,9 @@ function findMinimalActionBar(marker: Element): Element | null {
 
 /**
  * Finds the action bar inside a post container.
+ *
+ * @param postElement - Post Element.
+ * @returns The value, or null when unavailable.
  */
 export function findActionBar(postElement: Element): Element | null {
     const candidates = collectFacebookActionBars(postElement);
@@ -114,6 +126,9 @@ export function findActionBar(postElement: Element): Element | null {
 
 /**
  * Finds the native share control for cloning layout.
+ *
+ * @param scope - Scope.
+ * @returns The value, or null when unavailable.
  */
 export function findShareControl(scope: Element): HTMLElement | null {
     const marker = scope.querySelector('[data-ad-rendering-role="share_button"]');
@@ -135,6 +150,9 @@ export function findShareControl(scope: Element): HTMLElement | null {
 
 /**
  * Finds the native comment control for cloning layout.
+ *
+ * @param scope - Scope.
+ * @returns The value, or null when unavailable.
  */
 export function findCommentControl(scope: Element): HTMLElement | null {
     const marker = scope.querySelector('[data-ad-rendering-role="comment_button"]');
@@ -156,6 +174,9 @@ export function findCommentControl(scope: Element): HTMLElement | null {
 
 /**
  * Finds the reel viewer share button identified by aria-label.
+ *
+ * @param scope - Scope.
+ * @returns The value, or null when unavailable.
  */
 export function findReelShareControl(scope: Element): HTMLElement | null {
     for (const button of Array.from(scope.querySelectorAll('[role="button"][aria-label]'))) {
@@ -173,6 +194,10 @@ export function findReelShareControl(scope: Element): HTMLElement | null {
 
 /**
  * Walks up from a control to the slot wrapper that is a direct child of the action bar.
+ *
+ * @param control - Control.
+ * @param actionBar - Action Bar.
+ * @returns The value, or null when unavailable.
  */
 export function resolveActionSlot(control: HTMLElement, actionBar: Element): HTMLElement | null {
     let slot: HTMLElement | null = control.parentElement;
@@ -190,6 +215,9 @@ export function resolveActionSlot(control: HTMLElement, actionBar: Element): HTM
 
 /**
  * Resolves where to insert the Telegram button relative to the share control.
+ *
+ * @param actionBar - Action Bar.
+ * @returns The value, or null when unavailable.
  */
 export function findShareInsertAnchor(actionBar: Element): Element | null {
     const shareControl = findShareControl(actionBar);
@@ -210,6 +238,9 @@ export function findShareInsertAnchor(actionBar: Element): Element | null {
 /**
  * Finds the tightest reel container for an action bar.
  * Stops before ancestors that contain multiple reels.
+ *
+ * @param actionBar - Action Bar.
+ * @returns The result.
  */
 export function findReelSnapshotRoot(actionBar: Element): Element {
     let node: Element | null = actionBar;
@@ -240,6 +271,9 @@ export function findReelSnapshotRoot(actionBar: Element): Element {
 
 /**
  * Finds the nearest reel video host relative to an action bar.
+ *
+ * @param actionBar - Action Bar.
+ * @returns The value, or null when unavailable.
  */
 export function findReelVideoHost(actionBar: Element): Element | null {
     let node: Element | null = actionBar.parentElement;
@@ -263,6 +297,9 @@ export function findReelVideoHost(actionBar: Element): Element | null {
 
 /**
  * Collects reel viewer action bars that use aria-label controls.
+ *
+ * @param root - Root.
+ * @returns Matching items.
  */
 export function collectReelViewerActionBars(root: ParentNode): Element[] {
     const bars = new Set<Element>();
@@ -284,6 +321,9 @@ export function collectReelViewerActionBars(root: ParentNode): Element[] {
 
 /**
  * Finds the post container that owns a profile name node.
+ *
+ * @param profileName - Profile Name.
+ * @returns The result.
  */
 export function findPostRootFromProfile(profileName: Element): Element {
     let node: Element | null = profileName;
@@ -344,6 +384,9 @@ function findMinimalReelActionBar(shareControl: Element): Element | null {
 
 /**
  * Collects feed share rows that expose a visible Compartilhar label.
+ *
+ * @param root - Root.
+ * @returns Matching items.
  */
 export function collectLabeledShareActionBars(root: ParentNode): Element[] {
     const bars = new Set<Element>();
@@ -365,6 +408,9 @@ export function collectLabeledShareActionBars(root: ParentNode): Element[] {
 
 /**
  * Returns true when the element is a compact reel side-rail action bar.
+ *
+ * @param element - Target element.
+ * @returns True when the condition holds.
  */
 export function isReelViewerActionBar(element: Element): boolean {
     if (isFacebookActionBar(element)) {
@@ -470,6 +516,9 @@ function hasVisibleFacebookActionLabel(control: HTMLElement): boolean {
 
 /**
  * Returns true when a Facebook action control renders a visible feed label.
+ *
+ * @param control - Control.
+ * @returns True when the condition holds.
  */
 export function isVisibleFacebookActionLabelControl(control: HTMLElement): boolean {
     return hasVisibleFacebookActionLabel(control);

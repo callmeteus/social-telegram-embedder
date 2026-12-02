@@ -46,6 +46,9 @@ interface OpenRange {
 /**
  * Converts the caption HTML produced for the Bot API into plain text with formatting ranges.
  * Unknown tags are stripped.
+ *
+ * @param html - Caption HTML.
+ * @returns Plain text with formatting ranges.
  */
 export function telegramHtmlToFormattedText(html: string): FormattedText {
     const result: FormattedText = {

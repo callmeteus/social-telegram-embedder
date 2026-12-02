@@ -9,6 +9,8 @@ export const SendStalledMessage = "SEND_STALLED";
 export class SendStalledError extends Error {
     /**
      * Creates the error for the given idle window.
+     *
+     * @param idleMs - Idle Ms.
      */
     public constructor(idleMs: number) {
         super(`${SendStalledMessage}: no progress for ${idleMs} ms`);
@@ -24,6 +26,8 @@ export class SendStalledError extends Error {
  *
  * @param task - Work to run; call `touch` whenever it makes progress.
  * @param idleMs - Longest allowed gap between progress reports.
+ *
+ * @returns Resolves with the result.
  */
 export function runWithStallGuard<T>(
     task: (signal: AbortSignal, touch: () => void) => Promise<T>,

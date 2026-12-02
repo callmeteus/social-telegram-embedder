@@ -2,11 +2,16 @@ import type { SocialMediaItem } from "../platforms/types";
 
 /**
  * Largest file the composer accepts for one media item.
+ *
+ * @returns Resolves with the result.
  */
 export const MaxComposerMediaBytes = 4 * 1024 * 1024;
 
 /**
  * Reads a file into a composer media item.
+ *
+ * @param file - File chosen by the user.
+ * @returns Media item read from the file.
  */
 export function readMediaFile(file: File): Promise<SocialMediaItem> {
     return new Promise((resolve, reject) => {
@@ -37,6 +42,9 @@ export function readMediaFile(file: File): Promise<SocialMediaItem> {
 
 /**
  * Opens a file picker and resolves with the chosen files as media items.
+ *
+ * @param multiple - Whether several files may be selected.
+ * @returns Chosen media items.
  */
 export function pickMediaFiles(multiple: boolean): Promise<SocialMediaItem[]> {
     return new Promise((resolve) => {
@@ -56,6 +64,9 @@ export function pickMediaFiles(multiple: boolean): Promise<SocialMediaItem[]> {
 
 /**
  * Builds a data URL for an inline media item.
+ *
+ * @param item - Media item.
+ * @returns Data URL, or null without inline bytes.
  */
 export function mediaDataUrl(item: SocialMediaItem): string | null {
     return item.inlineBlob ? `data:${item.inlineBlob.mimeType};base64,${item.inlineBlob.base64}` : null;

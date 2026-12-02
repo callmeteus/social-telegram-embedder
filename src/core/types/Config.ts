@@ -146,6 +146,8 @@ export interface ExtensionConfig {
 
 /**
  * Builds a fresh default configuration (new object every call, safe to mutate).
+ *
+ * @returns The result.
  */
 export function createDefaultExtensionConfig(): ExtensionConfig {
     return {

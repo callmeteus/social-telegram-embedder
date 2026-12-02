@@ -26,6 +26,9 @@ import { getPlatformById } from "../../platforms/registry";
 /**
  * Cheap validation of a SEND_POST payload, done before the job is queued so obvious mistakes are
  * reported to the tab instead of ending up in a notification.
+ *
+ * @param message - Message payload.
+ * @returns The value, or null when unavailable.
  */
 export function validateSendPostRequest(message: SendPostMessage): string | null {
     const platform = getPlatformById(message.platformId);
@@ -54,6 +57,10 @@ export function validateSendPostRequest(message: SendPostMessage): string | null
 /**
  * Sends a social post to one or more destinations using the matching platform adapter.
  * The post is fetched once and reused for every destination.
+ *
+ * @param message - Message payload.
+ * @param _sender - Message sender metadata, kept for the handler signature.
+ * @returns The summarized result.
  */
 export async function handleSendPost(
     message: SendPostMessage,

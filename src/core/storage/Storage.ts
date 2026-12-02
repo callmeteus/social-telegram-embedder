@@ -31,6 +31,8 @@ const STORAGE_KEY = "xToTelegramConfig";
 
 /**
  * Loads extension configuration from chrome.storage.sync, upgrading older schemas in place.
+ *
+ * @returns Resolves with the result.
  */
 export async function loadConfig(): Promise<ExtensionConfig> {
     if (!isExtensionContextValid()) {
@@ -58,6 +60,8 @@ export async function loadConfig(): Promise<ExtensionConfig> {
 
 /**
  * Persists extension configuration to chrome.storage.sync.
+ *
+ * @param config - Extension configuration.
  */
 export async function saveConfig(config: ExtensionConfig): Promise<void> {
     await storage.sync.set({
@@ -67,6 +71,8 @@ export async function saveConfig(config: ExtensionConfig): Promise<void> {
 
 /**
  * Saves the picker preference against the latest stored config, never a page's cached snapshot.
+ *
+ * @param hideRecentChats - Whether recents are hidden in the picker.
  */
 export async function saveHideRecentChats(hideRecentChats: boolean): Promise<void> {
     const config = await loadConfig();
@@ -80,6 +86,9 @@ export async function saveHideRecentChats(hideRecentChats: boolean): Promise<voi
 
 /**
  * Returns true when a Telegram account is connected or at least one channel is ready.
+ *
+ * @param config - Extension configuration.
+ * @returns True when the condition holds.
  */
 export function isConfigReady(config: ExtensionConfig): boolean {
     return config.socialProfiles.length > 0
@@ -89,6 +98,10 @@ export function isConfigReady(config: ExtensionConfig): boolean {
 
 /**
  * Returns true when a channel is valid and its bot (for Telegram channels) has a token.
+ *
+ * @param config - Extension configuration.
+ * @param channel - Channel profile.
+ * @returns True when the condition holds.
  */
 export function isChannelReady(config: ExtensionConfig, channel: DestinationChannel): boolean {
     if (!isChannelValid(channel)) {
@@ -104,6 +117,9 @@ export function isChannelReady(config: ExtensionConfig, channel: DestinationChan
 
 /**
  * Validates a channel entry (label plus the provider-specific target).
+ *
+ * @param channel - Channel profile.
+ * @returns True when the condition holds.
  */
 export function isChannelValid(channel: DestinationChannel): boolean {
     if (!channel.label.trim()) {
@@ -119,6 +135,10 @@ export function isChannelValid(channel: DestinationChannel): boolean {
 
 /**
  * Sorts valid channels for the picker, most recently used first.
+ *
+ * @param channels - Channels.
+ * @param recentDestinations - Recent Destinations.
+ * @returns Matching items.
  */
 export function sortChannelsForPicker(
     channels: DestinationChannel[],
@@ -146,6 +166,9 @@ export function sortChannelsForPicker(
 
 /**
  * Creates a new empty Telegram channel for a bot, with a unique id.
+ *
+ * @param connectionId - Connection identifier.
+ * @returns The result.
  */
 export function createEmptyTelegramChannel(connectionId: string): TelegramDestinationChannel {
     return {
@@ -159,6 +182,11 @@ export function createEmptyTelegramChannel(connectionId: string): TelegramDestin
 
 /**
  * Returns recents with the given refs moved to the front (first ref newest), deduped and capped.
+ *
+ * @param current - Current list.
+ * @param refs - Destination references.
+ * @param now - Timestamp to record.
+ * @returns Matching items.
  */
 export function mergeRecentDestinations(
     current: RecentDestination[],
@@ -185,6 +213,8 @@ export function mergeRecentDestinations(
 
 /**
  * Records successful destinations as the most recently used ones.
+ *
+ * @param refs - Destination references.
  */
 export async function recordRecentDestinations(refs: DestinationRef[]): Promise<void> {
     if (refs.length === 0) {
@@ -201,6 +231,10 @@ export async function recordRecentDestinations(refs: DestinationRef[]): Promise<
 
 /**
  * Returns the pins with the ref removed when already pinned, otherwise appended (capped).
+ *
+ * @param current - Current list.
+ * @param ref - Destination reference.
+ * @returns Matching items.
  */
 export function togglePinnedRef(current: DestinationRef[], ref: DestinationRef): DestinationRef[] {
     const key = getDestinationRefKey(ref);
@@ -215,6 +249,11 @@ export function togglePinnedRef(current: DestinationRef[], ref: DestinationRef):
 
 /**
  * Returns the pins with `fromKey` moved into the slot of `toKey`, or the same list when either is missing.
+ *
+ * @param current - Current list.
+ * @param fromKey - Key of the moved item.
+ * @param toKey - Key of the target slot.
+ * @returns Matching items.
  */
 export function movePinnedRef(current: DestinationRef[], fromKey: string, toKey: string): DestinationRef[] {
     const from = current.findIndex((ref) => getDestinationRefKey(ref) === fromKey);
@@ -233,6 +272,8 @@ export function movePinnedRef(current: DestinationRef[], fromKey: string, toKey:
 
 /**
  * Saves the pinned destinations in the given order.
+ *
+ * @param pinnedDestinations - Pins in their new order.
  */
 export async function savePinnedDestinations(pinnedDestinations: DestinationRef[]): Promise<void> {
     await saveConfig({ ...await loadConfig(), pinnedDestinations });
@@ -241,6 +282,9 @@ export async function savePinnedDestinations(pinnedDestinations: DestinationRef[
 
 /**
  * Pins a destination to the top of the picker, or unpins it; returns the saved pins.
+ *
+ * @param ref - Destination reference.
+ * @returns Resolves with matching items.
  */
 export async function togglePinnedDestination(ref: DestinationRef): Promise<DestinationRef[]> {
     const config = await loadConfig();
@@ -253,6 +297,8 @@ export async function togglePinnedDestination(ref: DestinationRef): Promise<Dest
 
 /**
  * Adds or updates a connected Telegram account in the list.
+ *
+ * @param connection - Connection entry.
  */
 export async function saveAccountConnection(connection: TelegramAccountConnection): Promise<void> {
     await saveConfig(withConnection(await loadConfig(), connection));
@@ -260,6 +306,8 @@ export async function saveAccountConnection(connection: TelegramAccountConnectio
 
 /**
  * Removes a connection with its bot destinations and recents.
+ *
+ * @param connectionId - Connection identifier.
  */
 export async function removeConnection(connectionId: string): Promise<void> {
     await saveConfig(withoutConnection(await loadConfig(), connectionId));
@@ -267,6 +315,10 @@ export async function removeConnection(connectionId: string): Promise<void> {
 
 /**
  * Finds a channel by id.
+ *
+ * @param config - Extension configuration.
+ * @param channelId - Channel identifier.
+ * @returns The value, or undefined when unavailable.
  */
 export function findChannelById(
     config: ExtensionConfig,
@@ -277,6 +329,8 @@ export function findChannelById(
 
 /**
  * Adds or updates a social profile used by the composer.
+ *
+ * @param profile - Social profile.
  */
 export async function saveSocialProfile(profile: SocialProfileConnection): Promise<void> {
     await saveConfig(withSocialProfile(await loadConfig(), profile));
@@ -284,6 +338,8 @@ export async function saveSocialProfile(profile: SocialProfileConnection): Promi
 
 /**
  * Removes a social profile with its recents and pins.
+ *
+ * @param profileId - Social profile identifier.
  */
 export async function removeSocialProfile(profileId: string): Promise<void> {
     await saveConfig(withoutSocialProfile(await loadConfig(), profileId));

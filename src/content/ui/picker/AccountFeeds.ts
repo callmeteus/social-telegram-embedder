@@ -58,6 +58,10 @@ export class AccountFeeds {
 
     /**
      * Opens a dialogs connection for each account and forwards its events.
+     *
+     * @param connectionIds - Connection Ids.
+     * @param handlers - Handlers.
+     * @param connect - Connect.
      */
     public constructor(connectionIds: string[], handlers: AccountFeedsHandlers, connect?: DialogsPortFactory) {
         for (const connectionId of connectionIds) {
@@ -141,6 +145,8 @@ export class AccountFeeds {
 
     /**
      * Searches every ready account; results replace the previous ones as they arrive.
+     *
+     * @param query - Search query.
      */
     public search(query: string): void {
         for (const entry of this.entries.values()) {
@@ -173,6 +179,9 @@ export class AccountFeeds {
 
     /**
      * Requests a chat photo from the account that owns the chat.
+     *
+     * @param connectionId - Connection identifier.
+     * @param peerId - Peer identifier.
      */
     public requestAvatar(connectionId: string, peerId: number): void {
         this.entries.get(connectionId)?.connection.requestAvatar(peerId);

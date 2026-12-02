@@ -13,6 +13,10 @@ export interface SelectionSummary {
 
 /**
  * Removes a channel from the draft, keeping the order of the others.
+ *
+ * @param active - Selected channels.
+ * @param channelId - Channel to remove.
+ * @returns Channels without the removed one.
  */
 export function removeChannel(active: PublishChannelId[], channelId: PublishChannelId): PublishChannelId[] {
     return active.filter((entry) => entry !== channelId);
@@ -20,6 +24,11 @@ export function removeChannel(active: PublishChannelId[], channelId: PublishChan
 
 /**
  * Adds a channel back at the position it occupies in the full channel order.
+ *
+ * @param active - Currently selected channels.
+ * @param channelId - Channel identifier.
+ * @param order - Order.
+ * @returns Matching items.
  */
 export function restoreChannel(
     active: PublishChannelId[],
@@ -44,6 +53,10 @@ export function restoreChannel(
 
 /**
  * True when the channel is part of the draft.
+ *
+ * @param active - Selected channels.
+ * @param channelId - Channel to check.
+ * @returns True when the channel is selected.
  */
 export function isChannelActive(active: PublishChannelId[], channelId: PublishChannelId): boolean {
     return active.includes(channelId);
@@ -51,6 +64,10 @@ export function isChannelActive(active: PublishChannelId[], channelId: PublishCh
 
 /**
  * Summarizes the selected channels for the footer.
+ *
+ * @param active - Selected channels.
+ * @param profiles - Profiles of the selected channels.
+ * @returns Counts shown in the footer.
  */
 export function summarizeSelection(
     active: PublishChannelId[],

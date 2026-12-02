@@ -37,6 +37,9 @@ export interface HintInput {
 
 /**
  * Collects hints for one channel, including blocking errors.
+ *
+ * @param input - Channel, content, audience and stickers.
+ * @returns Hints for the channel.
  */
 export function collectOptimizationHints(input: HintInput): OptimizationHint[] {
     const { channel, content } = input;
@@ -159,6 +162,9 @@ export function collectOptimizationHints(input: HintInput): OptimizationHint[] {
 
 /**
  * True when at least one hint blocks publishing the channel.
+ *
+ * @param hints - Hints to inspect.
+ * @returns True when a hint blocks publishing.
  */
 export function hasBlockingHint(hints: OptimizationHint[]): boolean {
     return hints.some((hint) => hint.severity === "error");

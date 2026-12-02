@@ -10,6 +10,8 @@ import type { SendResult } from "../../core/types/Results";
 
 /**
  * TikTok platform adapter.
+ *
+ * @returns Resolves with the value, or null when unavailable.
  */
 export const tiktokPlatform: SocialPlatform = {
     id: SocialPlatformId.TIKTOK,

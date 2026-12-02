@@ -120,6 +120,9 @@ interface FxTwitterVideoSource {
 
 /**
  * Parses username and status id from a FixupX/FxTwitter tweet URL.
+ *
+ * @param rawUrl - Raw Url.
+ * @returns The value, or null when unavailable.
  */
 export function parseFixupxTweetUrl(rawUrl: string): FixupxTweetIdentity | null {
     let url: URL;
@@ -144,6 +147,9 @@ export function parseFixupxTweetUrl(rawUrl: string): FixupxTweetIdentity | null 
 
 /**
  * Fetches tweet metadata and media URLs from the public FxTwitter API.
+ *
+ * @param fixupxUrl - Fixupx Url.
+ * @returns Resolves with the value, or null when unavailable.
  */
 export async function fetchTweetByFixupxUrl(fixupxUrl: string): Promise<FetchedTweet | null> {
     const identity = parseFixupxTweetUrl(fixupxUrl);
@@ -180,6 +186,9 @@ export async function fetchTweetByFixupxUrl(fixupxUrl: string): Promise<FetchedT
 
 /**
  * Extracts ordered media items from FxTwitter API media object.
+ *
+ * @param media - Media items.
+ * @returns Matching items.
  */
 export function extractTweetMediaItems(media?: FxTwitterApiMedia): TweetMediaItem[] {
     if (!media) {
@@ -241,6 +250,9 @@ function xProfileUrl(handle: string | null | undefined): string | undefined {
 
 /**
  * Builds the caption text for a tweet, including retweet attribution.
+ *
+ * @param tweet - Tweet.
+ * @returns Text value.
  */
 export function buildTweetPostText(tweet: FxTwitterApiTweet): string {
     const retweet = tweet.retweet;
@@ -279,6 +291,10 @@ export function buildTweetPostText(tweet: FxTwitterApiTweet): string {
 
 /**
  * Builds a Telegram caption with tweet text and the canonical X link.
+ *
+ * @param fixupxUrl - Fixupx Url.
+ * @param text - Text to process.
+ * @returns Text value.
  */
 export function buildTweetCaption(fixupxUrl: string, text: string): string {
     return buildTelegramCaption(fixupxUrl, text);
@@ -286,6 +302,10 @@ export function buildTweetCaption(fixupxUrl: string, text: string): string {
 
 /**
  * Splits media items into Telegram album batches.
+ *
+ * @param media - Media items.
+ * @param size - Icon size in pixels.
+ * @returns Matching items.
  */
 export function chunkTweetMedia(media: TweetMediaItem[], size = TELEGRAM_MEDIA_GROUP_LIMIT): TweetMediaItem[][] {
     const batches: TweetMediaItem[][] = [];
@@ -299,6 +319,9 @@ export function chunkTweetMedia(media: TweetMediaItem[], size = TELEGRAM_MEDIA_G
 
 /**
  * Picks the highest-quality MP4 variant that should fit Telegram bot upload limits.
+ *
+ * @param source - Source.
+ * @returns The value, or null when unavailable.
  */
 export function pickTelegramSafeVideoUrl(source: FxTwitterVideoSource): string | null {
     const mp4Formats = (source.formats ?? [])

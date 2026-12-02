@@ -46,6 +46,8 @@ function resolveApi(): ExtensionApi {
  * Newer Chrome versions also expose a `browser.*` alias, so checking for the
  * namespace alone misidentifies Chrome as Firefox. The user agent is the
  * reliable signal here (available in both content scripts and workers).
+ *
+ * @returns True when the condition holds.
  */
 export function isFirefoxRuntime(): boolean {
     try {
@@ -57,6 +59,8 @@ export function isFirefoxRuntime(): boolean {
 
 /**
  * Scheme used by extension URLs in the current browser.
+ *
+ * @returns Text value.
  */
 export function getExtensionUrlScheme(): string {
     return isFirefoxRuntime() ? "moz-extension://" : "chrome-extension://";
@@ -113,6 +117,9 @@ export const browserApi = liveNamespace((api) => api);
 
 /**
  * Builds the URL of a packaged extension resource.
+ *
+ * @param path - Extension resource path.
+ * @returns Text value.
  */
 export function getExtensionUrl(path: string): string {
     return resolveApi().runtime.getURL(path);
@@ -120,6 +127,8 @@ export function getExtensionUrl(path: string): string {
 
 /**
  * Returns the extension manifest.
+ *
+ * @returns The result.
  */
 export function getExtensionManifest(): chrome.runtime.Manifest {
     return resolveApi().runtime.getManifest();
@@ -128,6 +137,8 @@ export function getExtensionManifest(): chrome.runtime.Manifest {
 /**
  * Returns the version declared in the extension manifest, or "unknown" when
  * the manifest is unavailable (for example in a dev preview outside an extension).
+ *
+ * @returns Text value.
  */
 export function getExtensionVersion(): string {
     try {
@@ -153,6 +164,8 @@ export async function openOptionsPage(): Promise<void> {
  *
  * @param url - Candidate URL from a port sender.
  * @param extensionId - The runtime id passed by the caller.
+ *
+ * @returns True when the condition holds.
  */
 export function isExtensionPageUrl(url: string | undefined, extensionId: string): boolean {
     if (typeof url !== "string") {
@@ -218,6 +231,8 @@ export async function createNotification(
  * Returns true when an error indicates the extension context was destroyed.
  *
  * @param err - Error thrown by an extension API call.
+ *
+ * @returns True when the condition holds.
  */
 export function isExtensionContextError(err: unknown): boolean {
     if (!(err instanceof Error)) {

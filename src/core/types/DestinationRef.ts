@@ -93,16 +93,23 @@ export const MaxRecentDestinations = 8;
 
 /**
  * Maximum number of destinations pinned to the top of the picker (synced storage is small).
+ *
+ * @returns Text value.
  */
 export const MaxPinnedDestinations = 10;
 
 /**
  * Maximum number of destinations a single send can target.
+ *
+ * @returns Text value.
  */
 export const MaxDestinationsPerSend = 10;
 
 /**
  * Returns a stable key identifying a destination, used for dedupe and selection.
+ *
+ * @param ref - Destination reference.
+ * @returns Text value.
  */
 export function getDestinationRefKey(ref: DestinationRef): string {
     if (ref.type === DestinationRefType.CHANNEL) {

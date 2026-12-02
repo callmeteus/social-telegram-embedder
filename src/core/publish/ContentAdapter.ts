@@ -79,6 +79,10 @@ function removeHashtags(text: string): string {
 
 /**
  * Adapts the shared text to one channel, mirroring the rules in PublishChannels.
+ *
+ * @param channel - Channel profile.
+ * @param content - Shared text and media.
+ * @returns Adapted text, changes and any pending comment.
  */
 export function adaptContentForChannel(
     channel: PublishChannelProfile,

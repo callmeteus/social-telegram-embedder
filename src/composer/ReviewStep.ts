@@ -36,6 +36,10 @@ export interface ReviewStep {
 
 /**
  * Renders the review step for the visible channels.
+ *
+ * @param model - Composer model.
+ * @param channelIds - Channels to review.
+ * @returns The review step and its blocking state.
  */
 export function createReviewStep(model: ComposerModel, channelIds: PublishChannelId[]): ReviewStep {
     const section = el("section", "review-step");

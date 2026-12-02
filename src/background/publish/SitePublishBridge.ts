@@ -133,6 +133,9 @@ function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
 /**
  * Pre-fills the composer of a social profile through the browser session.
  * It never clicks publish: the user confirms on the site.
+ *
+ * @param params - Profile, content, audience and stickers.
+ * @returns Send result with the prefill state or the failure.
  */
 export async function publishToSite(params: {
     profile: SocialProfileConnection;

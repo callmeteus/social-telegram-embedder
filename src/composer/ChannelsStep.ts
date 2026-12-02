@@ -68,6 +68,9 @@ export class ChannelsStep {
 
     /**
      * Creates the channels step for a composer model.
+     *
+     * @param model - Composer model.
+     * @param options - Options for the operation.
      */
     public constructor(
         private readonly model: ComposerModel,
@@ -94,6 +97,9 @@ export class ChannelsStep {
 
     /**
      * Shows or hides a channel tab.
+     *
+     * @param channelId - Channel identifier.
+     * @param visible - Visible.
      */
     public toggleChannel(channelId: PublishChannelId, visible: boolean): void {
         if (visible) {
