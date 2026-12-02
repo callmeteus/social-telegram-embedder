@@ -118,6 +118,50 @@ describe("Instagram page extraction", () => {
         ]);
     });
 
+    it("sends only the video of a post, never the author picture or the cover", () => {
+        document.body.innerHTML = `
+            <article>
+                <header><a href="/traveler">traveler</a></header>
+                <img src="https://scontent-abc.cdninstagram.com/v/t51.2885-19/avatar.jpg">
+                <img src="https://scontent-abc.cdninstagram.com/v/cover.jpg" width="1080">
+                <video poster="https://scontent-abc.cdninstagram.com/v/cover.jpg"
+                       src="https://scontent-abc.cdninstagram.com/v/clip.mp4"></video>
+            </article>
+        `;
+        const article = document.querySelector("article");
+
+        if (!article) {
+            throw new Error("reel fixture is missing");
+        }
+
+        expect(extractInstagramMedia(article)).toEqual([
+            {
+                kind: "video",
+                url: "https://scontent-abc.cdninstagram.com/v/clip.mp4"
+            }
+        ]);
+    });
+
+    it("drops the DASH audio track, which would send sound only", () => {
+        const audioTag = btoa(JSON.stringify({
+            vencode_tag: "ig-xpvds.clips.igwww-C3.dash_ln_heaac_vbr3_audio"
+        }));
+        const audioUrl = `https://scontent-abc.cdninstagram.com/o1/v/t2/f2/m78/track.mp4?efg=${encodeURIComponent(audioTag)}`;
+
+        document.body.innerHTML = `
+            <article>
+                <video src="${audioUrl}"></video>
+            </article>
+        `;
+        const article = document.querySelector("article");
+
+        if (!article) {
+            throw new Error("reel fixture is missing");
+        }
+
+        expect(extractInstagramMedia(article)).toEqual([]);
+    });
+
     it("returns an empty snapshot behind a login wall", () => {
         document.body.innerHTML = `
             <article>
@@ -165,6 +209,47 @@ describe("buildInstagramLinkOnlyPost", () => {
 });
 
 describe("resolveInstagramMedia", () => {
+    it("prefers the exact media from the API over the page tracks", async () => {
+        const fetchMock = vi.fn().mockResolvedValue({
+            ok: true,
+            status: 200,
+            json: async () => ({
+                items: [
+                    {
+                        media_type: 2,
+                        video_versions: [
+                            {
+                                width: 720,
+                                height: 1280,
+                                url: "https://scontent-abc.cdninstagram.com/o1/progressive.mp4"
+                            }
+                        ]
+                    }
+                ]
+            })
+        });
+        vi.stubGlobal("fetch", fetchMock);
+
+        try {
+            const resolved = await resolveInstagramMedia([
+                {
+                    kind: "video",
+                    url: "blob:https://www.instagram.com/1234"
+                }
+            ], postUrl);
+
+            expect(resolved).toEqual([
+                {
+                    kind: "video",
+                    url: "https://scontent-abc.cdninstagram.com/o1/progressive.mp4"
+                }
+            ]);
+            expect(fetchMock).toHaveBeenCalledTimes(1);
+        } finally {
+            vi.unstubAllGlobals();
+        }
+    });
+
     it("keeps direct CDN URLs and inlines readable blob videos", async () => {
         const blob = {
             size: 5000,

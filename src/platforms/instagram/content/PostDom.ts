@@ -2,6 +2,7 @@ import { normalizeInstagramPostUrl } from "../url/InstagramUrl";
 import { buildInstagramCaptionText } from "../text/InstagramCaption";
 import type { SocialMediaItem, SocialPostSnapshot } from "../../types";
 import { getMp4ForBlob } from "../../../content/media/InstagramVideoMap";
+import { isInstagramAudioOnlyUrl } from "./InstagramVideoUrls";
 
 /** Action labels Instagram shows in the post and reel control rows. */
 const ACTION_LABEL_PATTERN = /^(like|comment|share|repost|save|curtir|comentar|compartilhar|salvar|gustar|compartir)/i;
@@ -11,6 +12,12 @@ const CHROME_TEXT_PATTERN = /^(like|comment|share|save|repost|follow|more|reply|
 
 /** Hosts that serve Instagram post photos and videos. */
 const MEDIA_HOST_PATTERN = /(?:cdninstagram|fbcdn\.net|instagram\.com)/i;
+
+/** Signed URL markers Instagram uses on profile pictures. */
+const AVATAR_URL_PATTERN = /(?:\/t51\.2885-19\/|[?&]stp=[^&]*s150x150)/i;
+
+/** Post photos are always larger than this; anything smaller is interface chrome. */
+const MIN_POST_PHOTO_WIDTH = 300;
 
 /**
  * Finds the share controls inside a DOM subtree.
@@ -265,20 +272,50 @@ function findCdnVideoUrl(blobUrl: string): string | undefined {
 /**
  * Extracts photo and video media from an Instagram post container.
  *
- * Carousels produce one item per photo. Reels and video posts produce a video item.
+ * A post that renders a player is treated as a video post: the poster frame and the
+ * surrounding profile pictures are page chrome, never post media, so they are skipped.
+ * Carousels and photo posts produce one item per photo.
  *
  * @param root - Post container.
  * @returns Media items in display order.
  */
 export function extractInstagramMedia(root: Element): SocialMediaItem[] {
+    const videos = extractInstagramVideos(root);
+
+    return videos.length > 0 ? videos : extractInstagramPhotos(root);
+}
+
+/**
+ * Extracts the videos of a post, dropping posters and the audio-only track of a DASH stream.
+ */
+function extractInstagramVideos(root: Element): SocialMediaItem[] {
     const media: SocialMediaItem[] = [];
     const urls = new Set<string>();
-    const posterUrls = new Set<string>();
-    const videos = Array.from(root.querySelectorAll("video"));
 
-    for (const rawPoster of videos.map((video) => video.poster).filter(Boolean)) {
-        posterUrls.add(rawPoster);
+    for (const video of Array.from(root.querySelectorAll("video"))) {
+        const rawUrl = readVideoUrl(video);
+        const url = rawUrl?.startsWith("blob:") ? findCdnVideoUrl(rawUrl) ?? rawUrl : rawUrl;
+
+        if (!url || urls.has(url) || isInstagramAudioOnlyUrl(url)) {
+            continue;
+        }
+
+        urls.add(url);
+        media.push({
+            kind: "video",
+            url
+        });
     }
+
+    return media;
+}
+
+/**
+ * Extracts the photos of a post in display order, skipping avatars and duplicates.
+ */
+function extractInstagramPhotos(root: Element): SocialMediaItem[] {
+    const media: SocialMediaItem[] = [];
+    const urls = new Set<string>();
 
     for (const image of Array.from(root.querySelectorAll("img[src]"))) {
         if (!(image instanceof HTMLImageElement)) {
@@ -287,28 +324,13 @@ export function extractInstagramMedia(root: Element): SocialMediaItem[] {
 
         const url = image.src;
 
-        if (!isPostMediaUrl(url) || urls.has(url) || posterUrls.has(url) || isAvatar(image)) {
+        if (!isPostMediaUrl(url) || urls.has(url) || isProfileImage(image)) {
             continue;
         }
 
         urls.add(url);
         media.push({
             kind: /\.gif(?:\?|$)/i.test(url) ? "gif" : "photo",
-            url
-        });
-    }
-
-    for (const video of videos) {
-        const rawUrl = readVideoUrl(video);
-        const url = rawUrl?.startsWith("blob:") ? findCdnVideoUrl(rawUrl) ?? rawUrl : rawUrl;
-
-        if (!url || urls.has(url)) {
-            continue;
-        }
-
-        urls.add(url);
-        media.push({
-            kind: /\.gif(?:\?|$)/i.test(url) ? "gif" : "video",
             url
         });
     }
@@ -341,10 +363,10 @@ function isPostMediaUrl(url: string): boolean {
 }
 
 /**
- * Returns true when an image is a profile avatar instead of post media.
+ * Returns true when an image is a profile picture rather than post media.
  */
-function isAvatar(image: HTMLImageElement): boolean {
-    if (image.closest("header") || image.closest('[data-testid*="avatar" i]')) {
+function isProfileImage(image: HTMLImageElement): boolean {
+    if (image.closest("header, nav, aside") || image.closest('[data-testid*="avatar" i]')) {
         return true;
     }
 
@@ -352,9 +374,14 @@ function isAvatar(image: HTMLImageElement): boolean {
         return true;
     }
 
+    // Instagram marks profile pictures with a fixed size marker in the signed URL.
+    if (AVATAR_URL_PATTERN.test(image.currentSrc || image.src)) {
+        return true;
+    }
+
     const width = Number(image.getAttribute("width") ?? image.naturalWidth ?? 0);
 
-    return width > 0 && width < 200;
+    return width > 0 && width < MIN_POST_PHOTO_WIDTH;
 }
 
 /**
