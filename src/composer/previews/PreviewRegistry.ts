@@ -1,7 +1,16 @@
 import { getPublishChannel } from "../../core/publish/PublishChannels";
 import { storyStickerText } from "../../core/publish/StoryStickers";
 import { PublishChannelId, PublishKind, type StorySticker } from "../../core/types/Publish";
+import { t } from "../../core/i18n/I18n";
 import type { SocialMediaItem } from "../../platforms/types";
+
+/**
+ * Identity shown in the preview header.
+ */
+export interface PreviewProfile {
+    name: string;
+    photoUrl?: string | null;
+}
 
 function mediaThumb(item: SocialMediaItem, index: number): HTMLElement {
     if (item.inlineBlob) {
@@ -42,7 +51,8 @@ function renderStoryPreview(
     channelId: PublishChannelId,
     text: string,
     media: SocialMediaItem[],
-    stickers: StorySticker[]
+    stickers: StorySticker[],
+    profile: PreviewProfile
 ): HTMLElement {
     const stage = document.createElement("div");
 
@@ -67,9 +77,21 @@ function renderStoryPreview(
 
     header.className = "story-preview__head";
     avatar.className = "story-preview__avatar";
-    avatar.textContent = "G";
+
+    if (profile.photoUrl) {
+        const image = document.createElement("img");
+
+        image.className = "story-preview__avatar-image";
+        image.src = profile.photoUrl;
+        image.alt = "";
+        avatar.textContent = "";
+        avatar.appendChild(image);
+    } else {
+        avatar.textContent = profile.name.trim().charAt(0).toUpperCase() || "?";
+    }
+
     name.className = "story-preview__name";
-    name.textContent = "giocreates";
+    name.textContent = profile.name;
     header.append(avatar, name);
 
     const caption = document.createElement("p");
@@ -97,7 +119,12 @@ function renderStoryPreview(
 /**
  * Renders the feed preview of one channel.
  */
-function renderFeedPreview(channelId: PublishChannelId, text: string, media: SocialMediaItem[]): HTMLElement {
+function renderFeedPreview(
+    channelId: PublishChannelId,
+    text: string,
+    media: SocialMediaItem[],
+    profile: PreviewProfile
+): HTMLElement {
     const card = document.createElement("div");
 
     card.className = "feed-preview";
@@ -120,9 +147,21 @@ function renderFeedPreview(channelId: PublishChannelId, text: string, media: Soc
 
     header.className = "feed-preview__head";
     avatar.className = "feed-preview__avatar";
-    avatar.textContent = "G";
-    name.textContent = "Giocreates";
-    handle.textContent = "@giocreates · agora";
+
+    if (profile.photoUrl) {
+        const image = document.createElement("img");
+
+        image.className = "feed-preview__avatar-image";
+        image.src = profile.photoUrl;
+        image.alt = "";
+        avatar.textContent = "";
+        avatar.appendChild(image);
+    } else {
+        avatar.textContent = profile.name.trim().charAt(0).toUpperCase() || "?";
+    }
+
+    name.textContent = profile.name;
+    handle.textContent = `@${profile.name.toLowerCase().replace(/[^a-z0-9_]+/g, "") || "profile"}`;
     meta.className = "feed-preview__meta";
     meta.append(name, handle);
     header.append(avatar, meta);
@@ -151,19 +190,22 @@ function renderFeedPreview(channelId: PublishChannelId, text: string, media: Soc
  * @param text - Text to process.
  * @param media - Media items.
  * @param stickers - Story stickers.
+ * @param profile - Identity shown in the preview header.
  * @returns The result.
  */
 export function renderPreview(
     channelId: PublishChannelId,
     text: string,
     media: SocialMediaItem[],
-    stickers: StorySticker[]
+    stickers: StorySticker[],
+    profile?: PreviewProfile
 ): HTMLElement {
     const channel = getPublishChannel(channelId);
+    const resolvedProfile = profile ?? { name: t(channel.labelKey) };
 
     if (channel.kind === PublishKind.STORY) {
-        return renderStoryPreview(channelId, text, media, stickers);
+        return renderStoryPreview(channelId, text, media, stickers, resolvedProfile);
     }
 
-    return renderFeedPreview(channelId, text, media);
+    return renderFeedPreview(channelId, text, media, resolvedProfile);
 }

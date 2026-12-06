@@ -18,7 +18,9 @@ import { toPlainText, toTelegramCaptionHtml } from "../core/publish/CaptionForma
 import { getPublishChannel } from "../core/publish/PublishChannels";
 import { normalizePrivacy, privacyLabelKey } from "../core/publish/PrivacyOptions";
 import { t } from "../core/i18n/I18n";
-import { getDestinationRefKey, TelegramPeerKind } from "../core/types/DestinationRef";
+import { sendRuntimeMessage } from "../core/extension/ExtensionContext";
+import { RuntimeMessageType, type ChannelPhotoResponse } from "../core/types/Messages";
+import { DestinationRefType, getDestinationRefKey, TelegramPeerKind } from "../core/types/DestinationRef";
 import { PublishChannelId, PublishKind } from "../core/types/Publish";
 import { SocialNetworkId } from "../core/types/SocialNetwork";
 import type { SocialMediaItem } from "../platforms/types";
@@ -633,9 +635,42 @@ export class ChannelsStep {
     private renderPreview(channelId: PublishChannelId, draft: ChannelDraft, media: SocialMediaItem[]): HTMLElement {
         const wrap = el("div", "channels-preview");
         const label = el("div", "channels-preview__label");
+        const destinations = this.model.destinations[channelId] ?? [];
+        const selected = destinations.filter((destination) => draft.selected.includes(getDestinationRefKey(destination.ref)));
+        const primary = selected[0] ?? destinations[0];
+        const profile = primary
+            ? { name: primary.title, photoUrl: null as string | null }
+            : undefined;
 
         label.append(networkIcon(getPublishChannel(channelId).network, 13), document.createTextNode(t("composerPreview")));
-        wrap.append(label, renderPreview(channelId, draft.text, media, draft.stickers));
+
+        const preview = renderPreview(channelId, draft.text, media, draft.stickers, profile);
+
+        if (primary?.ref.type === DestinationRefType.CHANNEL) {
+            void sendRuntimeMessage<ChannelPhotoResponse>({
+                type: RuntimeMessageType.GET_CHANNEL_PHOTO,
+                channelId: primary.ref.channelId
+            }).then((response) => {
+                if (!response?.dataUrl) {
+                    return;
+                }
+
+                const avatar = preview.querySelector(".story-preview__avatar, .feed-preview__avatar");
+
+                if (!(avatar instanceof HTMLElement)) {
+                    return;
+                }
+
+                avatar.textContent = "";
+                avatar.appendChild(Object.assign(document.createElement("img"), {
+                    className: avatar.classList.contains("feed-preview__avatar") ? "feed-preview__avatar-image" : "story-preview__avatar-image",
+                    src: response.dataUrl,
+                    alt: ""
+                }));
+            }).catch(() => undefined);
+        }
+
+        wrap.append(label, preview);
         return wrap;
     }
 }
