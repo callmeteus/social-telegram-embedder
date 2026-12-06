@@ -1,6 +1,7 @@
 import { dismissProgressToast } from "../ui/Toast";
 import { showSendResultToast } from "../ui/picker/SendFeedback";
 import { markRecentSend, takePendingSend } from "./PendingSend";
+import { publishSendDone } from "./SendOutcomeBus";
 import type { SendPostDonePayload } from "../../core/network/SendProgress";
 
 /**
@@ -9,6 +10,7 @@ import type { SendPostDonePayload } from "../../core/network/SendProgress";
  * carries the destination labels, so the user sees the outcome anyway.
  */
 export function handleSendPostDone(payload: SendPostDonePayload): void {
+    publishSendDone(payload);
     dismissProgressToast(payload.requestId);
 
     const pending = takePendingSend(payload.requestId);

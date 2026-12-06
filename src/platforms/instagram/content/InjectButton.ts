@@ -130,16 +130,19 @@ async function sendToDestinations(
     }
 
     const requestId = crypto.randomUUID();
-    // Instagram media is read from the page, so resolve it before reporting progress.
+    // Show feedback first: the media lookup and page reads both take a moment.
+    updateProgressToast(requestId, t("preparingSend"));
     const snapshot = buildInstagramSnapshot(postRoot, postUrl);
-    const media = await resolveInstagramMedia(snapshot.media);
+    const media = await resolveInstagramMedia(snapshot.media, postUrl);
     const payloadSnapshot = await offloadSnapshotMediaBlobs({
         ...snapshot,
         media
     }, requestId);
-    const statusKey = media.length === 0 ? "instagramLinkOnly" : "preparingSend";
 
-    updateProgressToast(requestId, t(statusKey));
+    if (media.length === 0) {
+        updateProgressToast(requestId, t("instagramLinkOnly"));
+    }
+
     registerPendingSend(requestId, { dedupeKey, destinations });
 
     const response = await sendRuntimeMessage<SendPostResponse>({

@@ -37,7 +37,10 @@ export function extractXContentArticleCaption(tweetArticle: Element | null): str
     });
 }
 
-function readXContentAuthorHandle(tweetArticle: Element): string | null {
+/**
+ * Reads the author handle (or display name) X shows at the top of a tweet.
+ */
+export function readXContentAuthorHandle(tweetArticle: Element): string | null {
     for (const anchor of Array.from(tweetArticle.querySelectorAll('[data-testid="User-Name"] a[href*="/"]'))) {
         const href = anchor.getAttribute("href") ?? "";
         const match = href.match(/^\/([^/?#]+)$/);
@@ -56,7 +59,10 @@ function readXContentAuthorHandle(tweetArticle: Element): string | null {
     return null;
 }
 
-function readXContentTweetBody(tweetArticle: Element): string {
+/**
+ * Reads the tweet body text, whitespace collapsed.
+ */
+export function readXContentTweetBody(tweetArticle: Element): string {
     const tweetText = tweetArticle.querySelector('[data-testid="tweetText"]');
 
     if (!tweetText?.textContent?.trim()) {

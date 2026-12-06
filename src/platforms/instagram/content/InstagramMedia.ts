@@ -1,17 +1,38 @@
+import { fetchInstagramPostMedia } from "../api/InstagramMediaApi";
+import { isInstagramAudioOnlyUrl } from "./InstagramVideoUrls";
 import type { SocialMediaItem } from "../../types";
 
 /** Media smaller than this is usually a player placeholder rather than the real post file. */
 const MIN_INLINE_BYTES = 4096;
 
 /**
- * Resolves Instagram blob videos into inline bytes that survive the runtime message.
- * Direct CDN URLs are kept as-is so the worker can download them once for every destination.
+ * Resolves the media of an Instagram post.
+ *
+ * The private media endpoint is preferred because the page player only exposes DASH
+ * tracks, where the video and the audio are separate files. The page DOM is used as a
+ * fallback, and any blob video it still holds is read into inline bytes that survive the
+ * runtime message. Direct CDN URLs are kept as-is so the worker can download them once
+ * for every destination.
  *
  * @param media - Media captured from the post DOM.
- * @returns Media with blob URLs replaced by inline bytes.
+ * @param postUrl - Canonical post or reel URL, used to look up the exact media.
+ * @returns Media ready to be sent, without audio-only files.
  */
-export async function resolveInstagramMedia(media: SocialMediaItem[]): Promise<SocialMediaItem[]> {
+export async function resolveInstagramMedia(
+    media: SocialMediaItem[],
+    postUrl?: string
+): Promise<SocialMediaItem[]> {
+    const apiMedia = postUrl ? await fetchInstagramPostMedia(postUrl) : null;
+
+    if (apiMedia && apiMedia.length > 0) {
+        return apiMedia;
+    }
+
     const resolved = await Promise.all(media.map(async (item) => {
+        if (item.kind === "video" && isInstagramAudioOnlyUrl(item.url)) {
+            return null;
+        }
+
         if (!item.url.startsWith("blob:")) {
             return item;
         }

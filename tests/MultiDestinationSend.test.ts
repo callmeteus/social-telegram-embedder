@@ -128,6 +128,19 @@ describe("sendToDestinations", () => {
         expect(deps.sleep).toHaveBeenCalledWith(TelegramUserSendDelayMs);
     });
 
+    it("carries the flood wait of a failed send in the summary", async () => {
+        const { deps, sendPost } = setup({ a: { ok: false, error: "Too Many Requests", floodWaitSeconds: 42 } });
+
+        const { result, succeeded } = await sendToDestinations(
+            { platform: { sendPost }, post: Post, normalizedUrl: "u", destinations: [channel("a")] },
+            deps
+        );
+
+        expect(result.ok).toBe(false);
+        expect(result.floodWaitSeconds).toBe(42);
+        expect(succeeded).toEqual([]);
+    });
+
     it("does not wait between sends from different accounts", async () => {
         const { deps, sendPost } = setup();
 
