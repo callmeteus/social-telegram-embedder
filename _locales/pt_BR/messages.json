@@ -1006,6 +1006,9 @@
     "composerTitle": {
         "message": "Composer"
     },
+    "betaTag": {
+        "message": "Beta"
+    },
     "composerSubtitle": {
         "message": "Escreva uma vez, publique em todos."
     },

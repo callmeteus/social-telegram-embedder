@@ -227,6 +227,8 @@ function renderShell(): void {
 
     const header = document.createElement("header");
     const title = document.createElement("h1");
+    const beta = document.createElement("span");
+    const titleRow = document.createElement("div");
     const subtitle = document.createElement("p");
     const settings = document.createElement("a");
     const chips = document.createElement("div");
@@ -234,6 +236,10 @@ function renderShell(): void {
     header.className = "composer-header";
     title.className = "composer-header__title";
     title.textContent = t("composerTitle");
+    beta.className = "composer-beta";
+    beta.textContent = t("betaTag");
+    titleRow.className = "composer-header__title-row";
+    titleRow.append(title, beta);
     subtitle.id = "composer-subtitle";
     subtitle.className = "composer-header__subtitle";
     subtitle.textContent = t("composerSubtitle");
@@ -249,7 +255,7 @@ function renderShell(): void {
     brand.className = "composer-header__brand";
     version.className = "composer-header__version";
     version.textContent = t("popupVersion", getExtensionVersion());
-    brand.append(title, subtitle, version);
+    brand.append(titleRow, subtitle, version);
 
     const actions = document.createElement("div");
 
