@@ -55,7 +55,9 @@ svg { display: block; }
     border-bottom: 1px solid var(--line-soft);
 }
 
+.composer-header__title-row { display: flex; align-items: center; gap: 10px; }
 .composer-header__title { margin: 0; font-size: 1.4rem; font-weight: 700; }
+.composer-beta { display: inline-flex; align-items: center; padding: 3px 8px; border-radius: 999px; background: rgba(245, 158, 11, 0.16); border: 1px solid rgba(245, 158, 11, 0.35); color: #fbbf24; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1; }
 .composer-header__subtitle { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; }
 .composer-header__actions { margin-left: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .composer-header__chips { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -507,7 +509,8 @@ svg { display: block; }
 }
 
 .composer-splash__mark svg { width: 30px; height: 30px; }
-.composer-splash__title { margin: 6px 0 0; font-size: 1.35rem; font-weight: 700; }
+.composer-splash__title-row { display: inline-flex; align-items: center; gap: 10px; margin-top: 6px; }
+.composer-splash__title { margin: 0; font-size: 1.35rem; font-weight: 700; }
 .composer-loading { margin: 0; min-height: 18px; color: var(--muted); font-size: 12.5px; }
 
 .composer-splash__bar {
