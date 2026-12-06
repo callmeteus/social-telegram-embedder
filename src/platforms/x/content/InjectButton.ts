@@ -1,5 +1,4 @@
-import { isExtensionContextValid, sendRuntimeMessage } from "../../../core/extension";
-import { RuntimeMessageType } from "../../../core/types/Messages";
+import { isExtensionContextValid } from "../../../core/extension";
 import { t } from "../../../core/i18n/I18n";
 import { isConfigReady, loadConfig } from "../../../core/storage/Storage";
 import { SocialPlatformId } from "../../types";
@@ -18,18 +17,14 @@ import {
     resolveActionSlot,
     X_POST_ARTICLE_SELECTOR
 } from "./ActionBar";
-import { offloadSnapshotMediaBlobs } from "../../../content/media/BlobSnapshotTransfer";
-import { dismissProgressToast, openOptionsPage, showToast, updateProgressToast } from "../../../content/ui/Toast";
+import { openOptionsPage, showToast } from "../../../content/ui/Toast";
 import { SEND_TO_TELEGRAM_ICON_PATH } from "../../../content/icons/TelegramIcon";
 import {
-    getDestinationsKey,
     showDestinationPicker,
-    showSendResultToast,
     type PickedDestination
 } from "../../../content/ui/picker";
 import { buildCaptionDraftHtml } from "../../../core/telegram/Caption";
-import { registerPendingSend, takePendingSend, wasRecentlySent } from "../../../content/send/PendingSend";
-import { isSendPostAccepted, type SendPostResponse } from "../../../core/types/Results";
+import { sendPostToDestinations as sendPostRequest } from "../../../content/send/SendPost";
 import { showTimelineMediaPicker } from "../../../content/ui/TimelineMediaPicker";
 import { buildXContentPhotoViewerSnapshot, isXContentPhotoViewerContext } from "./PhotoViewer";
 import {
@@ -39,12 +34,14 @@ import {
 } from "./TimelineMedia";
 import { buildXContentArticleSnapshot, extractXContentArticleCaption } from "./XPostSnapshot";
 import { resolveXSendTarget, type XSendTarget } from "./SendTarget";
+import { installHistoryReview } from "./history/HistoryReview";
 import type { SocialPostSnapshot } from "../../types";
 
 /**
  * Injects Telegram send buttons for X/Twitter posts.
  */
 export function injectXContent(root: ParentNode = document): void {
+    installHistoryReview();
     injectTimelinePosts(root);
     injectStandaloneActionBars(root);
 }
@@ -250,8 +247,8 @@ async function handleSendClick(
             config,
             platformId: SocialPlatformId.X,
             initialCaptionHtml: buildCaptionDraftHtml(pendingSnapshot?.text || draftText, postUrl),
-            onSend: (destinations, captionHtml, hasSpoiler) => {
-                void sendToDestinations(destinations, postUrl, captionHtml, hasSpoiler, pendingSnapshot);
+            onSend: (destinations, captionHtml, hasSpoiler, captionAbove) => {
+                void sendToDestinations(destinations, postUrl, captionHtml, hasSpoiler, captionAbove, pendingSnapshot);
             }
         });
     };
@@ -300,49 +297,20 @@ async function sendToDestinations(
     postUrl: string,
     captionHtml: string,
     hasSpoiler: boolean,
+    captionAbove: boolean,
     pendingSnapshot?: SocialPostSnapshot
 ): Promise<void> {
-    const dedupeKey = `${getDestinationsKey(destinations)}:${postUrl}`;
-
-    if (wasRecentlySent(dedupeKey)) {
-        showToast(t("waitBeforeResend"), "info");
-        return;
-    }
-
-    const requestId = crypto.randomUUID();
-    updateProgressToast(requestId, t("preparingSend"));
-
     const photoViewerSnapshot = pendingSnapshot ?? buildXContentPhotoViewerSnapshot(window.location, document);
-    const postSnapshot = photoViewerSnapshot
-        ? await offloadSnapshotMediaBlobs(photoViewerSnapshot, requestId)
-        : undefined;
 
-    // The worker answers right away and pushes the outcome later as SEND_POST_DONE.
-    registerPendingSend(requestId, { dedupeKey, destinations });
-
-    const response = await sendRuntimeMessage<SendPostResponse>({
-        type: RuntimeMessageType.SEND_POST,
+    await sendPostRequest({
         platformId: SocialPlatformId.X,
-        requestId,
-        destinations: destinations.map((destination) => destination.ref),
+        destinations,
         postUrl,
-        postSnapshot,
         captionHtml,
-        hasSpoiler
+        hasSpoiler,
+        captionAbove,
+        postSnapshot: photoViewerSnapshot ?? undefined
     });
-
-    if (response === undefined) {
-        takePendingSend(requestId);
-        dismissProgressToast(requestId);
-        showToast(t("extensionContextInvalidated"), "info");
-        return;
-    }
-
-    if (!isSendPostAccepted(response)) {
-        takePendingSend(requestId);
-        dismissProgressToast(requestId);
-        showSendResultToast(response, destinations);
-    }
 }
 
 function insertActionButtonSlot(actionBar: Element, buttonSlot: HTMLElement): void {

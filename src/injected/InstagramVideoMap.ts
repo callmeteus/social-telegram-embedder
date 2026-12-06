@@ -1,3 +1,5 @@
+import { isInstagramAudioOnlyUrl } from "../platforms/instagram/content/InstagramVideoUrls";
+
 /**
  * MAIN-world bridge that maps Instagram's blob video URLs to their CDN mp4 URLs.
  *
@@ -84,6 +86,11 @@ function cleanMp4Url(url: string): string {
  */
 function noteMp4Request(url: string): void {
     if (!MP4_PATTERN.test(url)) {
+        return;
+    }
+
+    // DASH audio lives in its own file; pairing it with a video element would send sound only.
+    if (isInstagramAudioOnlyUrl(url)) {
         return;
     }
 

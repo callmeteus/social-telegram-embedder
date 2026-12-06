@@ -129,6 +129,7 @@ export async function runPublishTargets(options: PublishRunnerOptions): Promise<
     const outcomes: DestinationSendOutcome[] = [];
     const succeeded: DestinationRef[] = [];
     const floodWaits = new Map<string, number>();
+    let firstFloodWaitSeconds: number | undefined;
 
     for (let index = 0; index < targets.length; index++) {
         const target = targets[index];
@@ -173,7 +174,11 @@ export async function runPublishTargets(options: PublishRunnerOptions): Promise<
         } else
         if (result.floodWaitSeconds !== undefined && accountId !== null) {
             floodWaits.set(accountId, result.floodWaitSeconds);
+            firstFloodWaitSeconds ??= result.floodWaitSeconds;
             console.debug("[send] flood wait %ds, skipping remaining destinations of account %s", result.floodWaitSeconds, accountId);
+        } else
+        if (result.floodWaitSeconds !== undefined) {
+            firstFloodWaitSeconds ??= result.floodWaitSeconds;
         }
 
         const next = targets[index + 1];
@@ -188,7 +193,7 @@ export async function runPublishTargets(options: PublishRunnerOptions): Promise<
 
     console.debug("[send] %d of %d destinations succeeded", succeeded.length, targets.length);
 
-    return { result: summarizeOutcomes(outcomes), succeeded };
+    return { result: summarizeOutcomes(outcomes, firstFloodWaitSeconds), succeeded };
 }
 
 /**
@@ -259,11 +264,11 @@ export async function prefetchPostMedia(
     return { ...post, media };
 }
 
-function summarizeOutcomes(outcomes: DestinationSendOutcome[]): SendPostResult {
+function summarizeOutcomes(outcomes: DestinationSendOutcome[], floodWaitSeconds?: number): SendPostResult {
     const failures = outcomes.filter((outcome) => !outcome.ok);
 
     if (outcomes.length === 1) {
-        return { ok: outcomes[0].ok, error: outcomes[0].error, outcomes };
+        return { ok: outcomes[0].ok, error: outcomes[0].error, outcomes, floodWaitSeconds };
     }
 
     if (failures.length === 0) {
@@ -277,6 +282,7 @@ function summarizeOutcomes(outcomes: DestinationSendOutcome[]): SendPostResult {
             String(outcomes.length),
             failures.map((failure) => `${failure.label} (${failure.error ?? t("sendFailed")})`).join("; ")
         ]),
-        outcomes
+        outcomes,
+        floodWaitSeconds
     };
 }
