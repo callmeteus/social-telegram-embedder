@@ -1,7 +1,7 @@
 import { resolvePhotoImageUrl } from "../../../content/media/VisiblePhoto";
 import { preferTwitterLargeMediaUrl } from "./TwitterMediaUrl";
 
-const X_TIMELINE_PHOTO_SELECTOR = '[data-testid="tweetPhoto"] img';
+const X_TIMELINE_PHOTO_SELECTOR = '[data-testid="tweetPhoto"] img, a[href*="/photo/"] img[src*="pbs.twimg.com/media/"], img[src*="pbs.twimg.com/media/"]';
 const X_VIDEO_SELECTOR = 'video, [data-testid="videoComponent"]';
 /** Poster frames X renders for videos and GIFs; they are stills, not tweet photos. */
 const X_VIDEO_POSTER_URL_PATTERN = /pbs\.twimg\.com\/(?:tweet_video_thumb|amplify_video_thumb|ext_tw_video_thumb|ext_media_thumbnail)\//i;
@@ -89,7 +89,7 @@ export function readXContentHiddenMediaCount(tweetArticle: Element): number {
     }
 
     for (const node of Array.from(tweetArticle.querySelectorAll("span, div"))) {
-        if (node.children.length > 0 || node.closest('[data-testid="tweetText"]')) {
+        if (node.children.length > 0 || node.closest('[data-testid="tweetText"], .whitespace-pre-wrap')) {
             continue;
         }
 

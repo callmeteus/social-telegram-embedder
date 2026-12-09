@@ -1,7 +1,8 @@
+import { X_POST_ARTICLE_SELECTOR } from "../ActionBar";
 import { readHistoryCard, type HistoryCard } from "./HistoryCard";
 
 /** Timeline posts X renders, in any of its timeline layouts. */
-export const X_HISTORY_POST_SELECTOR = 'article[data-testid="tweet"], article[role="article"]';
+export const X_HISTORY_POST_SELECTOR = X_POST_ARTICLE_SELECTOR;
 
 /** One post waiting for a yes/no answer. */
 export interface HistoryQueueEntry {

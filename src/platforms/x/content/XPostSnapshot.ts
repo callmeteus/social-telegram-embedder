@@ -41,6 +41,21 @@ export function extractXContentArticleCaption(tweetArticle: Element | null): str
  * Reads the author handle (or display name) X shows at the top of a tweet.
  */
 export function readXContentAuthorHandle(tweetArticle: Element): string | null {
+    const avatarAlt = tweetArticle.querySelector('img[alt^="@"]')?.getAttribute("alt")?.trim();
+
+    if (avatarAlt) {
+        return avatarAlt;
+    }
+
+    const fromDataHref = readHandleFromStatusHref(
+        tweetArticle.getAttribute("data-href")
+        ?? tweetArticle.querySelector('[data-href*="/status/"]')?.getAttribute("data-href")
+    );
+
+    if (fromDataHref) {
+        return fromDataHref;
+    }
+
     for (const anchor of Array.from(tweetArticle.querySelectorAll('[data-testid="User-Name"] a[href*="/"]'))) {
         const href = anchor.getAttribute("href") ?? "";
         const match = href.match(/^\/([^/?#]+)$/);
@@ -65,9 +80,23 @@ export function readXContentAuthorHandle(tweetArticle: Element): string | null {
 export function readXContentTweetBody(tweetArticle: Element): string {
     const tweetText = tweetArticle.querySelector('[data-testid="tweetText"]');
 
-    if (!tweetText?.textContent?.trim()) {
-        return "";
+    if (tweetText?.textContent?.trim()) {
+        return tweetText.textContent.replace(/\s+/g, " ").trim();
     }
 
-    return tweetText.textContent.replace(/\s+/g, " ").trim();
+    for (const candidate of Array.from(tweetArticle.querySelectorAll('.whitespace-pre-wrap'))) {
+        const text = candidate.textContent?.replace(/\s+/g, " ").trim();
+
+        if (text) {
+            return text;
+        }
+    }
+
+    return "";
+}
+
+function readHandleFromStatusHref(href: string | null | undefined): string | null {
+    const match = href?.match(/^\/([^/?#]+)\/status\/\d+/);
+
+    return match?.[1] ? `@${match[1]}` : null;
 }

@@ -135,9 +135,9 @@ function buildSendButtonSlot(
     postUrl: string
 ): HTMLElement | null {
     const referenceButton = findShareButton(actionBar)
-        ?? actionBar.querySelector('[data-testid="bookmark"]')
-        ?? actionBar.querySelector('[data-testid="like"]')
-        ?? actionBar.querySelector('[data-testid="reply"]');
+        ?? actionBar.querySelector('[data-testid="bookmark"], [data-engagement-action="bookmark"]')
+        ?? actionBar.querySelector('[data-testid="like"], [data-engagement-action="like"]')
+        ?? actionBar.querySelector('[data-testid="reply"], [data-engagement-action="reply"]');
 
     if (!(referenceButton instanceof HTMLButtonElement)) {
         return null;
