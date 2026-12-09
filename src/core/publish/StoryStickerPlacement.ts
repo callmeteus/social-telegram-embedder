@@ -3,7 +3,48 @@ import {
     type StorySticker,
     type StoryStickerPlacement
 } from "../types/Publish";
-import { parseCoordinates, parseTelegramPostLink } from "./StoryStickers";
+const CoordinatesPattern = /^-?\d{1,3}(?:\.\d+)?\s*,\s*-?\d{1,3}(?:\.\d+)?$/;
+
+const TelegramPostPattern = /^https?:\/\/t\.me\/(?:c\/)?([A-Za-z0-9_]+)\/(\d+)\/?$/i;
+
+/**
+ * Extracts channel and message id from a t.me post link.
+ *
+ * @param link - t.me post link.
+ * @returns Channel and message id, or null.
+ */
+function parseTelegramPostLink(link: string): { channel: string; messageId: number } | null {
+    const match = link.trim().match(TelegramPostPattern);
+
+    if (!match) {
+        return null;
+    }
+
+    return {
+        channel: match[1],
+        messageId: Number(match[2])
+    };
+}
+
+/**
+ * Parses "lat,lng" coordinates.
+ *
+ * @param value - lat,lng text.
+ * @returns Coordinates, or null.
+ */
+function parseCoordinates(value: string): { latitude: number; longitude: number } | null {
+    if (!CoordinatesPattern.test(value.trim())) {
+        return null;
+    }
+
+    const [latitude, longitude] = value.split(",").map((part) => Number(part.trim()));
+
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+        return null;
+    }
+
+    return { latitude, longitude };
+}
 
 /**
  * Fractions the sticker center may reach inside the story canvas.

@@ -34,7 +34,6 @@ export {
     type DiscoverChannelsMessage,
     type GetBotInfoMessage,
     type GetChannelPhotoMessage,
-    type PublishCrossPostMessage,
     type RuntimeMessage,
     type SendPostMessage,
     type TestChannelMessage

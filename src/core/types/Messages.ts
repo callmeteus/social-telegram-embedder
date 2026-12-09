@@ -1,13 +1,11 @@
 import type { SocialPlatformId, SocialPostSnapshot } from "../../platforms/types";
 import type { DestinationRef } from "./DestinationRef";
-import type { OutboundPost, PublishTarget } from "./Publish";
 
 /**
  * Message types between content script and service worker.
  */
 export enum RuntimeMessageType {
     SEND_POST = "SEND_POST",
-    PUBLISH_CROSSPOST = "PUBLISH_CROSSPOST",
     TEST_CHANNEL = "TEST_CHANNEL",
     GET_BOT_INFO = "GET_BOT_INFO",
     DISCOVER_CHANNELS = "DISCOVER_CHANNELS",
@@ -50,19 +48,6 @@ export interface SendPostMessage {
      * Whether Telegram should show the caption above the media. Per send, off when absent.
      */
     captionAbove?: boolean;
-}
-
-/**
- * Payload to publish authored content to one or more channels.
- */
-export interface PublishCrossPostMessage {
-    type: RuntimeMessageType.PUBLISH_CROSSPOST;
-    requestId: string;
-    /**
-     * Shared text and media. Each target may override part of it.
-     */
-    content: OutboundPost;
-    targets: PublishTarget[];
 }
 
 /**
@@ -111,7 +96,6 @@ export interface ChannelPhotoResponse {
  */
 export type RuntimeMessage =
     | SendPostMessage
-    | PublishCrossPostMessage
     | TestChannelMessage
     | GetBotInfoMessage
     | DiscoverChannelsMessage
