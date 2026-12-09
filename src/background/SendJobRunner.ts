@@ -1,11 +1,10 @@
 import { tabs, runtime } from "../core/extension/BrowserApi";
 import { handleSendPost } from "./handlers/SendPostHandler";
-import { handlePublishCrossPost } from "./handlers/PublishCrossPostHandler";
 import { broadcastProgressEnd } from "./ProgressReporter";
 import { notifySendResult } from "./SendNotifier";
 import { t } from "../core/i18n/I18n";
 import { ContentMessageType, type SendPostDonePayload } from "../core/network/SendProgress";
-import type { PublishCrossPostMessage, SendPostMessage, SendPostResult } from "../core/types";
+import type { SendPostMessage, SendPostResult } from "../core/types";
 
 /**
  * How often the worker pokes a Chrome API to reset the MV3 idle timer. Chrome kills an idle
@@ -47,45 +46,6 @@ export async function runSendJob(
         result = await handleSendPost(message, sender);
     } catch (err) {
         console.error("[send] job %s failed: %O", message.requestId, err);
-        result = { ok: false, error: t("errorInternal") };
-    } finally {
-        endJob();
-    }
-
-    await broadcastProgressEnd(message.requestId);
-    await deliverSendResult(sender.tab?.id, message.requestId, result);
-    return result;
-}
-
-/**
- * Runs a cross-post in the background and reports the outcome later.
- *
- * @param message - Message payload.
- * @param sender - Sender metadata.
- */
-export function startPublishJob(message: PublishCrossPostMessage, sender: chrome.runtime.MessageSender): void {
-    void runPublishJob(message, sender);
-}
-
-/**
- * Runs one cross-post, keeping the worker alive, then delivers the result.
- *
- * @param message - Message payload.
- * @param sender - Sender metadata.
- * @returns Resolves with the result.
- */
-export async function runPublishJob(
-    message: PublishCrossPostMessage,
-    sender: chrome.runtime.MessageSender
-): Promise<SendPostResult> {
-    beginJob();
-
-    let result: SendPostResult;
-
-    try {
-        result = await handlePublishCrossPost(message);
-    } catch (err) {
-        console.error("[publish] job %s failed: %O", message.requestId, err);
         result = { ok: false, error: t("errorInternal") };
     } finally {
         endJob();

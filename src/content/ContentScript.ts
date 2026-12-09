@@ -11,8 +11,6 @@ import { handleSendPostDone } from "./send/SendResultHandler";
 import { socialPlatforms } from "../platforms/registry";
 import { dismissProgressToast, updateProgressToast } from "./ui/Toast";
 import { startInstagramVideoMapListener } from "./media/InstagramVideoMap";
-import { prefillSiteComposer } from "./publish/SitePublisher";
-import { SitePublishMessageType, type SitePublishRequest } from "../core/types/SitePublish";
 
 let domObserver: MutationObserver | null = null;
 let rescanTimer: number | undefined;
@@ -24,14 +22,7 @@ let contentScriptStopped = false;
 const RESCAN_INTERVAL_MS = 1000;
 
 try {
-    runtime.onMessage.addListener((message: ContentMessage | SitePublishRequest, _sender, sendResponse) => {
-        if ((message as { type?: string }).type === SitePublishMessageType.REQUEST) {
-            const request = message as SitePublishRequest;
-
-            void prefillSiteComposer(request.payload).then(sendResponse);
-            return true;
-        }
-
+    runtime.onMessage.addListener((message: ContentMessage, _sender, sendResponse) => {
         if (!isExtensionContextValid()) {
             stopContentScript();
             return false;

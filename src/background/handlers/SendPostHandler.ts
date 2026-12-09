@@ -140,10 +140,6 @@ async function resolveDestination(config: ExtensionConfig, ref: DestinationRef):
         return { label: channel.label, sender: createDestinationSender(config, ref) };
     }
 
-    if (ref.type !== DestinationRefType.TELEGRAM_PEER) {
-        return { label: ref.title, sender: null, error: t("errorDestinationNotSupported") };
-    }
-
     if (!findAccountConnection(config, ref.connectionId)) {
         return { label: ref.title, sender: null, error: formatTelegramUserError({ code: TelegramUserErrorCode.NOT_CONNECTED }) };
     }
