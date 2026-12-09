@@ -39,6 +39,12 @@ export function installHistoryReview(): void {
         return;
     }
 
+    if (!isHistoryPage()) {
+        document.querySelector<HTMLElement>(`.${LAUNCHER_CLASS}`)?.remove();
+        activeSession?.stop();
+        return;
+    }
+
     const existing = document.querySelector<HTMLElement>(`.${LAUNCHER_CLASS}`);
     const host = findPageTitleHost();
 
@@ -141,7 +147,7 @@ function buildTelegramIcon(): SVGSVGElement {
  * Starts the review: picks the channel first, then walks the loaded history asking yes or no.
  */
 export async function openHistoryReview(): Promise<void> {
-    if (!isXPage()) {
+    if (!isXPage() || !isHistoryPage()) {
         return;
     }
 
@@ -181,6 +187,13 @@ export async function openHistoryReview(): Promise<void> {
  */
 function isXPage(): boolean {
     return getPlatformSiteForUrl(window.location.href)?.id === SocialPlatformId.X;
+}
+
+/**
+ * True only on the history page (https://x.com/i/history), where the launcher belongs.
+ */
+export function isHistoryPage(): boolean {
+    return /^\/i\/history\/?$/.test(window.location.pathname);
 }
 
 /**
@@ -772,8 +785,8 @@ class HistoryReviewSession {
         }
 
         const actionBar = findActionBar(post);
-        const button = actionBar?.querySelector('[data-testid="removeBookmark"], [data-testid="bookmark"]')
-            ?? post.querySelector('[data-testid="removeBookmark"], [data-testid="bookmark"]');
+        const button = actionBar?.querySelector('[data-testid="removeBookmark"], [data-testid="bookmark"], [data-engagement-action="bookmark"]')
+            ?? post.querySelector('[data-testid="removeBookmark"], [data-testid="bookmark"], [data-engagement-action="bookmark"]');
 
         if (button instanceof HTMLElement && shouldUnbookmark(button)) {
             pressElement(button);

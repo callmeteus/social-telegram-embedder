@@ -83,7 +83,7 @@ export function buildHistorySnapshot(card: HistoryCard, photoIndex: number | nul
  * Poster frames of the videos and GIFs in the post, so the panel shows the artwork being reviewed.
  */
 function readVideoPosterUrls(article: Element): string[] {
-    for (const node of Array.from(article.querySelectorAll<HTMLImageElement>('[data-testid="tweetPhoto"] img'))) {
+    for (const node of Array.from(article.querySelectorAll<HTMLImageElement>('[data-testid="tweetPhoto"] img, a[href*="/photo/"] img'))) {
         const url = node.currentSrc || node.src;
 
         if (url && isXContentVideoPoster(node)) {

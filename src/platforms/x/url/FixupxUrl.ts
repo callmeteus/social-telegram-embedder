@@ -60,6 +60,15 @@ export function tweetUrlFromPage(location: Location): string | null {
  * Extracts a tweet URL from a tweet DOM element.
  */
 export function extractTweetUrlFromElement(tweetElement: Element): string | null {
+    const fromDataHref = extractTweetUrlFromStatusHref(
+        tweetElement.getAttribute("data-href")
+        ?? tweetElement.querySelector('[data-href*="/status/"]')?.getAttribute("data-href")
+    );
+
+    if (fromDataHref) {
+        return fromDataHref;
+    }
+
     const fromStatusLink = extractTweetUrlFromStatusHref(
         tweetElement.querySelector('a[href*="/status/"]')?.getAttribute("href")
     );

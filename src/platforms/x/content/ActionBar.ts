@@ -1,7 +1,7 @@
 /**
  * Selector for an X post article, covering timeline and detail layouts.
  */
-export const X_POST_ARTICLE_SELECTOR = 'article[data-testid="tweet"], article[role="article"]';
+export const X_POST_ARTICLE_SELECTOR = 'article[data-testid="tweet"], article[role="article"], div[role="link"][data-href*="/status/"]';
 
 /**
  * Attribute marking a post that already received the send button.
@@ -37,8 +37,9 @@ export function findTweetPostRootFromActionBar(actionBar: Element): Element | nu
             return node;
         }
 
-        const hasTweetText = node.querySelector('[data-testid="tweetText"]') !== null;
-        const hasStatusLink = node.querySelector('a[href*="/status/"]') !== null;
+        const hasTweetText = node.querySelector('[data-testid="tweetText"], .whitespace-pre-wrap') !== null;
+        const hasStatusLink = node.querySelector('a[href*="/status/"], [data-href*="/status/"]') !== null
+            || node.getAttribute("data-href")?.includes("/status/") === true;
 
         if (hasTweetText && hasStatusLink) {
             return node;
@@ -79,8 +80,8 @@ export function isTweetActionBar(element: Element): boolean {
         return false;
     }
 
-    const hasReply = element.querySelector('[data-testid="reply"]') !== null;
-    const hasRetweet = element.querySelector('[data-testid="retweet"]') !== null;
+    const hasReply = element.querySelector('[data-testid="reply"], [data-engagement-action="reply"]') !== null;
+    const hasRetweet = element.querySelector('[data-testid="retweet"], [data-engagement-action="retweet"]') !== null;
 
     if (!hasReply || !hasRetweet) {
         return false;
@@ -126,7 +127,7 @@ export function findActionBar(postElement: Element): Element | null {
  * @returns The value, or null when unavailable.
  */
 export function findShareButton(scope: Element): HTMLButtonElement | null {
-    const byTestId = scope.querySelector('[data-testid="share"]');
+    const byTestId = scope.querySelector('[data-testid="share"], [data-engagement-action="share"]');
 
     if (byTestId instanceof HTMLButtonElement) {
         return byTestId;
@@ -189,10 +190,10 @@ function countActionSlots(group: Element): number {
 }
 
 function containsActionControl(element: Element): boolean {
-    return element.querySelector('[data-testid="reply"]') !== null
-        || element.querySelector('[data-testid="retweet"]') !== null
-        || element.querySelector('[data-testid="like"]') !== null
-        || element.querySelector('[data-testid="bookmark"]') !== null
-        || element.querySelector('[data-testid="share"]') !== null
+    return element.querySelector('[data-testid="reply"], [data-engagement-action="reply"]') !== null
+        || element.querySelector('[data-testid="retweet"], [data-engagement-action="retweet"]') !== null
+        || element.querySelector('[data-testid="like"], [data-engagement-action="like"]') !== null
+        || element.querySelector('[data-testid="bookmark"], [data-engagement-action="bookmark"]') !== null
+        || element.querySelector('[data-testid="share"], [data-engagement-action="share"]') !== null
         || findShareButton(element) !== null;
 }
