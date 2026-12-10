@@ -127,7 +127,7 @@ function positionBesideTitle(launcher: HTMLElement, host: PageTitleHost): void {
         host.container.style.position = "relative";
     }
 
-    launcher.style.top = "50%";
+    launcher.style.top = `${host.title.offsetTop + host.title.offsetHeight / 2}px`;
     launcher.style.transform = "translateY(-50%)";
     launcher.style.left = `${host.title.offsetLeft + host.title.offsetWidth + 10}px`;
 }
