@@ -101,10 +101,14 @@ interface PageTitleHost {
 
 /**
  * Finds the container of the page title, so the button can sit right after it.
+ * Covers the legacy layout (title heading inside the primary column) and the new
+ * page header (`header[data-page-header]` with an `h1` title).
  */
-function findPageTitleHost(): PageTitleHost | null {
-    const column = document.querySelector('[data-testid="primaryColumn"]') ?? document;
-    const heading = column.querySelector('h2[role="heading"], [role="heading"]');
+export function findPageTitleHost(): PageTitleHost | null {
+    const scope = document.querySelector('header[data-page-header], [data-testid="primaryColumn"]')
+        ?? document.querySelector("main")
+        ?? document;
+    const heading = scope.querySelector('h1, h2[role="heading"], [role="heading"]');
 
     if (!(heading instanceof HTMLElement)) {
         return null;
