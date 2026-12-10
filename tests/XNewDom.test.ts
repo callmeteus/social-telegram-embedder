@@ -3,6 +3,7 @@ import { collectTweetActionBars, findTweetPostRootFromActionBar, X_POST_ARTICLE_
 import { extractXContentTimelinePhotoUrls } from "../src/platforms/x/content/TimelineMedia";
 import { buildXContentArticleSnapshot } from "../src/platforms/x/content/XPostSnapshot";
 import { extractTweetUrlFromElement } from "../src/platforms/x/url/FixupxUrl";
+import { findPageTitleHost } from "../src/platforms/x/content/history/HistoryReview";
 
 const NEW_DOM = `
 <div role="link" tabindex="0" data-href="/Rosebudrat/status/2130722053372395589" class="group/entry cursor-pointer">
@@ -45,5 +46,42 @@ describe("X new DOM layout", () => {
         const snapshot = buildXContentArticleSnapshot(post, extractXContentTimelinePhotoUrls(post));
         expect(snapshot.text).toBe("@<b>Rosebudrat</b>\n\nbleh :3");
         expect(snapshot.media).toEqual([{ kind: "photo", url: "https://pbs.twimg.com/media/HZHYadXWMAAHtVw.jpg?name=orig" }]);
+    });
+});
+
+describe("history page title host", () => {
+    it("finds the title in the new data-page-header layout", () => {
+        document.body.innerHTML = `
+            <main>
+                <header data-page-header="">
+                    <div class="grid">
+                        <div><button aria-label="Voltar"></button></div>
+                        <h1>História</h1>
+                        <div><button aria-label="Buscar Itens Salvos"></button></div>
+                    </div>
+                </header>
+            </main>
+        `;
+
+        const host = findPageTitleHost();
+
+        expect(host?.title.textContent).toBe("História");
+        expect(host?.container.tagName).toBe("HEADER");
+    });
+
+    it("still finds the title in the legacy primaryColumn layout", () => {
+        document.body.innerHTML = `
+            <div data-testid="primaryColumn">
+                <div>
+                    <div>
+                        <h2 role="heading">História</h2>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        const host = findPageTitleHost();
+
+        expect(host?.title.textContent).toBe("História");
     });
 });
