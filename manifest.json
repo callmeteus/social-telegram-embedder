@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "__MSG_extName__",
-    "version": "1.9.0",
+    "version": "1.10.0",
     "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAq0uKc3eTbwuQltASSSKeEzKPxuz8fu2WKinf6SAKkc8sRElyeQQxxqSmOG3v4pnXWECeZ/nlwibRIPewfmB2CKxXAGrmlXPlHki4TlRA1Cb9xWS2/Dn+WUj6JRCca+kLOlOYH/qQckHzj8zVNAyu/yO3pl6+/4+sbURV1sQVIT/blC9z7eqM5HZYBt/aqwoIXY92mTtw40YOa2ojJKdkc+bdy2nOU8+O9CrAwWTIqHekDAhMSdcYUQ+RG7jfSUoxRlW0vpZ1TB5EVj+Ee20BEJ8dhxKM3H7MhwhEYtyYqdHH14xtTx4RmRoCNppAEI3bodtAzHhzWDqx3zkpC1OZpQIDAQAB",
     "update_url": "https://callmeteus.github.io/social-telegram-embedder/updates.xml",
     "description": "__MSG_extDescription__",
