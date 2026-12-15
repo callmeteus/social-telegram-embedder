@@ -11,6 +11,7 @@ import { getUiLanguage, t } from "../core/i18n/I18n";
 import { isConfigReady, loadConfig } from "../core/storage/Storage";
 import { hasTelegramApiCredentials } from "../core/telegram-user/Credentials";
 import { resolvePopupStatus, type PopupStatus } from "./SiteStatus";
+import { checkForUpdate } from "../core/update/UpdateCheck";
 
 const statusCard = document.querySelector<HTMLElement>("#status-card");
 const statusBadge = document.querySelector<HTMLElement>("#status-badge");
@@ -20,6 +21,8 @@ const statusHost = document.querySelector<HTMLElement>("#status-host");
 const statusDescription = document.querySelector<HTMLElement>("#status-description");
 const openSettings = document.querySelector<HTMLButtonElement>("#open-settings");
 const diagnosticsRows = document.querySelector<HTMLElement>("#diagnostics-rows");
+const updateBanner = document.querySelector<HTMLButtonElement>("#popup-update");
+const updateLabel = document.querySelector<HTMLElement>("#popup-update-label");
 
 void init();
 
@@ -55,6 +58,36 @@ async function init(): Promise<void> {
     }
 
     renderStatus(resolvePopupStatus(url, configReady));
+    void renderUpdateBanner();
+}
+
+/**
+ * Shows an "update available" banner when a newer release exists on GitHub.
+ *
+ * The banner opens the release page, where the new package can be downloaded.
+ * Silent auto-update only applies to packaged installs (see manifest update_url);
+ * unpacked installs surface the new version here instead.
+ */
+async function renderUpdateBanner(): Promise<void> {
+    if (!updateBanner || !updateLabel) {
+        return;
+    }
+
+    const status = await checkForUpdate(getExtensionVersion()).catch(() => null);
+
+    if (!status?.updateAvailable || !status.latestVersion) {
+        return;
+    }
+
+    updateLabel.textContent = t("popupUpdateAvailable", `v${status.latestVersion}`);
+    updateBanner.hidden = false;
+    updateBanner.addEventListener("click", () => {
+        const releaseUrl = status.releaseUrl;
+
+        if (releaseUrl) {
+            void tabs.create({ url: releaseUrl });
+        }
+    });
 }
 
 /**
