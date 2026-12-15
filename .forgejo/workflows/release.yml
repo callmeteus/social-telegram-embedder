@@ -67,6 +67,45 @@ jobs:
       - name: Package zip
         run: yarn package:zip
 
+      - name: Package Firefox
+        run: yarn package:firefox
+
+      # Pack the signed CRX Chrome accepts as a self-hosted update. Skipped
+      # unless the CRX_SIGNING_KEY_PEM secret holds the private key matching
+      # the public key pinned in manifest.json (kept in .private/ locally).
+      - name: Pack signed CRX (Chrome update)
+        shell: bash
+        env:
+          CRX_SIGNING_KEY_PEM: ${{ secrets.CRX_SIGNING_KEY_PEM }}
+          VERSION: ${{ env.VERSION }}
+        run: |
+          if [ -z "$CRX_SIGNING_KEY_PEM" ]; then
+            echo "CRX_SIGNING_KEY_PEM secret not set, skipping CRX"
+            exit 0
+          fi
+          printf '%s' "$CRX_SIGNING_KEY_PEM" > /tmp/signing-key.pem
+          node scripts/pack-crx.mjs dist /tmp/signing-key.pem "release/social-telegram-embedder-v$VERSION.crx"
+          rm -f /tmp/signing-key.pem
+
+      # Sign the Firefox package with AMO when credentials are provided.
+      # Firefox rejects unsigned packages from update_url.
+      - name: Sign Firefox package (AMO)
+        shell: bash
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          VERSION: ${{ env.VERSION }}
+        run: |
+          if [ -z "$AMO_JWT_ISSUER" ] || [ -z "$AMO_JWT_SECRET" ]; then
+            echo "AMO secrets not set, shipping unsigned Firefox package"
+            exit 0
+          fi
+          npx --yes web-ext@8 sign --source-dir dist-firefox --api-key "$AMO_JWT_ISSUER" --api-secret "$AMO_JWT_SECRET" --artifacts-dir release --channel listed --id "x-to-telegram@callmeteus.github" || true
+          signed=$(ls release/x_to_telegram-*-fx.zip 2>/dev/null || true)
+          if [ -n "$signed" ]; then
+            mv "$signed" "release/social-telegram-embedder-v$VERSION-firefox.xpi"
+          fi
+
       - name: Create checksum
         shell: bash
         run: |
@@ -80,7 +119,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          files=(release/social-telegram-embedder-v"$VERSION".zip release/social-telegram-embedder-v"$VERSION".zip.sha256)
+          files=(release/social-telegram-embedder-v"$VERSION".zip release/social-telegram-embedder-v"$VERSION".zip.sha256 release/social-telegram-embedder-v"$VERSION"-firefox.xpi)
+          crx="release/social-telegram-embedder-v$VERSION.crx"
+          [ -f "$crx" ] && files+=("$crx")
           if gh release view "$RELEASE_TAG" --repo "$REPO" >/dev/null 2>&1; then
             echo "Release $RELEASE_TAG already exists, replacing assets"
             gh release upload "$RELEASE_TAG" "${files[@]}" --repo "$REPO" --clobber
@@ -90,3 +131,51 @@ jobs:
               --title "Social Telegram Embedder v$VERSION" \
               --generate-notes
           fi
+
+      # Chrome (Omaha) and Firefox update manifests, served by GitHub Pages.
+      # The appid is derived from the public key pinned in manifest.json; the
+      # matching private key stays in .private/signing-key.pem on the maintainer
+      # machine and is required to pack a CRX Chrome will accept as an update.
+      - name: Publish update manifests to GitHub Pages
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          APPID="aggpldmnhhgfbckekolkgbaigiohhiim"
+          APPURL="https://github.com/$REPO"
+          rm -rf pages-work
+          mkdir pages-work
+          cd pages-work
+          if ! git clone --branch gh-pages --depth 1 "https://x-access-token:$GH_TOKEN@github.com/$REPO.git" site; then
+            mkdir site && cd site && git init -b gh-pages && cd ..
+          fi
+          cd site
+          cat > updates.xml <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <gupdate xmlns="http://www.google.com/update2/response" protocol="2.0">
+            <app appid="$APPID">
+              <updatecheck codebase="$APPURL/releases/download/v$VERSION/social-telegram-embedder-v$VERSION.crx" version="$VERSION" />
+            </app>
+          </gupdate>
+          EOF
+          cat > updates.json <<EOF
+          {
+            "addons": {
+              "x-to-telegram@callmeteus.github": {
+                "updates": [
+                  {
+                    "version": "$VERSION",
+                    "update_link": "$APPURL/releases/download/v$VERSION/social-telegram-embedder-v$VERSION-firefox.xpi",
+                    "applications": { "gecko": { "strict_min_version": "140.0" } }
+                  }
+                ]
+              }
+            }
+          }
+          EOF
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add updates.xml updates.json
+          git commit -m "Update manifests for v$VERSION" || echo "No manifest changes"
+          git push "https://x-access-token:$GH_TOKEN@github.com/$REPO.git" HEAD:gh-pages

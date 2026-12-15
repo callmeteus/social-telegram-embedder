@@ -54,6 +54,33 @@ body {
     padding: var(--x2tg-space-5) var(--x2tg-space-4) var(--x2tg-space-4);
 }
 
+.update-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--x2tg-space-2);
+    width: calc(100% - var(--x2tg-space-4) * 2);
+    margin: 0 var(--x2tg-space-4) var(--x2tg-space-3);
+    padding: var(--x2tg-space-2) var(--x2tg-space-3);
+    border: 1px solid var(--x2tg-warning);
+    border-radius: var(--x2tg-space-2);
+    background: transparent;
+    color: var(--x2tg-warning);
+    font: inherit;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.update-banner:hover {
+    background: rgba(240, 179, 91, 0.12);
+}
+
+.update-banner[hidden] {
+    display: none;
+}
+
 .popup__mark {
     display: grid;
     place-items: center;

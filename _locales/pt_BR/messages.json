@@ -1003,6 +1003,9 @@
     "popupVersion": {
         "message": "Versão $1"
     },
+    "popupUpdateAvailable": {
+        "message": "Atualização disponível: $1"
+    },
     "betaTag": {
         "message": "Beta"
     },

@@ -125,12 +125,15 @@ function buildFirefoxManifest() {
     const manifest = JSON.parse(readFileSync(join(root, "manifest.json"), "utf8"));
 
     delete manifest.minimum_chrome_version;
+    delete manifest.key;
+    delete manifest.update_url;
 
     manifest.browser_specific_settings = {
         gecko: {
             id: "x-to-telegram@callmeteus.github",
             strict_min_version: "140.0",
-            data_collection_permissions: { required: ["none"] }
+            data_collection_permissions: { required: ["none"] },
+            update_url: "https://callmeteus.github.io/social-telegram-embedder/updates.json"
         }
     };
 
