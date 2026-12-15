@@ -14,7 +14,30 @@ const POST = `
   </div>
 </article>`;
 
+const SAVED_HISTORY_POST = `
+<li><div role="article" data-href="/sweatysabel/status/2132319220524617790">
+  <article role="none">
+    <a href="/sweatysabel/status/2132319220524617790">5 h</a>
+    <div class="whitespace-pre-wrap"><span>bleh :3</span></div>
+    <div role="group" aria-label="10 respostas, 1116 Retweets, 11152 gostos, 3117 itens salvos">
+      <div data-engagement-action="reply"><button aria-label="10 Respostas. Responder"></button></div>
+      <div data-engagement-action="retweet"><button aria-label="Repost"></button></div>
+      <div data-engagement-action="like"><button aria-label="Curtir"></button></div>
+      <div><span data-engagement-action="bookmark"><button aria-label="Remover item salvo"></button></span><button data-engagement-action="share" aria-label="Compartilhar"></button></div>
+    </div>
+  </article>
+</div></li>`;
+
 describe("injectXContent after X recycles timeline nodes", () => {
+    it("injects into the trimmed saved-items bar (no share button, action wrappers are divs)", () => {
+        document.body.innerHTML = SAVED_HISTORY_POST;
+
+        injectXContent(document);
+
+        expect(document.querySelectorAll(".x2tg-send-button-slot")).toHaveLength(1);
+        expect(document.querySelector(".x2tg-send-button--x")).not.toBeNull();
+    });
+
     it("re-injects the button when the slot was removed but the injected markers remain", () => {
         document.body.innerHTML = POST;
 

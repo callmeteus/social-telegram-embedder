@@ -216,6 +216,52 @@ describe("fetchTweetByFixupxUrl", () => {
         });
     });
 
+    it("does not retry a 404 from FxTwitter, going straight to the VxTwitter fallback", async () => {
+        const fetchMock = vi.fn().mockResolvedValue({
+            ok: false,
+            status: 404,
+            json: async () => ({})
+        });
+
+        vi.stubGlobal("fetch", fetchMock);
+
+        const result = await fetchTweetByFixupxUrl("https://fixupx.com/jack/status/1234567890");
+
+        // One FxTwitter attempt (no retries on 404) plus one VxTwitter fallback.
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+        expect(result).toBeNull();
+    });
+
+    it("falls back to VxTwitter when FxTwitter reports NOT_FOUND", async () => {
+        const fetchMock = vi.fn()
+            .mockResolvedValueOnce({
+                ok: false,
+                status: 404,
+                json: async () => ({ code: 404, message: "NOT_FOUND", tweet: null })
+            })
+            .mockResolvedValueOnce({
+                ok: true,
+                status: 200,
+                json: async () => ({
+                    text: "hello gif",
+                    user_screen_name: "jack",
+                    user_name: "Jack",
+                    media_extended: [{
+                        type: "gif",
+                        url: "https://video.twimg.com/tweet_video/abc.mp4",
+                        thumbnail_url: "https://pbs.twimg.com/tweet_video_thumb/abc.jpg"
+                    }]
+                })
+            });
+
+        vi.stubGlobal("fetch", fetchMock);
+
+        const result = await fetchTweetByFixupxUrl("https://fixupx.com/jack/status/1234567890");
+
+        expect(result?.media).toEqual([{ kind: "gif", url: "https://video.twimg.com/tweet_video/abc.mp4" }]);
+        expect(result?.originalUrl).toBe("https://x.com/jack/status/1234567890");
+    });
+
     it("returns null after exhausting all retry attempts", async () => {
         vi.useFakeTimers();
 
@@ -227,7 +273,8 @@ describe("fetchTweetByFixupxUrl", () => {
         await vi.runAllTimersAsync();
         const result = await resultPromise;
 
-        expect(fetchMock).toHaveBeenCalledTimes(4);
+        // Four FxTwitter attempts plus the single VxTwitter fallback attempt.
+        expect(fetchMock).toHaveBeenCalledTimes(5);
         expect(result).toBeNull();
     });
 });

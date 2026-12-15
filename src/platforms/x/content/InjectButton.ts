@@ -8,6 +8,7 @@ import {
     tweetUrlFromPage
 } from "../url/FixupxUrl";
 import {
+    asButton,
     collectTweetActionBars,
     findActionBar,
     findShareButton,
@@ -134,11 +135,11 @@ function buildSendButtonSlot(
     postUrl: string
 ): HTMLElement | null {
     const referenceButton = findShareButton(actionBar)
-        ?? actionBar.querySelector('[data-testid="bookmark"], [data-engagement-action="bookmark"]')
-        ?? actionBar.querySelector('[data-testid="like"], [data-engagement-action="like"]')
-        ?? actionBar.querySelector('[data-testid="reply"], [data-engagement-action="reply"]');
+        ?? asButton(actionBar.querySelector('[data-testid="bookmark"], [data-testid="removeBookmark"], [data-engagement-action="bookmark"]'))
+        ?? asButton(actionBar.querySelector('[data-testid="like"], [data-engagement-action="like"]'))
+        ?? asButton(actionBar.querySelector('[data-testid="reply"], [data-engagement-action="reply"]'));
 
-    if (!(referenceButton instanceof HTMLButtonElement)) {
+    if (!referenceButton) {
         return null;
     }
 
@@ -162,6 +163,10 @@ function buildSendButtonSlot(
 
 function prepareClonedActionButton(button: HTMLButtonElement): void {
     button.removeAttribute("data-testid");
+    button.removeAttribute("id");
+    button.removeAttribute("data-engagement-action");
+    button.removeAttribute("data-slot");
+    button.removeAttribute("data-base-ui-tooltip-trigger");
     button.removeAttribute("aria-haspopup");
     button.removeAttribute("aria-expanded");
     button.removeAttribute("role");

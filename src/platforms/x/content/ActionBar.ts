@@ -1,7 +1,7 @@
 /**
  * Selector for an X post article, covering timeline and detail layouts.
  */
-export const X_POST_ARTICLE_SELECTOR = 'article[data-testid="tweet"], article[role="article"], div[role="link"][data-href*="/status/"]';
+export const X_POST_ARTICLE_SELECTOR = 'article[data-testid="tweet"], article[role="article"], div[role="link"][data-href*="/status/"], [role="article"][data-href*="/status/"]';
 
 /**
  * Attribute marking a post that already received the send button.
@@ -83,8 +83,12 @@ export function isTweetActionBar(element: Element): boolean {
     const hasReply = element.querySelector('[data-testid="reply"], [data-engagement-action="reply"]') !== null;
     const hasRetweet = element.querySelector('[data-testid="retweet"], [data-engagement-action="retweet"]') !== null;
 
+    // Compact bars (saved items/history) may drop reply/retweet and keep only
+    // like/bookmark/share, so three distinct actions are enough on their own.
     if (!hasReply || !hasRetweet) {
-        return false;
+        if (countDistinctActionControls(element) < 3) {
+            return false;
+        }
     }
 
     const ariaLabel = element.getAttribute("aria-label")?.toLowerCase() ?? "";
@@ -185,15 +189,49 @@ export function findShareInsertAnchor(actionBar: Element): Element | null {
     return resolveActionSlot(shareButton, actionBar);
 }
 
+/**
+ * Resolves an action slot wrapper to the button inside it. The 2026 layout marks the slot
+ * wrapper div/span with data-engagement-action and puts the real button inside.
+ *
+ * @param element - Action slot wrapper or button.
+ * @returns The button, or null when there is none.
+ */
+export function asButton(element: Element | null): HTMLButtonElement | null {
+    if (element instanceof HTMLButtonElement) {
+        return element;
+    }
+
+    const inner = element?.querySelector("button");
+
+    return inner instanceof HTMLButtonElement ? inner : null;
+}
+
 function countActionSlots(group: Element): number {
     return Array.from(group.children).filter((child) => containsActionControl(child)).length;
 }
 
 function containsActionControl(element: Element): boolean {
-    return element.querySelector('[data-testid="reply"], [data-engagement-action="reply"]') !== null
-        || element.querySelector('[data-testid="retweet"], [data-engagement-action="retweet"]') !== null
-        || element.querySelector('[data-testid="like"], [data-engagement-action="like"]') !== null
-        || element.querySelector('[data-testid="bookmark"], [data-engagement-action="bookmark"]') !== null
-        || element.querySelector('[data-testid="share"], [data-engagement-action="share"]') !== null
-        || findShareButton(element) !== null;
+    return countDistinctActionControls(element) > 0;
+}
+
+function countDistinctActionControls(element: Element): number {
+    let count = 0;
+
+    for (const action of ["reply", "retweet", "like", "bookmark", "share"]) {
+        if (element.getAttribute("data-testid") === action
+            || element.getAttribute("data-engagement-action") === action
+            || element.querySelector(`[data-testid="${action}"], [data-engagement-action="${action}"]`)) {
+            count += 1;
+        }
+    }
+
+    if (element.getAttribute("data-testid") === "removeBookmark" || element.querySelector('[data-testid="removeBookmark"]')) {
+        count += 1;
+    }
+
+    if (count === 0 && findShareButton(element)) {
+        count += 1;
+    }
+
+    return count;
 }
