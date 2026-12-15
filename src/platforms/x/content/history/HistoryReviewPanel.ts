@@ -108,6 +108,16 @@ export class HistoryReviewPanel {
         });
 
         this.actionsEl.append(this.noButton, this.yesButton);
+
+        // Keep the press from reaching any X navigation handler under the panel.
+        for (const button of [this.noButton, this.yesButton, closeButton]) {
+            for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup"]) {
+                button.addEventListener(type, (event) => {
+                    event.stopPropagation();
+                });
+            }
+        }
+
         this.element.append(header, this.cardEl, this.statusEl, this.actionsEl);
 
         this.setProgress(0, 0);

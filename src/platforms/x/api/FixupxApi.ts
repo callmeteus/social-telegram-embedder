@@ -165,7 +165,17 @@ export async function fetchTweetByFixupxUrl(fixupxUrl: string): Promise<FetchedT
             await sleep(FXTWITTER_FETCH_RETRY_BASE_DELAY_MS * attempt);
         }
 
-        const payload = await fetchFxTwitterApiPayload(apiUrl);
+        const fetched = await fetchFxTwitterApiPayload(apiUrl);
+
+        // A 404 from FxTwitter means the tweet is unavailable to it (deleted,
+        // protected or sensitive-gated); retrying only makes the send hang on
+        // the "fetching post details" progress for seconds before falling back
+        // to the bare link.
+        if (fetched.kind === "fatal") {
+            return fetchTweetByVxTwitter(identity, fixupxUrl);
+        }
+
+        const payload = fetched.kind === "ok" ? fetched.payload : null;
 
         if (!payload?.tweet) {
             continue;
@@ -181,7 +191,103 @@ export async function fetchTweetByFixupxUrl(fixupxUrl: string): Promise<FetchedT
         };
     }
 
-    return null;
+    return fetchTweetByVxTwitter(identity, fixupxUrl);
+}
+
+/**
+ * VxTwitter API payload for one tweet. The top level is the tweet object itself,
+ * unlike the FxTwitter envelope.
+ */
+interface VxTwitterApiResponse {
+    text?: string;
+    user_screen_name?: string;
+    user_name?: string;
+    mediaURLs?: string[];
+    media_extended?: VxTwitterApiMediaItem[];
+    retweet?: VxTwitterApiResponse;
+}
+
+interface VxTwitterApiMediaItem {
+    type?: string;
+    url?: string;
+    thumbnail_url?: string;
+}
+
+const VXTWITTER_API_BASE = "https://api.vxtwitter.com";
+
+/**
+ * Fallback for tweets FxTwitter reports as NOT_FOUND (its preview on fixupx.com
+ * still renders them, and the sibling VxTwitter API resolves the same tweets).
+ * One attempt only: this runs after the FxTwitter attempts already failed.
+ */
+export async function fetchTweetByVxTwitter(identity: FixupxTweetIdentity, fixupxUrl: string): Promise<FetchedTweet | null> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), FXTWITTER_FETCH_TIMEOUT_MS);
+
+    let payload: VxTwitterApiResponse;
+
+    try {
+        const response = await fetch(`${VXTWITTER_API_BASE}/${identity.username}/status/${identity.statusId}`, {
+            headers: {
+                "User-Agent": FXTWITTER_USER_AGENT,
+                Accept: "application/json"
+            },
+            signal: controller.signal
+        });
+
+        if (!response.ok) {
+            return null;
+        }
+
+        payload = (await response.json()) as VxTwitterApiResponse;
+    } catch {
+        return null;
+    } finally {
+        clearTimeout(timer);
+    }
+
+    const source = payload.retweet ?? payload;
+    const handle = source.user_screen_name ? `@${source.user_screen_name}` : undefined;
+
+    return {
+        fixupxUrl,
+        originalUrl: `https://x.com/${identity.username}/status/${identity.statusId}`,
+        text: buildSocialPostText({
+            body: source.text ?? payload.text ?? "",
+            pageName: handle,
+            authorUrl: xProfileUrl(handle),
+            authorStyle: SocialCaptionAuthorStyle.HANDLE
+        }),
+        media: extractVxTwitterMediaItems(source)
+    };
+}
+
+function extractVxTwitterMediaItems(source: VxTwitterApiResponse): TweetMediaItem[] {
+    const items: TweetMediaItem[] = [];
+
+    for (const item of source.media_extended ?? []) {
+        if (!item.url) {
+            continue;
+        }
+
+        if (item.type === "photo") {
+            items.push({ kind: "photo", url: preferTwitterLargeMediaUrl(item.url) });
+        } else if (item.type === "gif") {
+            items.push({ kind: "gif", url: item.url });
+        } else if (item.type === "video") {
+            items.push({ kind: "video", url: item.url });
+        }
+    }
+
+    if (items.length === 0) {
+        for (const url of source.mediaURLs ?? []) {
+            items.push(url.includes(".mp4")
+                ? { kind: "video", url }
+                : { kind: "photo", url: preferTwitterLargeMediaUrl(url) });
+        }
+    }
+
+    return items;
 }
 
 /**
@@ -373,7 +479,18 @@ function readMosaicFormatUrl(
     return formats.jpeg ?? formats.webp;
 }
 
-async function fetchFxTwitterApiPayload(apiUrl: string): Promise<FxTwitterApiResponse | null> {
+/** Per-attempt budget so a hanging FxTwitter response cannot stall the send. */
+const FXTWITTER_FETCH_TIMEOUT_MS = 10_000;
+
+type FxTwitterFetchOutcome =
+    | { kind: "ok"; payload: FxTwitterApiResponse }
+    | { kind: "fatal" }
+    | { kind: "retryable" };
+
+async function fetchFxTwitterApiPayload(apiUrl: string): Promise<FxTwitterFetchOutcome> {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), FXTWITTER_FETCH_TIMEOUT_MS);
+
     let response: Response;
 
     try {
@@ -381,14 +498,17 @@ async function fetchFxTwitterApiPayload(apiUrl: string): Promise<FxTwitterApiRes
             headers: {
                 "User-Agent": FXTWITTER_USER_AGENT,
                 Accept: "application/json"
-            }
+            },
+            signal: controller.signal
         });
     } catch {
-        return null;
+        return { kind: "retryable" };
+    } finally {
+        clearTimeout(timer);
     }
 
     if (!response.ok) {
-        return null;
+        return response.status === 404 ? { kind: "fatal" } : { kind: "retryable" };
     }
 
     let payload: FxTwitterApiResponse;
@@ -396,14 +516,18 @@ async function fetchFxTwitterApiPayload(apiUrl: string): Promise<FxTwitterApiRes
     try {
         payload = (await response.json()) as FxTwitterApiResponse;
     } catch {
-        return null;
+        return { kind: "retryable" };
+    }
+
+    if (payload.code === 404) {
+        return { kind: "fatal" };
     }
 
     if (payload.code !== 200 || !payload.tweet) {
-        return null;
+        return { kind: "retryable" };
     }
 
-    return payload;
+    return { kind: "ok", payload };
 }
 
 function sleep(durationMs: number): Promise<void> {

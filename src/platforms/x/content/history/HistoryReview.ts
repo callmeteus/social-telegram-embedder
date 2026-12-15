@@ -10,7 +10,7 @@ import { showDestinationPicker, type PickedDestination } from "../../../../conte
 import { extractTweetUrlFromElement } from "../../url/FixupxUrl";
 import { getPlatformSiteForUrl } from "../../../site";
 import { SocialPlatformId } from "../../../types";
-import { findActionBar } from "../ActionBar";
+import { asButton, findActionBar } from "../ActionBar";
 import { buildHistorySnapshot } from "./HistoryCard";
 import { HistoryReviewPanel } from "./HistoryReviewPanel";
 import { collectHistoryPosts, expandHistoryFeed, HistoryReviewQueue, X_HISTORY_POST_SELECTOR, type HistoryQueueEntry } from "./HistoryReviewQueue";
@@ -303,23 +303,33 @@ export function shouldUnbookmark(button: Element): boolean {
  * Presses an element the way a person would. Reaching X needs the pointer and mouse sequence,
  * not just a click: its handlers listen to the press events.
  */
-function pressElement(element: HTMLElement): void {
-    const init: MouseEventInit = {
-        bubbles: true,
-        cancelable: true,
-        button: 0,
-        view: window
-    };
+export function pressElement(element: HTMLElement): void {
+    // Click only, no synthetic pointer sequence: X's post container navigates on
+    // pointerup, and a synthetic pointerup reaching it opens the post before the
+    // click can toggle the button. A plain click toggles X's action buttons.
+    element.click();
+}
 
-    for (const type of ["pointerdown", "mousedown", "pointerup", "mouseup"]) {
-        const PointerEventCtor = window.PointerEvent;
+/**
+ * Presses a button inside a post without letting X navigate to that post. X's post
+ * container handler reads data-href off the container when a bubbling click reaches
+ * it, and its bookmark handler does not stop propagation, so the attribute is taken
+ * away for the (synchronous) press and restored right after.
+ */
+export function pressElementWithoutPostNavigation(post: Element, button: HTMLElement): void {
+    const href = post.getAttribute("data-href");
 
-        element.dispatchEvent(PointerEventCtor
-            ? new PointerEventCtor(type, init)
-            : new MouseEvent(type, init));
+    if (href !== null) {
+        post.removeAttribute("data-href");
     }
 
-    element.click();
+    try {
+        pressElement(button);
+    } finally {
+        if (href !== null) {
+            post.setAttribute("data-href", href);
+        }
+    }
 }
 
 function startSession(destinations: PickedDestination[]): void {
@@ -789,11 +799,16 @@ class HistoryReviewSession {
         }
 
         const actionBar = findActionBar(post);
-        const button = actionBar?.querySelector('[data-testid="removeBookmark"], [data-testid="bookmark"], [data-engagement-action="bookmark"]')
+        const wrapper = actionBar?.querySelector('[data-testid="removeBookmark"], [data-testid="bookmark"], [data-engagement-action="bookmark"]')
             ?? post.querySelector('[data-testid="removeBookmark"], [data-testid="bookmark"], [data-engagement-action="bookmark"]');
 
-        if (button instanceof HTMLElement && shouldUnbookmark(button)) {
-            pressElement(button);
+        // The 2026 layout marks the slot wrapper (span/div) with the action, and the
+        // real button lives inside it. Pressing the wrapper opens the post instead
+        // of toggling the bookmark, so always resolve to the button itself.
+        const button = asButton(wrapper);
+
+        if (button && shouldUnbookmark(button)) {
+            pressElementWithoutPostNavigation(post, button);
         }
     }
 

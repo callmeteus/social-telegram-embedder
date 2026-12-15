@@ -8,6 +8,7 @@ export const xPlatformManifest = {
         "https://x.com/*",
         "https://twitter.com/*",
         "https://api.fxtwitter.com/*",
+        "https://api.vxtwitter.com/*",
         "https://pbs.twimg.com/*",
         "https://video.twimg.com/*"
     ]

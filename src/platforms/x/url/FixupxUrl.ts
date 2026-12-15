@@ -60,8 +60,11 @@ export function tweetUrlFromPage(location: Location): string | null {
  * Extracts a tweet URL from a tweet DOM element.
  */
 export function extractTweetUrlFromElement(tweetElement: Element): string | null {
+    // The 2026 layout puts data-href on the outer link container while the
+    // collected post node is the inner article, so ancestors count too.
     const fromDataHref = extractTweetUrlFromStatusHref(
         tweetElement.getAttribute("data-href")
+        ?? tweetElement.closest('[data-href*="/status/"]')?.getAttribute("data-href")
         ?? tweetElement.querySelector('[data-href*="/status/"]')?.getAttribute("data-href")
     );
 

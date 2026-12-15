@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { collectTweetActionBars, findTweetPostRootFromActionBar, X_POST_ARTICLE_SELECTOR } from "../src/platforms/x/content/ActionBar";
+import { asButton, collectTweetActionBars, findTweetPostRootFromActionBar, X_POST_ARTICLE_SELECTOR } from "../src/platforms/x/content/ActionBar";
 import { extractXContentTimelinePhotoUrls } from "../src/platforms/x/content/TimelineMedia";
 import { buildXContentArticleSnapshot } from "../src/platforms/x/content/XPostSnapshot";
 import { extractTweetUrlFromElement } from "../src/platforms/x/url/FixupxUrl";
@@ -46,6 +46,56 @@ describe("X new DOM layout", () => {
         const snapshot = buildXContentArticleSnapshot(post, extractXContentTimelinePhotoUrls(post));
         expect(snapshot.text).toBe("@<b>Rosebudrat</b>\n\nbleh :3");
         expect(snapshot.media).toEqual([{ kind: "photo", url: "https://pbs.twimg.com/media/HZHYadXWMAAHtVw.jpg?name=orig" }]);
+    });
+});
+
+describe("history/saved-items layout", () => {
+    it("extracts the post URL from the ancestor link container, not only descendants", () => {
+        document.body.innerHTML = `
+        <div role="link" data-href="/Rosebudrat/status/2130722053372395589">
+          <article>
+            <div class="whitespace-pre-wrap"><span>bleh :3</span></div>
+            <div role="group" aria-label="3 ações">
+              <div data-engagement-action="like"><button aria-label="Curtir"></button></div>
+              <div><span data-engagement-action="bookmark"><button aria-label="Salvar post"></button></span></div>
+              <div><button data-engagement-action="share" aria-label="Compartilhar"></button></div>
+            </div>
+          </article>
+        </div>`;
+
+        const article = document.querySelector("article")!;
+        expect(extractTweetUrlFromElement(article)).toBe("https://fixupx.com/Rosebudrat/status/2130722053372395589");
+    });
+
+    it("accepts a compact action bar without reply/retweet as a tweet action bar", () => {
+        document.body.innerHTML = `
+        <div role="link" data-href="/Rosebudrat/status/2130722053372395589">
+          <article>
+            <div role="group" aria-label="3 ações">
+              <div data-engagement-action="like"><button aria-label="Curtir"></button></div>
+              <div><span data-engagement-action="bookmark"><button aria-label="Salvar post"></button></span></div>
+              <div><button data-engagement-action="share" aria-label="Compartilhar"></button></div>
+            </div>
+          </article>
+        </div>`;
+
+        expect(collectTweetActionBars(document).length).toBe(1);
+    });
+});
+
+describe("asButton", () => {
+    it("resolves a bookmark wrapper span to the real button inside it", () => {
+        document.body.innerHTML = `
+            <span class="contents" data-engagement-action="bookmark">
+              <button aria-label="Remover item salvo" aria-pressed="true"></button>
+            </span>`;
+
+        const wrapper = document.querySelector('[data-engagement-action="bookmark"]')!;
+        const button = asButton(wrapper);
+
+        expect(button).not.toBeNull();
+        expect(button?.tagName).toBe("BUTTON");
+        expect(button?.getAttribute("aria-label")).toBe("Remover item salvo");
     });
 });
 
