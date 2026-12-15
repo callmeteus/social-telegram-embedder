@@ -66,10 +66,6 @@ function injectStandaloneActionBars(root: ParentNode): void {
             continue;
         }
 
-        if (actionBar.getAttribute(INJECTED_ACTION_BAR_ATTR) === "true") {
-            continue;
-        }
-
         const postUrl = extractTweetUrlFromActionBar(actionBar) ?? tweetUrlFromPage(window.location);
 
         if (!postUrl) {
@@ -81,8 +77,15 @@ function injectStandaloneActionBars(root: ParentNode): void {
 }
 
 function injectPostButton(postElement: Element): void {
+    // X recycles timeline nodes on scroll: the article (and its markers) can survive
+    // while its children, including our button slot, are re-rendered away. The marker
+    // alone is not proof the button is still there, so require the slot itself.
     if (postElement.getAttribute(INJECTED_POST_ATTR) === "true") {
-        return;
+        if (postElement.querySelector(".x2tg-send-button-slot")) {
+            return;
+        }
+
+        postElement.removeAttribute(INJECTED_POST_ATTR);
     }
 
     const actionBar = findActionBar(postElement);
@@ -107,10 +110,6 @@ function injectIntoActionBar(
     postUrl: string,
     markContainer?: Element
 ): boolean {
-    if (actionBar.getAttribute(INJECTED_ACTION_BAR_ATTR) === "true") {
-        return false;
-    }
-
     if (actionBar.querySelector(".x2tg-send-button-slot")) {
         actionBar.setAttribute(INJECTED_ACTION_BAR_ATTR, "true");
         markContainer?.setAttribute(INJECTED_POST_ATTR, "true");
