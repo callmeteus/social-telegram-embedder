@@ -7,7 +7,6 @@ import {
     TelegramClient,
     User,
     WebCryptoProvider,
-    type ForumTopic,
     type Message,
     type Peer,
     type RawUpdateInfo,
@@ -15,6 +14,7 @@ import {
     type tl
 } from "@mtcute/web";
 import { albumCaptionAboveParams, singleMediaCaptionAboveParams } from "./CaptionAboveParams";
+import { FORUM_TOPICS_PAGE_SIZE, iterateForumTopics, mapForumTopicToEntry, type ForumTopicGroup } from "./ForumTopics";
 import { t } from "../../core/i18n/I18n";
 import { LegacyAccountConnectionId } from "../../core/storage/Connections";
 import { toTelegramStickerArea } from "../../core/publish/StoryStickerPlacement";
@@ -290,7 +290,7 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
         let pinnedRank = 0;
         let inFolders = 0;
         const folderTotals = new Map<number, { total: number; postable: number }>();
-        const forumGroups: { peerId: number; title: string; kind: TelegramPeerKind; placement: DialogPlacement }[] = [];
+        const forumGroups: ForumTopicGroup[] = [];
 
         for await (const dialog of this.client.iterDialogs({ archived: "keep", chunkSize: DIALOG_PAGE_SIZE })) {
             const placement: DialogPlacement = {
@@ -321,7 +321,13 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
                 const isThreadedBot = dialog.peer instanceof User && dialog.peer.isBotWithForumView;
 
                 if (isForumGroup || isThreadedBot) {
-                    forumGroups.push({ peerId: entry.peerId, title: entry.title, kind: entry.kind, placement });
+                    forumGroups.push({
+                        peerId: entry.peerId,
+                        title: entry.title,
+                        kind: entry.kind,
+                        isArchived: placement.isArchived,
+                        folderIds: placement.folderIds
+                    });
                 }
             }
 
@@ -345,12 +351,23 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
         }
         for (const group of forumGroups) {
             try {
-                for await (const topic of this.client.iterForumTopics(group.peerId)) {
-                    if (topic.isClosed) {
+                const peer = await this.client.resolvePeer(group.peerId);
+                let topicCount = 0;
+
+                for await (const topic of iterateForumTopics((offset) => this.client.call({
+                    _: "messages.getForumTopics",
+                    peer,
+                    offsetDate: offset?.date ?? 0,
+                    offsetId: offset?.id ?? 0,
+                    offsetTopic: offset?.topic ?? 0,
+                    limit: FORUM_TOPICS_PAGE_SIZE
+                }))) {
+                    if (topic.closed) {
                         continue;
                     }
 
-                    page.push(mapTopicToEntry(topic, group));
+                    topicCount++;
+                    page.push(mapForumTopicToEntry(topic, group));
 
                     if (page.length >= DIALOG_PAGE_SIZE) {
                         onPage(page);
@@ -358,7 +375,7 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
                     }
                 }
 
-                console.debug("[telegram-user] topics of %d loaded", group.peerId);
+                console.debug("[telegram-user] %d topics of %d loaded", topicCount, group.peerId);
             } catch (err) {
                 console.debug("[telegram-user] topics of %d could not be loaded: %O", group.peerId, err);
             }
@@ -708,28 +725,6 @@ function toPeerFacts(peer: Peer): TelegramPeerFacts {
         isBanned: peer.isBanned,
         isMember: peer.isMember,
         canSendMessages: ownCanSend && defaultCanSend
-    };
-}
-
-/**
- * Turns a forum topic into a picker row that shares its group's avatar and folders.
- */
-function mapTopicToEntry(
-    topic: ForumTopic,
-    group: { peerId: number; title: string; kind: TelegramPeerKind; placement: DialogPlacement }
-): TelegramDialogEntry {
-    return {
-        peerId: group.peerId,
-        kind: group.kind,
-        title: topic.title,
-        canPost: !topic.isClosed,
-        isPinned: topic.isPinned,
-        isArchived: group.placement.isArchived,
-        lastMessageAt: topic.date.getTime(),
-        hasAvatar: false,
-        folderIds: group.placement.folderIds,
-        topicId: topic.id,
-        parentTitle: group.title
     };
 }
 
