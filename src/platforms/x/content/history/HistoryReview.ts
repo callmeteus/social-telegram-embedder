@@ -13,12 +13,14 @@ import { SocialPlatformId } from "../../../types";
 import { asButton, findActionBar } from "../ActionBar";
 import { buildHistorySnapshot } from "./HistoryCard";
 import { HistoryReviewPanel } from "./HistoryReviewPanel";
-import { collectHistoryPosts, expandHistoryFeed, HistoryReviewQueue, X_HISTORY_POST_SELECTOR, type HistoryQueueEntry } from "./HistoryReviewQueue";
+import { collectHistoryPosts, expandHistoryFeed, hasHistoryLoadingIndicator, HistoryReviewQueue, X_HISTORY_POST_SELECTOR, type HistoryQueueEntry } from "./HistoryReviewQueue";
 
 /** How often the page is scanned for new posts and the next post is picked. */
 const SCAN_INTERVAL_MS = 700;
 /** Consecutive scans without new posts before the history is considered finished. */
 const END_AFTER_IDLE_SCANS = 8;
+/** Consecutive scans with no new posts, no scroll movement and no loading spinner before finishing. */
+const END_AFTER_STALLED_SCANS = 3;
 /** Class of the launcher button at the top of the page. */
 const LAUNCHER_CLASS = "x2tg-history-launcher";
 /** Modifier used when the page header is not available and the launcher floats instead. */
@@ -427,6 +429,7 @@ class HistoryReviewSession {
     private timer: number | null = null;
     private retryTimer: number | null = null;
     private idleScans = 0;
+    private stalledScans = 0;
     private busy = false;
     private finished = false;
     private stopped = false;
@@ -463,6 +466,7 @@ class HistoryReviewSession {
 
         this.finished = false;
         this.idleScans = 0;
+        this.stalledScans = 0;
         this.queue.clear();
         this.panel.setFinished(false);
         this.panel.setProgress(0, 0);
@@ -545,7 +549,23 @@ class HistoryReviewSession {
 
         this.panel.setCard(null);
         this.panel.setStatus(t("historyModeLoading"));
-        expandHistoryFeed();
+
+        // At the bottom of the list the scroll no longer moves and X shows no loading
+        // spinner: a few stalled scans mean the history ended, even if X keeps the
+        // empty state mounted and never mounts another post.
+        const moved = expandHistoryFeed();
+
+        if (moved || hasHistoryLoadingIndicator(document)) {
+            this.stalledScans = 0;
+        } else {
+            this.stalledScans += 1;
+        }
+
+        if (this.stalledScans >= END_AFTER_STALLED_SCANS) {
+            this.finish();
+            return;
+        }
+
         this.schedule();
     }
 
