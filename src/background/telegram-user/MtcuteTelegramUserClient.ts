@@ -15,6 +15,7 @@ import {
 } from "@mtcute/web";
 import { albumCaptionAboveParams, singleMediaCaptionAboveParams } from "./CaptionAboveParams";
 import { FORUM_TOPICS_PAGE_SIZE, iterateForumTopics, mapForumTopicToEntry, type ForumTopicGroup } from "./ForumTopics";
+import { sentAnimationDocument } from "./SavedGifs";
 import { t } from "../../core/i18n/I18n";
 import { LegacyAccountConnectionId } from "../../core/storage/Connections";
 import { toTelegramStickerArea } from "../../core/publish/StoryStickerPlacement";
@@ -498,8 +499,10 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
     ): Promise<void> {
         console.debug("[telegram-user] sending %s (%d bytes) to %d", file.kind, file.blob.size, peerId);
 
+        let sentAnimation: tl.RawInputDocument | null = null;
+
         await runWithStallGuard(async (abortSignal, touch) => {
-            await this.client.sendMedia(peerId, toInputMedia(file, caption, false, hasSpoiler), {
+            const sent = await this.client.sendMedia(peerId, toInputMedia(file, caption, false, hasSpoiler), {
                 abortSignal,
                 progressCallback: (uploaded, total) => {
                     touch();
@@ -509,9 +512,33 @@ export class MtcuteTelegramUserClient implements TelegramUserClient {
                 ...threadParams(topicId),
                 ...singleMediaCaptionAboveParams(captionAbove)
             });
+
+            sentAnimation = sentAnimationDocument(file.kind, sent.raw);
         }, SEND_IDLE_TIMEOUT_MS);
 
+        if (sentAnimation) {
+            await this.unsaveSentAnimation(sentAnimation);
+        }
+
         console.debug("[telegram-user] sent %s to %d", file.kind, peerId);
+    }
+
+    /**
+     * Removes a GIF just uploaded by the account from the saved GIFs list shown in Telegram's GIF picker.
+     *
+     * @param document - Input document of the sent animation.
+     */
+    private async unsaveSentAnimation(document: tl.RawInputDocument): Promise<void> {
+        try {
+            await this.client.call({
+                _: "messages.saveGif",
+                id: document,
+                unsave: true
+            });
+            console.debug("[telegram-user] sent GIF removed from saved GIFs");
+        } catch (err) {
+            console.debug("[telegram-user] sent GIF could not be removed from saved GIFs: %O", err);
+        }
     }
 
     /**
