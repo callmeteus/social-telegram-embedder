@@ -163,6 +163,19 @@ describe("HistoryReviewQueue", () => {
         expect(queue.next()?.card.url).toContain("/status/8");
     });
 
+    it("treats URL variants of the same status id as one post", () => {
+        const queue = new HistoryReviewQueue();
+
+        expect(queue.add([
+            tweetArticle({ statusId: "777", handle: "artista" }),
+            tweetArticle({ statusId: "777", handle: "outro_nome" })
+        ])).toBe(1);
+
+        queue.answer("https://fixupx.com/artista/status/777");
+        expect(queue.hasAnswered("https://fixupx.com/outro_nome/status/777")).toBe(true);
+        expect(queue.add([tweetArticle({ statusId: "777", handle: "terceiro" })])).toBe(0);
+    });
+
     it("counts sends separately from answers and can be cleared", () => {
         const queue = new HistoryReviewQueue();
 

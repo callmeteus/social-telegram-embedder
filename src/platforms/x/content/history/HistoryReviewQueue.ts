@@ -4,6 +4,17 @@ import { readHistoryCard, type HistoryCard } from "./HistoryCard";
 /** Timeline posts X renders, in any of its timeline layouts. */
 export const X_HISTORY_POST_SELECTOR = X_POST_ARTICLE_SELECTOR;
 
+/**
+ * Stable identity of a post for de-duplication. X can render the same post with
+ * different URL shapes (profile path, /i/status, username changes), so the status
+ * id is the only reliable key.
+ */
+export function historyPostKey(url: string): string {
+    const match = url.match(/\/status\/(\d+)/);
+
+    return match?.[1] ? `status:${match[1]}` : url;
+}
+
 /** One post waiting for a yes/no answer. */
 export interface HistoryQueueEntry {
     card: HistoryCard;
@@ -39,7 +50,7 @@ export class HistoryReviewQueue {
 
     /** True when the post was answered, so the page can keep it out of the history list. */
     public hasAnswered(url: string): boolean {
-        return this.answeredUrls.has(url);
+        return this.answeredUrls.has(historyPostKey(url));
     }
 
     /** Counts a post as sent, for the panel progress. */
@@ -56,12 +67,13 @@ export class HistoryReviewQueue {
 
         for (const post of posts) {
             const card = readHistoryCard(post);
+            const key = card ? historyPostKey(card.url) : null;
 
-            if (!card || this.known.has(card.url)) {
+            if (!card || !key || this.known.has(key)) {
                 continue;
             }
 
-            this.known.add(card.url);
+            this.known.add(key);
             this.pending.push({ card, element: post.isConnected ? post : null });
             added += 1;
         }
@@ -81,7 +93,7 @@ export class HistoryReviewQueue {
      */
     public answer(url: string): void {
         this.answered += 1;
-        this.answeredUrls.add(url);
+        this.answeredUrls.add(historyPostKey(url));
     }
 
     /**
@@ -115,9 +127,47 @@ export function collectHistoryPosts(root: ParentNode): Element[] {
 
 /**
  * Scrolls the timeline down by half a viewport to make X load the next posts.
+ * Falls back to the nearest scrollable timeline ancestor when the window is not
+ * the scroller. Returns true when the page actually moved (false at the bottom).
  */
-export function expandHistoryFeed(): void {
-    window.scrollBy({ top: Math.round(window.innerHeight * 0.5), behavior: "auto" });
+export function expandHistoryFeed(step: number = Math.round(window.innerHeight * 0.5)): boolean {
+    const before = window.scrollY;
+
+    window.scrollBy({ top: step, behavior: "auto" });
+
+    if (window.scrollY !== before) {
+        return true;
+    }
+
+    for (const post of Array.from(document.querySelectorAll(X_HISTORY_POST_SELECTOR))) {
+        let node = post.parentElement;
+
+        while (node) {
+            const style = window.getComputedStyle(node);
+
+            if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) {
+                const beforeTop = node.scrollTop;
+
+                node.scrollTop += step;
+
+                return node.scrollTop !== beforeTop;
+            }
+
+            node = node.parentElement;
+        }
+
+        break;
+    }
+
+    return false;
+}
+
+/**
+ * True while X shows its loading spinner in the timeline. A progress bar means
+ * more posts are still coming, so the end of the history is not reached yet.
+ */
+export function hasHistoryLoadingIndicator(root: ParentNode = document): boolean {
+    return root.querySelector('[role="progressbar"]') !== null;
 }
 
 function isReviewableHistoryPost(post: Element): boolean {
