@@ -1,10 +1,10 @@
-{
+﻿{
   "addons": {
     "x-to-telegram@callmeteus.github": {
       "updates": [
         {
-          "version": "1.10.1",
-          "update_link": "https://github.com/callmeteus/social-telegram-embedder/releases/download/v1.10.1/social-telegram-embedder-v1.10.1-firefox.xpi",
+          "version": "1.10.2",
+          "update_link": "https://github.com/callmeteus/social-telegram-embedder/releases/download/v1.10.2/social-telegram-embedder-v1.10.2-firefox.xpi",
           "applications": { "gecko": { "strict_min_version": "140.0" } }
         }
       ]
