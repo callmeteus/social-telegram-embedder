@@ -19,8 +19,8 @@ let keepaliveTimer: ReturnType<typeof setInterval> | null = null;
  * Runs a send in the background and reports the outcome later, so the tab that asked for it can
  * close right away.
  *
- * @param message - Message payload.
- * @param sender - Sender metadata.
+ * @param message — Message payload.
+ * @param sender — Sender metadata.
  */
 export function startSendJob(message: SendPostMessage, sender: chrome.runtime.MessageSender): void {
     void runSendJob(message, sender);
@@ -30,8 +30,8 @@ export function startSendJob(message: SendPostMessage, sender: chrome.runtime.Me
  * Runs one send, keeping the worker alive meanwhile, then delivers the result to the tab or,
  * when it is gone, as a notification.
  *
- * @param message - Message payload.
- * @param sender - Sender metadata.
+ * @param message — Message payload.
+ * @param sender — Sender metadata.
  * @returns Resolves with the result.
  */
 export async function runSendJob(
@@ -59,9 +59,9 @@ export async function runSendJob(
 /**
  * Sends the final result to the tab that started the send, or notifies the user when it is gone.
  *
- * @param tabId - Tab identifier.
- * @param requestId - Request Id.
- * @param result - Result.
+ * @param tabId — Tab identifier.
+ * @param requestId — Request Id.
+ * @param result — Result.
  */
 export async function deliverSendResult(
     tabId: number | undefined,

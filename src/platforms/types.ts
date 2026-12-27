@@ -58,6 +58,16 @@ export function snapshotToFetchedPost(
     };
 }
 
+/** Extra context captured in the page when resolving a post in the background. */
+export interface PostFetchContext {
+    /** Logged-in x.com csrf token (ct0 cookie), used by the authenticated X API. */
+    xCsrfToken?: string;
+    /** Whether the post DOM indicates a protected (private) X account. */
+    xProtectedHint?: boolean;
+    /** Reports a non-fatal warning while resolving the post. */
+    onWarning?: (message: string) => void;
+}
+
 /** Manifest fragments contributed by a social platform. */
 export interface SocialPlatformManifest {
     matches: string[];
@@ -71,7 +81,7 @@ export interface SocialPlatform {
     manifest: SocialPlatformManifest;
     injectContent(root: ParentNode): void;
     normalizePostUrl(rawUrl: string): string | null;
-    fetchPost(normalizedUrl: string): Promise<FetchedSocialPost | null>;
+    fetchPost(normalizedUrl: string, context?: PostFetchContext): Promise<FetchedSocialPost | null>;
     sendPost(
         sender: DestinationSender,
         post: FetchedSocialPost,

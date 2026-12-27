@@ -10,7 +10,7 @@ const videoUrl = "https://v16-webapp-prime.tiktok.com/video/tos/test.mp4";
 /**
  * Writes a universal-data script tag into the document for a given payload.
  *
- * @param payload - TikTok universal data structure.
+ * @param payload — TikTok universal data structure.
  */
 function setUniversalData(payload: unknown): void {
     document.head.innerHTML = "";
@@ -25,7 +25,7 @@ function setUniversalData(payload: unknown): void {
 /**
  * Builds a Response-like object with a blob that supports arrayBuffer in jsdom.
  *
- * @param size - Fake blob size in bytes.
+ * @param size — Fake blob size in bytes.
  * @returns A mocked Response.
  */
 function makeVideoResponse(size = 8192): Response {
@@ -45,7 +45,7 @@ function makeVideoResponse(size = 8192): Response {
 /**
  * Builds a realistic universal-data payload for one video.
  *
- * @param overrides - Fields to override on the item struct.
+ * @param overrides — Fields to override on the item struct.
  * @returns The universal data object.
  */
 function makePayload(overrides: Record<string, unknown> = {}): unknown {

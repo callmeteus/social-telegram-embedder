@@ -27,8 +27,12 @@ export const xPlatform: SocialPlatform = {
     manifest: xPlatformManifest,
     injectContent: injectXContent,
     normalizePostUrl: toFixupxTweetUrl,
-    async fetchPost(normalizedUrl) {
-        const tweet = await fetchTweetByFixupxUrl(normalizedUrl);
+    async fetchPost(normalizedUrl, context) {
+        const tweet = await fetchTweetByFixupxUrl(normalizedUrl, {
+            csrfToken: context?.xCsrfToken,
+            protectedHint: context?.xProtectedHint,
+            onWarning: context?.onWarning
+        });
 
         if (!tweet) {
             return null;

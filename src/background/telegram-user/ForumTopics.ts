@@ -48,7 +48,7 @@ export interface ForumTopicGroup {
  * omit the last topic's message; in that case the date falls back to 0 and the topic and message ids
  * still drive pagination.
  *
- * @param page - One `messages.getForumTopics` response.
+ * @param page — One `messages.getForumTopics` response.
  * @returns Next page offset, or null when there is nothing to paginate.
  */
 export function nextForumTopicsOffset(page: ForumTopicsPage): ForumTopicsOffset | null {
@@ -80,7 +80,7 @@ export function nextForumTopicsOffset(page: ForumTopicsPage): ForumTopicsOffset 
  * Telegram can return fewer topics than the requested limit, so pagination must follow the offset
  * until a page repeats or runs out. Duplicate topics and deleted placeholders are skipped.
  *
- * @param fetchPage - Loads one page for the given offset, or the first page when null.
+ * @param fetchPage — Loads one page for the given offset, or the first page when null.
  * @returns Async iterator over raw forum topics.
  */
 export async function* iterateForumTopics(
@@ -116,8 +116,8 @@ export async function* iterateForumTopics(
 /**
  * Turns a raw forum topic into a picker row that shares its group's avatar and folders.
  *
- * @param topic - Raw forum topic from `messages.getForumTopics`.
- * @param group - Parent group data.
+ * @param topic — Raw forum topic from `messages.getForumTopics`.
+ * @param group — Parent group data.
  * @returns Picker entry for the topic.
  */
 export function mapForumTopicToEntry(topic: tl.RawForumTopic, group: ForumTopicGroup): TelegramDialogEntry {

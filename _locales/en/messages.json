@@ -6,7 +6,7 @@
         "message": "Embed social posts in Telegram with rich media."
     },
     "optionsPageTitle": {
-        "message": "Social Telegram Embedder - Settings"
+        "message": "Social Telegram Embedder — Settings"
     },
     "optionsHomeTitle": {
         "message": "Back to home"
@@ -179,6 +179,24 @@
                 "example": "1"
             }
         }
+    },
+    "xMediaChoiceMultiHint": {
+        "message": "Hold Ctrl and click to select multiple"
+    },
+    "xMediaChoiceMultiActive": {
+        "message": "Ctrl held: click to select or deselect"
+    },
+    "xMediaChoiceSendSelected": {
+        "message": "Send selected ($1)",
+        "placeholders": {
+            "count": {
+                "content": "$1",
+                "example": "2"
+            }
+        }
+    },
+    "xPrivateFallbackWarning": {
+        "message": "This post is from a private account. Your X session could not read it, so FixupX/VxTwitter was used as a fallback and the result may be incomplete."
     },
     "sendToTelegram": {
         "message": "Send to Telegram"

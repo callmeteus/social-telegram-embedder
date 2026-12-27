@@ -18,7 +18,7 @@ export interface FuraffinityTitleParts {
 /**
  * Converts FurAffinity markup into plain text.
  *
- * @param value - Raw title, artist or description from the page.
+ * @param value — Raw title, artist or description from the page.
  * @returns Plain text with collapsed whitespace, or an empty string.
  */
 export function plainFuraffinityText(value: string | undefined): string {
@@ -43,7 +43,7 @@ export function plainFuraffinityText(value: string | undefined): string {
 /**
  * Parses the artist out of a FurAffinity page title such as "Art by Artist on Fur Affinity".
  *
- * @param rawTitle - Title from the page title tag or Open Graph metadata.
+ * @param rawTitle — Title from the page title tag or Open Graph metadata.
  * @returns The submission title and artist.
  */
 export function parseFuraffinityTitle(rawTitle: string | undefined): FuraffinityTitleParts {
@@ -66,9 +66,9 @@ export function parseFuraffinityTitle(rawTitle: string | undefined): Furaffinity
 /**
  * Builds the Telegram caption HTML for a FurAffinity submission.
  *
- * @param title - Submission title.
- * @param artist - Artist name shown as the caption header.
- * @param description - Submission description.
+ * @param title — Submission title.
+ * @param artist — Artist name shown as the caption header.
+ * @param description — Submission description.
  * @returns Telegram-safe HTML for the caption draft and for sends.
  */
 export function buildFuraffinityCaptionHtml(

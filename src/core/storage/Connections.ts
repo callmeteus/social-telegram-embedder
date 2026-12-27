@@ -26,7 +26,7 @@ const CONNECTION_ID_PATTERN = /^[a-z0-9-]{1,64}$/i;
 /**
  * True for ids safe to use as storage keys and port name suffixes.
  *
- * @param value - Value to check.
+ * @param value — Value to check.
  * @returns The result.
  */
 export function isValidConnectionId(value: unknown): value is string {
@@ -45,8 +45,8 @@ export function createConnectionId(): string {
 /**
  * Finds a connection by id.
  *
- * @param config - Extension configuration.
- * @param connectionId - Connection identifier.
+ * @param config — Extension configuration.
+ * @param connectionId — Connection identifier.
  * @returns The value, or undefined when unavailable.
  */
 export function findConnection(config: ExtensionConfig, connectionId: string): SendConnection | undefined {
@@ -56,8 +56,8 @@ export function findConnection(config: ExtensionConfig, connectionId: string): S
 /**
  * Finds a bot connection by id.
  *
- * @param config - Extension configuration.
- * @param connectionId - Connection identifier.
+ * @param config — Extension configuration.
+ * @param connectionId — Connection identifier.
  * @returns The value, or undefined when unavailable.
  */
 export function findBotConnection(config: ExtensionConfig, connectionId: string): TelegramBotConnection | undefined {
@@ -69,8 +69,8 @@ export function findBotConnection(config: ExtensionConfig, connectionId: string)
 /**
  * Finds an account connection by id.
  *
- * @param config - Extension configuration.
- * @param connectionId - Connection identifier.
+ * @param config — Extension configuration.
+ * @param connectionId — Connection identifier.
  * @returns The value, or undefined when unavailable.
  */
 export function findAccountConnection(config: ExtensionConfig, connectionId: string): TelegramAccountConnection | undefined {
@@ -82,7 +82,7 @@ export function findAccountConnection(config: ExtensionConfig, connectionId: str
 /**
  * Every Telegram account connected on this device, in list order.
  *
- * @param config - Extension configuration.
+ * @param config — Extension configuration.
  * @returns Matching items.
  */
 export function getAccountConnections(config: ExtensionConfig): TelegramAccountConnection[] {
@@ -92,7 +92,7 @@ export function getAccountConnections(config: ExtensionConfig): TelegramAccountC
 /**
  * Every bot connection, in list order.
  *
- * @param config - Extension configuration.
+ * @param config — Extension configuration.
  * @returns Matching items.
  */
 export function getBotConnections(config: ExtensionConfig): TelegramBotConnection[] {
@@ -102,7 +102,7 @@ export function getBotConnections(config: ExtensionConfig): TelegramBotConnectio
 /**
  * Name shown for a connection: "@bot_username" or the account name.
  *
- * @param connection - Connection entry.
+ * @param connection — Connection entry.
  * @returns Text value.
  */
 export function formatConnectionName(connection: SendConnection): string {
@@ -116,8 +116,8 @@ export function formatConnectionName(connection: SendConnection): string {
 /**
  * Returns the config with the connection added at the end, or replaced in place.
  *
- * @param config - Extension configuration.
- * @param connection - Connection entry.
+ * @param config — Extension configuration.
+ * @param connection — Connection entry.
  * @returns The result.
  */
 export function withConnection(config: ExtensionConfig, connection: SendConnection): ExtensionConfig {
@@ -134,8 +134,8 @@ export function withConnection(config: ExtensionConfig, connection: SendConnecti
 /**
  * Returns the config without the connection, its bot destinations, its recents and its pins.
  *
- * @param config - Extension configuration.
- * @param connectionId - Connection identifier.
+ * @param config — Extension configuration.
+ * @param connectionId — Connection identifier.
  * @returns The result.
  */
 export function withoutConnection(config: ExtensionConfig, connectionId: string): ExtensionConfig {

@@ -28,7 +28,7 @@ export const FURAFFINITY_INJECTED_ATTR = "data-x2tg-furaffinity-injected";
 /**
  * Injects a Telegram send button into each visible FurAffinity submission view.
  *
- * @param root - Subtree to scan.
+ * @param root — Subtree to scan.
  */
 export function injectFuraffinityContent(root: ParentNode = document): void {
     for (const submission of findFuraffinitySubmissions(root)) {

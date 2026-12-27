@@ -35,6 +35,7 @@
         "https://api.telegram.org/*",
         "https://api.github.com/*",
         "https://api.fxtwitter.com/*",
+        "https://api.vxtwitter.com/*",
         "https://pbs.twimg.com/*",
         "https://video.twimg.com/*",
         "https://e621.net/*",

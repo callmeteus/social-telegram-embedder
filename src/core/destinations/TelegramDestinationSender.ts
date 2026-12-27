@@ -8,8 +8,8 @@ import type { OutboundPost } from "../types/Publish";
  */
 export class TelegramDestinationSender implements DestinationSender {
     /**
-     * @param client - Client authenticated with the Telegram bot token.
-     * @param chatId - Target chat or channel id.
+     * @param client — Client authenticated with the Telegram bot token.
+     * @param chatId — Target chat or channel id.
      */
     public constructor(
         private readonly client: TelegramClient,
@@ -19,8 +19,8 @@ export class TelegramDestinationSender implements DestinationSender {
     /**
      * Sends the post to the configured chat through the Bot API.
      *
-     * @param post - Post to publish.
-     * @param options - Options for the operation.
+     * @param post — Post to publish.
+     * @param options — Options for the operation.
      * @returns Resolves with the result.
      */
     public sendSocialPost(post: OutboundPost, options: SendSocialPostOptions = {}): Promise<SendResult> {
@@ -37,7 +37,7 @@ export class TelegramDestinationSender implements DestinationSender {
     /**
      * Sends only the post link.
      *
-     * @param url - URL.
+     * @param url — URL.
      * @returns Resolves with the result.
      */
     public sendLink(url: string): Promise<SendResult> {

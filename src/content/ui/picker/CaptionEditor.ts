@@ -78,7 +78,7 @@ const DROPPED_TAGS = new Set([
  * The toggle controls the media spoiler only. It never inspects or rewrites caption entities:
  * picker captions cannot contain a `<spoiler>` tag because the sanitizer drops unknown tags.
  *
- * @param options - Options for the operation.
+ * @param options — Options for the operation.
  * @returns The result.
  */
 export function createCaptionEditor(options: CaptionEditorOptions = {}): CaptionEditor {
@@ -222,8 +222,8 @@ export function createCaptionEditor(options: CaptionEditorOptions = {}): Caption
 /**
  * Serializes the editor DOM into the caption HTML the send pipeline understands.
  *
- * @param element - Target element.
- * @param maxLength - Maximum visible length.
+ * @param element — Target element.
+ * @param maxLength — Maximum visible length.
  * @returns Text value.
  */
 export function captionHtmlFromElement(element: Element, maxLength: number = TelegramCaptionLimit): string {
@@ -233,9 +233,9 @@ export function captionHtmlFromElement(element: Element, maxLength: number = Tel
 /**
  * Fills the editor with caption HTML, converting line breaks and inline tags into DOM nodes.
  *
- * @param element - Target element.
- * @param html - Caption HTML.
- * @param maxLength - Maximum visible length.
+ * @param element — Target element.
+ * @param html — Caption HTML.
+ * @param maxLength — Maximum visible length.
  */
 export function renderCaptionHtml(element: Element, html: string, maxLength: number = TelegramCaptionLimit): void {
     const clean = sanitizeCaptionHtml(html, maxLength);

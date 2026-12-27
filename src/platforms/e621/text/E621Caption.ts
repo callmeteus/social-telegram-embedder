@@ -12,7 +12,7 @@ const HTML_ENTITIES: Record<string, string> = {
 /**
  * Converts an E621 description into plain text for the Telegram caption draft.
  *
- * @param description - Raw description returned by the API or rendered in the page.
+ * @param description — Raw description returned by the API or rendered in the page.
  * @returns Plain text with collapsed whitespace, or an empty string.
  */
 export function buildE621CaptionText(description: string | undefined): string {

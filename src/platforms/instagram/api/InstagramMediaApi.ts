@@ -30,7 +30,7 @@ interface InstagramApiMediaNode {
 /**
  * Converts an Instagram shortcode into the numeric media id the private API expects.
  *
- * @param shortcode - Shortcode read from the post URL.
+ * @param shortcode — Shortcode read from the post URL.
  * @returns The decimal media id, or null when the shortcode is not valid base64.
  */
 export function shortcodeToMediaId(shortcode: string): string | null {
@@ -56,7 +56,7 @@ export function shortcodeToMediaId(shortcode: string): string | null {
  * separate files, so the DOM can never produce a playable file. This endpoint returns
  * the progressive mp4 that carries both streams, plus the original photos of a carousel.
  *
- * @param postUrl - Canonical post or reel URL.
+ * @param postUrl — Canonical post or reel URL.
  * @returns Media in display order, or null when the post cannot be resolved.
  */
 export async function fetchInstagramPostMedia(postUrl: string): Promise<SocialMediaItem[] | null> {

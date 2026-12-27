@@ -6,6 +6,10 @@ import { showToast } from "../Toast";
  * Shows the result of a send: the destination name for one, a count or a failure summary for several.
  */
 export function showSendResultToast(response: SendPostResult | null, destinations: readonly { label: string }[]): void {
+    if (response?.warning) {
+        showToast(response.warning, "info");
+    }
+
     if (!response?.ok) {
         showToast(response?.error ?? t("sendFailed"), "error");
         return;

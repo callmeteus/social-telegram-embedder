@@ -23,7 +23,7 @@ export const dist = chromeDist;
 /**
  * Selects the active build target.
  *
- * @param target - `chrome` or `firefox`.
+ * @param target — `chrome` or `firefox`.
  */
 export function setBuildTarget(target) {
     if (target !== "chrome" && target !== "firefox") {

@@ -57,8 +57,8 @@ interface CachedUpdateCheck {
 /**
  * Compares two dotted numeric versions.
  *
- * @param left - First version, with or without a leading "v".
- * @param right - Second version, with or without a leading "v".
+ * @param left — First version, with or without a leading "v".
+ * @param right — Second version, with or without a leading "v".
  * @returns Negative when left is older, zero when equal, positive when left is newer.
  */
 export function compareVersions(left: string, right: string): number {
@@ -80,7 +80,7 @@ export function compareVersions(left: string, right: string): number {
 /**
  * Parses a dotted version into numeric parts, ignoring any leading "v".
  *
- * @param version - Version text such as "v1.8.0".
+ * @param version — Version text such as "v1.8.0".
  * @returns Numeric parts, empty for unparseable input.
  */
 function parseVersionParts(version: string): number[] {
@@ -95,9 +95,9 @@ function parseVersionParts(version: string): number[] {
 /**
  * Checks whether a newer version than the installed one is published.
  *
- * @param currentVersion - Installed version from the extension manifest.
- * @param fetchLatest - Source of the newest published version, injectable for tests.
- * @param now - Current time in milliseconds, injectable for tests.
+ * @param currentVersion — Installed version from the extension manifest.
+ * @param fetchLatest — Source of the newest published version, injectable for tests.
+ * @param now — Current time in milliseconds, injectable for tests.
  * @returns The update status, with updateAvailable false when the check fails.
  */
 export async function checkForUpdate(
@@ -129,9 +129,9 @@ export async function checkForUpdate(
 /**
  * Builds the update status for a pair of versions.
  *
- * @param currentVersion - Installed version.
- * @param latestVersion - Newest published version, or null when unknown.
- * @param releaseUrl - Newest release page URL, or null when unknown.
+ * @param currentVersion — Installed version.
+ * @param latestVersion — Newest published version, or null when unknown.
+ * @param releaseUrl — Newest release page URL, or null when unknown.
  * @returns The update status.
  */
 function buildUpdateStatus(
@@ -177,7 +177,7 @@ async function fetchLatestRelease(): Promise<{ latestVersion: string; releaseUrl
 /**
  * Reads the cached update check while it is still fresh.
  *
- * @param now - Current time in milliseconds.
+ * @param now — Current time in milliseconds.
  * @returns The cached check, or null when missing or stale.
  */
 async function readCachedUpdateCheck(now: number): Promise<CachedUpdateCheck | null> {
@@ -201,7 +201,7 @@ async function readCachedUpdateCheck(now: number): Promise<CachedUpdateCheck | n
 /**
  * Persists an update check result.
  *
- * @param check - Fresh check result to cache.
+ * @param check — Fresh check result to cache.
  */
 async function storeUpdateCheck(check: CachedUpdateCheck): Promise<void> {
     try {

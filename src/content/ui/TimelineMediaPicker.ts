@@ -4,6 +4,8 @@ import { SocialPlatformId } from "../../platforms/types";
 let activeOverlay: HTMLElement | null = null;
 let outsideClickHandler: ((event: MouseEvent) => void) | null = null;
 let keyboardHandler: ((event: KeyboardEvent) => void) | null = null;
+let keyUpHandler: ((event: KeyboardEvent) => void) | null = null;
+let blurHandler: (() => void) | null = null;
 
 /**
  * An image offered by the media picker: a plain URL, or the preview shown in the post paired with
@@ -12,13 +14,15 @@ let keyboardHandler: ((event: KeyboardEvent) => void) | null = null;
 export type TimelineMediaChoice = string | { previewUrl: string; sendUrl: string };
 
 /**
- * Asks whether to send every timeline photo or a single selected image.
+ * Asks whether to send every timeline photo, a single selected image, or a multi-selection
+ * picked while holding Ctrl/Cmd.
  */
 export function showTimelineMediaPicker(
     photoUrls: TimelineMediaChoice[],
     onAll: () => void,
     onOne: (photoUrl: string) => void,
-    platformId: SocialPlatformId = SocialPlatformId.X
+    platformId: SocialPlatformId = SocialPlatformId.X,
+    onSelected?: (photoUrls: string[]) => void
 ): void {
     closeTimelineMediaPicker();
 
@@ -27,6 +31,9 @@ export function showTimelineMediaPicker(
     }
 
     const photos = photoUrls.map(toChoice);
+    const selectedIndexes = new Set<number>();
+    const thumbButtons: HTMLButtonElement[] = [];
+    let ctrlHeld = false;
 
     const overlay = document.createElement("div");
     overlay.className = "x2tg-picker-overlay";
@@ -70,6 +77,63 @@ export function showTimelineMediaPicker(
     oneLabel.textContent = t("xMediaChoiceOne");
     picker.appendChild(oneLabel);
 
+    const sendSelectedButton = onSelected ? document.createElement("button") : null;
+
+    const updateMultiState = () => {
+        picker.classList.toggle("x2tg-picker--multi-active", ctrlHeld);
+        hint.classList.toggle("x2tg-picker__multi-hint--active", ctrlHeld);
+        hintText.textContent = ctrlHeld
+            ? t("xMediaChoiceMultiActive")
+            : t("xMediaChoiceMultiHint");
+    };
+
+    const updateSendSelectedButton = () => {
+        if (!sendSelectedButton) {
+            return;
+        }
+
+        sendSelectedButton.disabled = selectedIndexes.size === 0;
+        sendSelectedButton.textContent = t("xMediaChoiceSendSelected", String(selectedIndexes.size));
+    };
+
+    const setCtrlHeld = (held: boolean) => {
+        if (ctrlHeld === held) {
+            return;
+        }
+
+        ctrlHeld = held;
+        updateMultiState();
+    };
+
+    const toggleSelection = (index: number) => {
+        if (selectedIndexes.has(index)) {
+            selectedIndexes.delete(index);
+        } else {
+            selectedIndexes.add(index);
+        }
+
+        const thumbButton = thumbButtons[index];
+        const isSelected = selectedIndexes.has(index);
+        thumbButton.classList.toggle("x2tg-picker__thumb--selected", isSelected);
+        thumbButton.setAttribute("aria-pressed", String(isSelected));
+        updateSendSelectedButton();
+    };
+
+    const hint = document.createElement("div");
+    hint.className = "x2tg-picker__multi-hint";
+
+    const hintKey = document.createElement("kbd");
+    hintKey.className = "x2tg-picker__kbd";
+    hintKey.textContent = "Ctrl";
+
+    const hintText = document.createElement("span");
+    hintText.className = "x2tg-picker__multi-hint-text";
+    hintText.textContent = t("xMediaChoiceMultiHint");
+
+    hint.appendChild(hintKey);
+    hint.appendChild(hintText);
+    picker.appendChild(hint);
+
     const thumbRow = document.createElement("div");
     thumbRow.className = "x2tg-picker__thumb-row";
 
@@ -78,6 +142,7 @@ export function showTimelineMediaPicker(
         thumbButton.type = "button";
         thumbButton.className = "x2tg-picker__thumb";
         thumbButton.setAttribute("aria-label", t("xMediaChoiceImageLabel", String(index + 1)));
+        thumbButton.setAttribute("aria-pressed", "false");
 
         const image = document.createElement("img");
         image.src = photo.previewUrl;
@@ -85,17 +150,58 @@ export function showTimelineMediaPicker(
         image.loading = "eager";
         thumbButton.appendChild(image);
 
+        if (onSelected) {
+            const check = document.createElement("span");
+            check.className = "x2tg-picker__thumb-check";
+            check.appendChild(createCheckIcon());
+            thumbButton.appendChild(check);
+        }
+
         thumbButton.addEventListener("click", (event) => {
+            const multiSelect = event.ctrlKey || event.metaKey;
+
+            if (multiSelect && onSelected) {
+                event.preventDefault();
+                event.stopPropagation();
+                setCtrlHeld(true);
+                toggleSelection(index);
+                return;
+            }
+
             event.preventDefault();
             event.stopPropagation();
             closeTimelineMediaPicker();
             onOne(photo.sendUrl);
         });
 
+        thumbButtons.push(thumbButton);
         thumbRow.appendChild(thumbButton);
     }
 
     picker.appendChild(thumbRow);
+
+    if (sendSelectedButton) {
+        sendSelectedButton.type = "button";
+        sendSelectedButton.className = "x2tg-picker__send-selected";
+        sendSelectedButton.disabled = true;
+        sendSelectedButton.textContent = t("xMediaChoiceSendSelected", "0");
+        sendSelectedButton.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+
+            if (selectedIndexes.size === 0 || !onSelected) {
+                return;
+            }
+
+            const selectedUrls = Array.from(selectedIndexes)
+                .sort((a, b) => a - b)
+                .map((index) => photos[index].sendUrl);
+            closeTimelineMediaPicker();
+            onSelected(selectedUrls);
+        });
+        picker.appendChild(sendSelectedButton);
+    }
+
     overlay.appendChild(picker);
     document.body.appendChild(overlay);
     activeOverlay = overlay;
@@ -114,7 +220,22 @@ export function showTimelineMediaPicker(
         if (event.key === "Escape") {
             event.preventDefault();
             closeTimelineMediaPicker();
+            return;
         }
+
+        if (event.key === "Control" || event.key === "Meta") {
+            setCtrlHeld(true);
+        }
+    };
+
+    keyUpHandler = (event: KeyboardEvent) => {
+        if (event.key === "Control" || event.key === "Meta") {
+            setCtrlHeld(false);
+        }
+    };
+
+    blurHandler = () => {
+        setCtrlHeld(false);
     };
 
     window.setTimeout(() => {
@@ -124,6 +245,24 @@ export function showTimelineMediaPicker(
     }, 0);
 
     document.addEventListener("keydown", keyboardHandler, true);
+    document.addEventListener("keyup", keyUpHandler, true);
+    window.addEventListener("blur", blurHandler);
+}
+
+function createCheckIcon(): SVGSVGElement {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", "M5 12l5 5L20 7");
+    svg.appendChild(path);
+
+    return svg;
 }
 
 function toChoice(choice: TimelineMediaChoice): { previewUrl: string; sendUrl: string } {
@@ -147,5 +286,15 @@ export function closeTimelineMediaPicker(): void {
     if (keyboardHandler) {
         document.removeEventListener("keydown", keyboardHandler, true);
         keyboardHandler = null;
+    }
+
+    if (keyUpHandler) {
+        document.removeEventListener("keyup", keyUpHandler, true);
+        keyUpHandler = null;
+    }
+
+    if (blurHandler) {
+        window.removeEventListener("blur", blurHandler);
+        blurHandler = null;
     }
 }

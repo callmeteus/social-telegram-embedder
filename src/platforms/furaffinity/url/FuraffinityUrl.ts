@@ -21,7 +21,7 @@ function canonicalFuraffinityHost(hostname: string): string | null {
 /**
  * Parses the submission id and host from a FurAffinity URL.
  *
- * @param rawUrl - Absolute or relative submission URL.
+ * @param rawUrl — Absolute or relative submission URL.
  * @returns The submission identity, or null when the URL is not a shareable submission.
  */
 export function parseFuraffinityPostUrl(rawUrl: string): FuraffinityPostIdentity | null {
@@ -54,7 +54,7 @@ export function parseFuraffinityPostUrl(rawUrl: string): FuraffinityPostIdentity
 /**
  * Normalizes a FurAffinity submission URL to its canonical view form, dropping tracking data.
  *
- * @param rawUrl - Absolute or relative submission URL.
+ * @param rawUrl — Absolute or relative submission URL.
  * @returns The canonical submission URL, or null when the URL is not a shareable submission.
  */
 export function normalizeFuraffinityPostUrl(rawUrl: string): string | null {
@@ -70,8 +70,8 @@ export function normalizeFuraffinityPostUrl(rawUrl: string): string | null {
 /**
  * Builds the canonical submission URL for the current FurAffinity view.
  *
- * @param location - Current page location.
- * @param doc - Document holding canonical or Open Graph URL metadata.
+ * @param location — Current page location.
+ * @param doc — Document holding canonical or Open Graph URL metadata.
  * @returns The canonical submission URL, or null when the page is not a submission view.
  */
 export function furaffinityPostUrlFromPage(

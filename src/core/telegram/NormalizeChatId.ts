@@ -4,7 +4,7 @@
  * Accepts @username, -100... ids, and bare channel ids copied from the Telegram client
  * (e.g. 1194845578 or 1.194.845.578).
  *
- * @param rawChatId - Value from options or detected channel list.
+ * @param rawChatId — Value from options or detected channel list.
  * @returns chat_id string suitable for sendMessage and related methods.
  */
 export function normalizeTelegramChatId(rawChatId: string): string {

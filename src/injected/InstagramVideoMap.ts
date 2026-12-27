@@ -34,8 +34,8 @@ let lastMp4Url: string | null = null;
 /**
  * Forwards a blob-to-mp4 pairing to the isolated content script.
  *
- * @param blobUrl - Blob URL created by URL.createObjectURL.
- * @param mp4Url - CDN mp4 URL that feeds the blob's MediaSource.
+ * @param blobUrl — Blob URL created by URL.createObjectURL.
+ * @param mp4Url — CDN mp4 URL that feeds the blob's MediaSource.
  */
 function publish(blobUrl: string, mp4Url: string): void {
     videoMap.set(blobUrl, mp4Url);
@@ -63,7 +63,7 @@ window.addEventListener("message", (event: MessageEvent<Record<string, unknown>>
 /**
  * Strips MediaSource byte-range parameters so the URL can be downloaded whole.
  *
- * @param url - Raw mp4 request URL.
+ * @param url — Raw mp4 request URL.
  * @returns A clean direct video URL.
  */
 function cleanMp4Url(url: string): string {
@@ -82,7 +82,7 @@ function cleanMp4Url(url: string): string {
 /**
  * Records an mp4 request and pairs it with the newest unmatched blob URL.
  *
- * @param url - Request URL.
+ * @param url — Request URL.
  */
 function noteMp4Request(url: string): void {
     if (!MP4_PATTERN.test(url)) {

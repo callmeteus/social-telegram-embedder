@@ -10,7 +10,7 @@ export class SendStalledError extends Error {
     /**
      * Creates the error for the given idle window.
      *
-     * @param idleMs - Idle Ms.
+     * @param idleMs — Idle Ms.
      */
     public constructor(idleMs: number) {
         super(`${SendStalledMessage}: no progress for ${idleMs} ms`);
@@ -24,8 +24,8 @@ export class SendStalledError extends Error {
  * that resets the idle window. The returned promise always settles, even when
  * the task ignores the signal.
  *
- * @param task - Work to run; call `touch` whenever it makes progress.
- * @param idleMs - Longest allowed gap between progress reports.
+ * @param task — Work to run; call `touch` whenever it makes progress.
+ * @param idleMs — Longest allowed gap between progress reports.
  *
  * @returns Resolves with the result.
  */

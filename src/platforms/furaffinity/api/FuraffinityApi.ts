@@ -103,8 +103,8 @@ export function selectFuraffinityMedia(html: string): SocialMediaItem[] {
 /**
  * Maps FurAffinity submission HTML into the cross-platform post shape.
  *
- * @param html - Submission page HTML.
- * @param normalizedUrl - Canonical submission URL used as source link.
+ * @param html — Submission page HTML.
+ * @param normalizedUrl — Canonical submission URL used as source link.
  * @returns The mapped post, or null when no media URL can be resolved.
  */
 export function mapFuraffinitySubmission(html: string, normalizedUrl: string): FetchedSocialPost | null {
@@ -129,7 +129,7 @@ export function mapFuraffinitySubmission(html: string, normalizedUrl: string): F
 /**
  * Fetches and maps one FurAffinity submission through its public view page.
  *
- * @param normalizedUrl - Canonical submission URL returned by the URL normalizer.
+ * @param normalizedUrl — Canonical submission URL returned by the URL normalizer.
  * @returns The fetched post, or null when the request fails or media is unavailable.
  */
 export async function fetchFuraffinityPost(normalizedUrl: string): Promise<FetchedSocialPost | null> {

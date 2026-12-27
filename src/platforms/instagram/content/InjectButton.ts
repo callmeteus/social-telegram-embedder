@@ -33,7 +33,7 @@ export const INSTAGRAM_INJECTED_ATTR = "data-x2tg-instagram-injected";
 /**
  * Injects a Telegram send button into the action bar of each visible Instagram post or reel.
  *
- * @param root - Subtree to scan.
+ * @param root — Subtree to scan.
  */
 export function injectInstagramContent(root: ParentNode = document): void {
     for (const shareControl of findInstagramShareControls(root)) {

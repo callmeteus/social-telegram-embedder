@@ -449,6 +449,60 @@
     color: var(--secondary-text, #B0B3B8);
 }
 
+.x2tg-picker__multi-hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 4px 8px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(42, 171, 238, 0.08);
+    color: #8aa2b8;
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+.x2tg-picker__multi-hint--active {
+    background: rgba(42, 171, 238, 0.2);
+    color: #f2f7fb;
+}
+
+.x2tg-picker__kbd {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    padding: 1px 5px;
+    border: 1px solid #3a4d61;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: #121a24;
+    color: #d6e6f5;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.x2tg-picker__multi-hint--active .x2tg-picker__kbd {
+    border-color: #2aabee;
+    background: #2aabee;
+    color: #ffffff;
+}
+
+.x2tg-picker--facebook .x2tg-picker__multi-hint {
+    background: rgba(45, 136, 255, 0.1);
+    color: var(--secondary-text, #B0B3B8);
+}
+
+.x2tg-picker--facebook .x2tg-picker__multi-hint--active {
+    background: rgba(45, 136, 255, 0.24);
+    color: var(--primary-text, #E4E6EB);
+}
+
+.x2tg-picker--facebook .x2tg-picker__multi-hint--active .x2tg-picker__kbd {
+    border-color: var(--accent, #2D88FF);
+    background: var(--accent, #2D88FF);
+}
+
 .x2tg-picker__thumb-row {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
@@ -457,6 +511,7 @@
 }
 
 .x2tg-picker__thumb {
+    position: relative;
     display: block;
     width: 100%;
     aspect-ratio: 1;
@@ -466,6 +521,96 @@
     overflow: hidden;
     cursor: pointer;
     background: #121a24;
+}
+
+.x2tg-picker__thumb-check {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    background: rgba(8, 14, 22, 0.55);
+    color: #ffffff;
+    opacity: 0;
+    transition: opacity 120ms ease-out, background-color 120ms ease-out, border-color 120ms ease-out;
+}
+
+.x2tg-picker__thumb-check svg {
+    width: 12px;
+    height: 12px;
+    stroke-width: 3.5;
+}
+
+.x2tg-picker--multi-active .x2tg-picker__thumb-check {
+    opacity: 1;
+}
+
+.x2tg-picker__thumb--selected,
+.x2tg-picker__thumb--selected:hover,
+.x2tg-picker__thumb--selected:focus-visible {
+    border-color: #2aabee;
+    box-shadow: 0 0 0 2px rgba(42, 171, 238, 0.45);
+}
+
+.x2tg-picker__thumb--selected .x2tg-picker__thumb-check {
+    border-color: #2aabee;
+    background: #2aabee;
+    opacity: 1;
+}
+
+.x2tg-picker--facebook .x2tg-picker__thumb--selected,
+.x2tg-picker--facebook .x2tg-picker__thumb--selected:hover,
+.x2tg-picker--facebook .x2tg-picker__thumb--selected:focus-visible {
+    border-color: var(--accent, #2D88FF);
+    box-shadow: 0 0 0 2px rgba(45, 136, 255, 0.45);
+}
+
+.x2tg-picker--facebook .x2tg-picker__thumb--selected .x2tg-picker__thumb-check {
+    border-color: var(--accent, #2D88FF);
+    background: var(--accent, #2D88FF);
+}
+
+.x2tg-picker__send-selected {
+    display: block;
+    box-sizing: border-box;
+    width: calc(100% - 8px);
+    margin: 8px 4px 0;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: #2aabee;
+    color: #ffffff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.x2tg-picker__send-selected:hover:not(:disabled),
+.x2tg-picker__send-selected:focus-visible {
+    background: #3bb5f2;
+    outline: none;
+}
+
+.x2tg-picker__send-selected:disabled {
+    background: #22303d;
+    color: #6d8499;
+    cursor: default;
+}
+
+.x2tg-picker--facebook .x2tg-picker__send-selected {
+    background: var(--accent, #2D88FF);
+}
+
+.x2tg-picker--facebook .x2tg-picker__send-selected:disabled {
+    background: var(--hover-overlay, rgba(255, 255, 255, 0.1));
+    color: var(--secondary-text, #B0B3B8);
 }
 
 .x2tg-picker__thumb:hover,

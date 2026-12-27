@@ -71,4 +71,15 @@ describe("handleSendPostDone", () => {
         expect(spies.dismissProgressToast).toHaveBeenCalledWith("r3");
         expect(spies.showToast).toHaveBeenCalledWith("Sent to 2 destinations", "success");
     });
+
+    it("shows the private fallback warning alongside the success toast", () => {
+        handleSendPostDone(done("r4", {
+            ok: true,
+            warning: "Private fallback warning",
+            outcomes: [{ label: "Canal A", ok: true }]
+        }));
+
+        expect(spies.showToast).toHaveBeenNthCalledWith(1, "Private fallback warning", "info");
+        expect(spies.showToast).toHaveBeenNthCalledWith(2, "Sent to Canal A", "success");
+    });
 });

@@ -13,9 +13,10 @@ export function notifySendResult(result: SendPostResult): void {
     const outcomes = result.outcomes ?? [];
     const sent = outcomes.filter((outcome) => outcome.ok);
     const title = result.ok ? t("notificationSendSuccessTitle") : t("notificationSendFailedTitle");
-    const message = result.ok
+    const outcomeMessage = result.ok
         ? describeSuccess(sent.map((outcome) => outcome.label), outcomes.length)
         : result.error ?? t("sendFailed");
+    const message = result.warning ? `${outcomeMessage}\n${result.warning}` : outcomeMessage;
 
     void createNotification(
         `${NOTIFICATION_PREFIX}${Date.now()}`,

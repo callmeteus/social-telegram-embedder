@@ -51,8 +51,8 @@ export class TelegramClient {
     private readonly topicId?: number;
 
     /**
-     * @param botToken - Bot token from @BotFather.
-     * @param topicId - Forum topic to post into. When set, every send includes message_thread_id.
+     * @param botToken — Bot token from @BotFather.
+     * @param topicId — Forum topic to post into. When set, every send includes message_thread_id.
      */
     public constructor(botToken: string, topicId?: number) {
         this.botToken = botToken.trim();
@@ -78,9 +78,9 @@ export class TelegramClient {
     /**
      * Sends a text message to a Telegram chat or channel.
      *
-     * @param chatId - Chat Id.
-     * @param text - Text to process.
-     * @param parseMode - Parse Mode.
+     * @param chatId — Chat Id.
+     * @param text — Text to process.
+     * @param parseMode — Parse Mode.
      * @returns Resolves with the result.
      */
     public async sendMessage(
@@ -103,12 +103,12 @@ export class TelegramClient {
      * this flag: the editor only produces escaped text and `<b>` ranges, so the media toggle is
      * the supported spoiler for picker captions.
      *
-     * @param chatId - Chat Id.
-     * @param post - Post to publish.
-     * @param onProgress - Progress callback.
-     * @param captionHtml - Caption Html.
-     * @param hasSpoiler - Has Spoiler.
-     * @param captionAbove - Caption Above.
+     * @param chatId — Chat Id.
+     * @param post — Post to publish.
+     * @param onProgress — Progress callback.
+     * @param captionHtml — Caption Html.
+     * @param hasSpoiler — Has Spoiler.
+     * @param captionAbove — Caption Above.
      * @returns Resolves with the result.
      */
     public async sendSocialPost(
@@ -188,7 +188,7 @@ export class TelegramClient {
     /**
      * Sends a test message to verify channel access, then deletes it from the channel.
      *
-     * @param chatId - Chat Id.
+     * @param chatId — Chat Id.
      * @returns Resolves with the result.
      */
     public async sendTestMessage(chatId: string): Promise<SendResult> {

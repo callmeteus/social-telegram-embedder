@@ -1,6 +1,9 @@
 import { preferTwitterLargeMediaUrl } from "../../../core/media/TwitterMediaUrl";
 import { buildSocialPostText, SocialCaptionAuthorStyle } from "../../../core/telegram/SocialCaption";
 import { buildTelegramCaption } from "../../../core/telegram/Caption";
+import { t } from "../../../core/i18n/I18n";
+import { fetchTweetByXGraphql } from "./XGraphqlApi";
+import { pickTelegramSafeVideoUrl } from "./TweetVideo";
 
 /**
  * Author and status identifiers of a tweet.
@@ -103,25 +106,21 @@ const TELEGRAM_MEDIA_GROUP_LIMIT = 10;
  */
 const FXTWITTER_FETCH_RETRY_COUNT = 3;
 const FXTWITTER_FETCH_RETRY_BASE_DELAY_MS = 400;
-/**
- * Telegram Bot API upload limit for sendVideo.
- */
-export const TELEGRAM_BOT_MAX_VIDEO_BYTES = 50 * 1024 * 1024;
-/**
- * Twitter VBR streams are often smaller than peak bitrate * duration.
- */
-const TWITTER_VIDEO_SIZE_ESTIMATE_FACTOR = 0.55;
 
-interface FxTwitterVideoSource {
-    url?: string;
-    duration?: number;
-    formats?: FxTwitterApiVideoFormat[];
+/**
+ * Context used when resolving an X post. The csrf token comes from the logged-in x.com page,
+ * and the protected hint comes from the post DOM when available.
+ */
+export interface TweetFetchContext {
+    csrfToken?: string;
+    protectedHint?: boolean;
+    onWarning?: (message: string) => void;
 }
 
 /**
  * Parses username and status id from a FixupX/FxTwitter tweet URL.
  *
- * @param rawUrl - Raw Url.
+ * @param rawUrl — Raw Url.
  * @returns The value, or null when unavailable.
  */
 export function parseFixupxTweetUrl(rawUrl: string): FixupxTweetIdentity | null {
@@ -146,18 +145,50 @@ export function parseFixupxTweetUrl(rawUrl: string): FixupxTweetIdentity | null 
 }
 
 /**
- * Fetches tweet metadata and media URLs from the public FxTwitter API.
+ * Fetches tweet metadata and media URLs. Tries the logged-in x.com GraphQL API first when a
+ * session csrf token is available, then falls back to the public FxTwitter/VxTwitter APIs.
  *
- * @param fixupxUrl - Fixupx Url.
+ * @param fixupxUrl — Fixupx Url.
+ * @param context — Logged-in session context and warning callback.
  * @returns Resolves with the value, or null when unavailable.
  */
-export async function fetchTweetByFixupxUrl(fixupxUrl: string): Promise<FetchedTweet | null> {
+export async function fetchTweetByFixupxUrl(
+    fixupxUrl: string,
+    context?: TweetFetchContext
+): Promise<FetchedTweet | null> {
     const identity = parseFixupxTweetUrl(fixupxUrl);
 
     if (!identity) {
         return null;
     }
 
+    let protectedPost = context?.protectedHint === true;
+
+    if (context?.csrfToken) {
+        const authenticated = await fetchTweetByXGraphql(identity, fixupxUrl, context.csrfToken);
+
+        if (authenticated.kind === "ok") {
+            return authenticated.tweet;
+        }
+
+        if (authenticated.kind === "protected") {
+            protectedPost = true;
+        }
+    }
+
+    const fallback = await fetchTweetByPublicApis(identity, fixupxUrl);
+
+    if (protectedPost) {
+        context?.onWarning?.(t("xPrivateFallbackWarning"));
+    }
+
+    return fallback;
+}
+
+async function fetchTweetByPublicApis(
+    identity: FixupxTweetIdentity,
+    fixupxUrl: string
+): Promise<FetchedTweet | null> {
     const apiUrl = `${FXTWITTER_API_BASE}/${identity.username}/status/${identity.statusId}`;
 
     for (let attempt = 0; attempt <= FXTWITTER_FETCH_RETRY_COUNT; attempt++) {
@@ -293,7 +324,7 @@ function extractVxTwitterMediaItems(source: VxTwitterApiResponse): TweetMediaIte
 /**
  * Extracts ordered media items from FxTwitter API media object.
  *
- * @param media - Media items.
+ * @param media — Media items.
  * @returns Matching items.
  */
 export function extractTweetMediaItems(media?: FxTwitterApiMedia): TweetMediaItem[] {
@@ -357,7 +388,7 @@ function xProfileUrl(handle: string | null | undefined): string | undefined {
 /**
  * Builds the caption text for a tweet, including retweet attribution.
  *
- * @param tweet - Tweet.
+ * @param tweet — Tweet.
  * @returns Text value.
  */
 export function buildTweetPostText(tweet: FxTwitterApiTweet): string {
@@ -398,8 +429,8 @@ export function buildTweetPostText(tweet: FxTwitterApiTweet): string {
 /**
  * Builds a Telegram caption with tweet text and the canonical X link.
  *
- * @param fixupxUrl - Fixupx Url.
- * @param text - Text to process.
+ * @param fixupxUrl — Fixupx Url.
+ * @param text — Text to process.
  * @returns Text value.
  */
 export function buildTweetCaption(fixupxUrl: string, text: string): string {
@@ -409,8 +440,8 @@ export function buildTweetCaption(fixupxUrl: string, text: string): string {
 /**
  * Splits media items into Telegram album batches.
  *
- * @param media - Media items.
- * @param size - Icon size in pixels.
+ * @param media — Media items.
+ * @param size — Icon size in pixels.
  * @returns Matching items.
  */
 export function chunkTweetMedia(media: TweetMediaItem[], size = TELEGRAM_MEDIA_GROUP_LIMIT): TweetMediaItem[][] {
@@ -421,42 +452,6 @@ export function chunkTweetMedia(media: TweetMediaItem[], size = TELEGRAM_MEDIA_G
     }
 
     return batches;
-}
-
-/**
- * Picks the highest-quality MP4 variant that should fit Telegram bot upload limits.
- *
- * @param source - Source.
- * @returns The value, or null when unavailable.
- */
-export function pickTelegramSafeVideoUrl(source: FxTwitterVideoSource): string | null {
-    const mp4Formats = (source.formats ?? [])
-        .filter((format) => format.container === "mp4" && format.url && typeof format.bitrate === "number")
-        .sort((left, right) => (right.bitrate ?? 0) - (left.bitrate ?? 0));
-
-    if (mp4Formats.length === 0) {
-        return source.url ?? null;
-    }
-
-    const durationSeconds = source.duration ?? 0;
-
-    if (durationSeconds > 0) {
-        for (const format of mp4Formats) {
-            const estimatedBytes = estimateTwitterVideoBytes(format.bitrate ?? 0, durationSeconds);
-
-            if (estimatedBytes <= TELEGRAM_BOT_MAX_VIDEO_BYTES) {
-                return format.url ?? null;
-            }
-        }
-    }
-
-    const lowestBitrateFormat = mp4Formats[mp4Formats.length - 1];
-
-    return lowestBitrateFormat.url ?? source.url ?? null;
-}
-
-function estimateTwitterVideoBytes(bitrate: number, durationSeconds: number): number {
-    return (bitrate * durationSeconds / 8) * TWITTER_VIDEO_SIZE_ESTIMATE_FACTOR;
 }
 
 function readVideoFormats(

@@ -22,8 +22,8 @@ const DOWNLOAD_FAILED_PREFIX = "Download failed";
  */
 export class TelegramUserDestinationSender implements DestinationSender {
     /**
-     * @param messenger - Connected Telegram user client.
-     * @param ref - Target chat of the account.
+     * @param messenger — Connected Telegram user client.
+     * @param ref — Target chat of the account.
      */
     public constructor(
         private readonly messenger: TelegramUserMessenger,
@@ -33,8 +33,8 @@ export class TelegramUserDestinationSender implements DestinationSender {
     /**
      * Sends the post to the chat, or posts a story when the channel is a story.
      *
-     * @param post - Post to publish.
-     * @param options - Options for the operation.
+     * @param post — Post to publish.
+     * @param options — Options for the operation.
      * @returns Resolves with the result.
      */
     public async sendSocialPost(post: OutboundPost & { embedUrl?: string }, options: SendSocialPostOptions = {}): Promise<SendResult> {
@@ -73,7 +73,7 @@ export class TelegramUserDestinationSender implements DestinationSender {
     /**
      * Sends only the post link.
      *
-     * @param url - URL.
+     * @param url — URL.
      * @returns Resolves with the result.
      */
     public async sendLink(url: string): Promise<SendResult> {

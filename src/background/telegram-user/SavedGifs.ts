@@ -15,8 +15,8 @@ export interface SentMediaMessage {
  * Telegram automatically adds uploaded animations to the user's saved GIFs list and offers no flag to skip
  * that, so the caller unsaves the sent document with messages.saveGif.
  *
- * @param kind - Kind of the media file that was sent.
- * @param raw - Raw message returned by the send call.
+ * @param kind — Kind of the media file that was sent.
+ * @param raw — Raw message returned by the send call.
  * @returns Input document to unsave, or null when the send was not an animation document.
  */
 export function sentAnimationDocument(

@@ -38,6 +38,27 @@ export function extractXContentArticleCaption(tweetArticle: Element | null): str
 }
 
 /**
+ * Returns true when the tweet DOM shows X's protected-account lock, so the background can warn
+ * when a public fallback API had to be used for a private post.
+ */
+export function isXPostProtected(tweet: Element | null | undefined): boolean {
+    if (!tweet) {
+        return false;
+    }
+
+    const scope = tweet.querySelector('[data-testid="User-Name"]') ?? tweet;
+
+    if (scope.querySelector('[data-testid="icon-lock"]')) {
+        return true;
+    }
+
+    return Array.from(scope.querySelectorAll("[aria-label]")).some((node) => {
+        const label = node.getAttribute("aria-label") ?? "";
+        return /protected|protegida|privada/i.test(label);
+    });
+}
+
+/**
  * Reads the author handle (or display name) X shows at the top of a tweet.
  */
 export function readXContentAuthorHandle(tweetArticle: Element): string | null {

@@ -144,7 +144,7 @@ function extractSigiState(html: string): unknown {
 /**
  * Detects a login wall or anti-bot challenge returned in place of video metadata.
  *
- * @param html - HTML returned by TikTok's embed endpoint.
+ * @param html — HTML returned by TikTok's embed endpoint.
  * @returns True when the response is a challenge page rather than a video page.
  */
 export function isTikTokChallengePage(html: string): boolean {
@@ -155,10 +155,10 @@ export function isTikTokChallengePage(html: string): boolean {
  * Maps a TikTok embed payload into the cross-platform post shape.
  * Returns null when the payload has no direct video URL, which triggers the link-only fallback.
  *
- * @param payload - Parsed universal data or SIGI_STATE object.
- * @param videoId - Video id used to locate legacy ItemModule entries.
- * @param sourceUrl - Canonical URL used as the source link.
- * @param oEmbed - Optional oEmbed metadata used when the payload has no description.
+ * @param payload — Parsed universal data or SIGI_STATE object.
+ * @param videoId — Video id used to locate legacy ItemModule entries.
+ * @param sourceUrl — Canonical URL used as the source link.
+ * @param oEmbed — Optional oEmbed metadata used when the payload has no description.
  * @returns The mapped post, or null when no video URL can be resolved.
  */
 export function mapTikTokVideoDetail(
@@ -272,7 +272,7 @@ async function resolveTikTokSourceUrl(identity: TikTokPostIdentity, normalizedUr
  * Fetches and maps one TikTok video through public metadata endpoints.
  * Returns null on login walls, anti-bot challenges or missing media so the caller sends a link only.
  *
- * @param normalizedUrl - Canonical URL returned by the TikTok URL normalizer.
+ * @param normalizedUrl — Canonical URL returned by the TikTok URL normalizer.
  * @returns The fetched post, or null when the video cannot be fetched.
  */
 export async function fetchTikTokPost(normalizedUrl: string): Promise<FetchedSocialPost | null> {

@@ -11,7 +11,7 @@ const CAPTION_ENTITIES: Record<string, string> = {
 /**
  * Converts a TikTok description into plain text for the Telegram caption draft.
  *
- * @param description - Raw description from the video payload, Open Graph tag or oEmbed title.
+ * @param description — Raw description from the video payload, Open Graph tag or oEmbed title.
  * @returns Plain text with collapsed whitespace, or an empty string.
  */
 export function buildTikTokCaptionText(description: string | undefined): string {

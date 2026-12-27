@@ -416,7 +416,10 @@ async function handleSendClick(
                 (photoUrl) => {
                     openChannelPicker({ selectedPhotoUrls: [photoUrl] });
                 },
-                SocialPlatformId.FACEBOOK
+                SocialPlatformId.FACEBOOK,
+                (selectedPhotoUrls) => {
+                    openChannelPicker({ selectedPhotoUrls });
+                }
             );
             return;
         }

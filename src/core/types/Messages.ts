@@ -48,6 +48,13 @@ export interface SendPostMessage {
      * Whether Telegram should show the caption above the media. Per send, off when absent.
      */
     captionAbove?: boolean;
+    /**
+     * Logged-in X session context captured in the x.com content script.
+     */
+    xWebSession?: {
+        csrfToken?: string;
+        protectedHint?: boolean;
+    };
 }
 
 /**

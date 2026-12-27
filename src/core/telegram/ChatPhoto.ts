@@ -19,8 +19,8 @@ interface BotFile {
  * Downloads the small profile photo of a chat the bot can see, as a data URL.
  * Resolves null when the chat has no photo or anything fails.
  *
- * @param botToken - Bot token from @BotFather.
- * @param chatId - Chat id or @username as configured.
+ * @param botToken — Bot token from @BotFather.
+ * @param chatId — Chat id or @username as configured.
  */
 export async function fetchBotChatPhoto(botToken: string, chatId: string): Promise<string | null> {
     if (!botToken.trim() || !chatId.trim()) {

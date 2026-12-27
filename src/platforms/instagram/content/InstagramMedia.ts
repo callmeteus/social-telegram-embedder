@@ -14,8 +14,8 @@ const MIN_INLINE_BYTES = 4096;
  * runtime message. Direct CDN URLs are kept as-is so the worker can download them once
  * for every destination.
  *
- * @param media - Media captured from the post DOM.
- * @param postUrl - Canonical post or reel URL, used to look up the exact media.
+ * @param media — Media captured from the post DOM.
+ * @param postUrl — Canonical post or reel URL, used to look up the exact media.
  * @returns Media ready to be sent, without audio-only files.
  */
 export async function resolveInstagramMedia(

@@ -94,7 +94,7 @@ export interface MultiDestinationSendResult {
 /**
  * Validates untrusted refs from a runtime message, dropping malformed ones and duplicates (first wins).
  *
- * @param raw - Untrusted destination list.
+ * @param raw — Untrusted destination list.
  * @returns Valid destinations, in order.
  */
 export function dedupeDestinationRefs(raw: unknown): DestinationRef[] {
@@ -120,7 +120,7 @@ export function dedupeDestinationRefs(raw: unknown): DestinationRef[] {
  * Runs every target in order. Consecutive sends from the same Telegram account are spaced out,
  * a FLOOD_WAIT skips the remaining sends of that account, and one failure never cancels the rest.
  *
- * @param options - Targets, progress callback and sleep helper.
+ * @param options — Targets, progress callback and sleep helper.
  * @returns The summarized result and the destinations that succeeded.
  */
 export async function runPublishTargets(options: PublishRunnerOptions): Promise<MultiDestinationSendResult> {
@@ -199,8 +199,8 @@ export async function runPublishTargets(options: PublishRunnerOptions): Promise<
 /**
  * Sends one social post to every destination in order. Media is downloaded once and reused.
  *
- * @param params - What to send and where.
- * @param deps - Resolution, media prefetch and sleep helpers.
+ * @param params — What to send and where.
+ * @param deps — Resolution, media prefetch and sleep helpers.
  * @returns The summarized result and the destinations that succeeded.
  */
 export async function sendToDestinations(
@@ -231,8 +231,8 @@ export async function sendToDestinations(
  * Downloads every remote media item once so all destinations reuse the same bytes.
  * Items that fail to download are left as-is; each sender retries them on its own.
  *
- * @param post - Post whose media is downloaded.
- * @param onProgress - Download progress callback.
+ * @param post — Post whose media is downloaded.
+ * @param onProgress — Download progress callback.
  * @returns Post with the prefetched bytes.
  */
 export async function prefetchPostMedia(

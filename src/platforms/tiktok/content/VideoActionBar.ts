@@ -23,7 +23,7 @@ const TIKTOK_DESCRIPTION_SELECTOR = [
 /**
  * Collects TikTok action rails inside a DOM subtree, without duplicates.
  *
- * @param root - Subtree to scan.
+ * @param root — Subtree to scan.
  * @returns The action rail elements.
  */
 export function findTikTokActionBars(root: ParentNode): Element[] {
@@ -51,7 +51,7 @@ export function findTikTokActionBars(root: ParentNode): Element[] {
 /**
  * Finds the element the send button should sit beside inside an action rail.
  *
- * @param actionBar - TikTok video action rail.
+ * @param actionBar — TikTok video action rail.
  * @returns The share control's wrapper, or the rail itself.
  */
 export function findTikTokInsertTarget(actionBar: Element): Element {
@@ -63,7 +63,7 @@ export function findTikTokInsertTarget(actionBar: Element): Element {
 /**
  * Reads the caption of the TikTok video currently shown in the page.
  *
- * @param root - Subtree containing the rendered description or Open Graph metadata.
+ * @param root — Subtree containing the rendered description or Open Graph metadata.
  * @returns Plain text for the caption draft, or an empty string.
  */
 export function extractTikTokCaptionText(root: ParentNode): string {

@@ -8,9 +8,9 @@
  *
  * It also normalizes the handful of genuine browser differences:
  *
- * - notification creation (callback in Chrome, promise in Firefox)
- * - extension URL scheme (`chrome-extension://` vs `moz-extension://`)
- * - extension-context error strings
+ * — notification creation (callback in Chrome, promise in Firefox)
+ * — extension URL scheme (`chrome-extension://` vs `moz-extension://`)
+ * — extension-context error strings
  */
 
 /**
@@ -118,7 +118,7 @@ export const browserApi = liveNamespace((api) => api);
 /**
  * Builds the URL of a packaged extension resource.
  *
- * @param path - Extension resource path.
+ * @param path — Extension resource path.
  * @returns Text value.
  */
 export function getExtensionUrl(path: string): string {
@@ -162,8 +162,8 @@ export async function openOptionsPage(): Promise<void> {
 /**
  * Returns true when a URL belongs to this extension in the current browser.
  *
- * @param url - Candidate URL from a port sender.
- * @param extensionId - The runtime id passed by the caller.
+ * @param url — Candidate URL from a port sender.
+ * @param extensionId — The runtime id passed by the caller.
  *
  * @returns True when the condition holds.
  */
@@ -178,8 +178,8 @@ export function isExtensionPageUrl(url: string | undefined, extensionId: string)
 /**
  * Creates a notification using a promise regardless of browser.
  *
- * @param id - Notification id.
- * @param options - Notification options.
+ * @param id — Notification id.
+ * @param options — Notification options.
  */
 export async function createNotification(
     id: string,
@@ -230,7 +230,7 @@ export async function createNotification(
 /**
  * Returns true when an error indicates the extension context was destroyed.
  *
- * @param err - Error thrown by an extension API call.
+ * @param err — Error thrown by an extension API call.
  *
  * @returns True when the condition holds.
  */

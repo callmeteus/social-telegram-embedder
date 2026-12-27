@@ -85,8 +85,8 @@ function selectE621Media(post: E621ApiPost): { url: string; kind: SocialMediaIte
 /**
  * Maps an E621 API post into the cross-platform post shape.
  *
- * @param post - Post payload from the E621 API.
- * @param normalizedUrl - Canonical post URL used as source link.
+ * @param post — Post payload from the E621 API.
+ * @param normalizedUrl — Canonical post URL used as source link.
  * @returns The mapped post, or null when no media URL can be resolved.
  */
 export function mapE621Post(post: E621ApiPost, normalizedUrl: string): FetchedSocialPost | null {
@@ -112,7 +112,7 @@ export function mapE621Post(post: E621ApiPost, normalizedUrl: string): FetchedSo
 /**
  * Fetches and maps one E621 post through the public JSON endpoint.
  *
- * @param normalizedUrl - Canonical post URL returned by the E621 URL normalizer.
+ * @param normalizedUrl — Canonical post URL returned by the E621 URL normalizer.
  * @returns The fetched post, or null when the request fails or media is unavailable.
  */
 export async function fetchE621Post(normalizedUrl: string): Promise<FetchedSocialPost | null> {

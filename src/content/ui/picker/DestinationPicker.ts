@@ -111,7 +111,7 @@ let activePicker: DestinationPickerView | null = null;
  * Opens the destination picker: search bar, Recent / Bot channels / Telegram account sections,
  * live Telegram chats, and multi-select with a "Send to N" action.
  *
- * @param options - Options for the operation.
+ * @param options — Options for the operation.
  */
 export function showDestinationPicker(options: DestinationPickerOptions): void {
     closeDestinationPicker();
@@ -163,7 +163,7 @@ class DestinationPickerView {
     /**
      * Builds the picker overlay and starts listening for keys and outside clicks.
      *
-     * @param options - Options for the operation.
+     * @param options — Options for the operation.
      */
     public constructor(options: DestinationPickerOptions) {
         this.options = options;
@@ -949,7 +949,7 @@ async function requestChannelPhoto(channelId: string): Promise<string | null> {
 /**
  * Stable dedupe key for a set of destinations (order-insensitive).
  *
- * @param destinations - Destinations.
+ * @param destinations — Destinations.
  * @returns Text value.
  */
 export function getDestinationsKey(destinations: PickedDestination[]): string {

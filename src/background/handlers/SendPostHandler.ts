@@ -27,7 +27,7 @@ import { getPlatformById } from "../../platforms/registry";
  * Cheap validation of a SEND_POST payload, done before the job is queued so obvious mistakes are
  * reported to the tab instead of ending up in a notification.
  *
- * @param message - Message payload.
+ * @param message — Message payload.
  * @returns The value, or null when unavailable.
  */
 export function validateSendPostRequest(message: SendPostMessage): string | null {
@@ -58,8 +58,8 @@ export function validateSendPostRequest(message: SendPostMessage): string | null
  * Sends a social post to one or more destinations using the matching platform adapter.
  * The post is fetched once and reused for every destination.
  *
- * @param message - Message payload.
- * @param _sender - Message sender metadata, kept for the handler signature.
+ * @param message — Message payload.
+ * @param _sender — Message sender metadata, kept for the handler signature.
  * @returns The summarized result.
  */
 export async function handleSendPost(
@@ -93,10 +93,20 @@ export async function handleSendPost(
         const hydratedSnapshot = message.postSnapshot
             ? await hydrateSnapshotMediaBlobs(message.postSnapshot)
             : undefined;
+        let fetchWarning: string | undefined;
 
         const fetchedPost = hydratedSnapshot
             ? snapshotToFetchedPost(normalizedUrl, hydratedSnapshot)
-            : await platform.fetchPost(normalizedUrl);
+            : await platform.fetchPost(normalizedUrl, {
+                xCsrfToken: message.xWebSession?.csrfToken,
+                xProtectedHint: message.xWebSession?.protectedHint,
+                onWarning: (warning) => {
+                    if (!fetchWarning) {
+                        fetchWarning = warning;
+                        onProgress?.({ message: warning });
+                    }
+                }
+            });
 
         if (!fetchedPost && platform.progressMessages.linkOnly) {
             onProgress?.({ message: t(platform.progressMessages.linkOnly) });
@@ -121,7 +131,7 @@ export async function handleSendPost(
         );
 
         await recordRecentDestinations(succeeded);
-        return result;
+        return fetchWarning ? { ...result, warning: fetchWarning } : result;
     } finally {
         for (const release of releases) {
             release();

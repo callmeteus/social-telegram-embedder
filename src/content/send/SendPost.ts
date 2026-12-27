@@ -2,7 +2,7 @@ import { isExtensionContextValid, sendRuntimeMessage } from "../../core/extensio
 import { t } from "../../core/i18n/I18n";
 import { RuntimeMessageType } from "../../core/types/Messages";
 import { isSendPostAccepted, type SendPostResponse, type SendResult } from "../../core/types/Results";
-import type { SocialPlatformId, SocialPostSnapshot } from "../../platforms/types";
+import { SocialPlatformId, type SocialPostSnapshot } from "../../platforms/types";
 import { offloadSnapshotMediaBlobs } from "../media/BlobSnapshotTransfer";
 import { dismissProgressToast, showToast, updateProgressToast } from "../ui/Toast";
 import { getDestinationsKey, showSendResultToast, type PickedDestination } from "../ui/picker";
@@ -45,6 +45,8 @@ export interface SendPostToDestinationsOptions {
     postSnapshot?: SocialPostSnapshot;
     /** When false, a recent duplicate is returned without showing the duplicate toast. */
     reportDuplicate?: boolean;
+    /** Whether the X post DOM shows a protected (private) account lock. */
+    xProtectedHint?: boolean;
 }
 
 /**
@@ -83,7 +85,13 @@ export async function sendPostToDestinations(options: SendPostToDestinationsOpti
         postSnapshot,
         captionHtml: options.captionHtml,
         hasSpoiler: options.hasSpoiler === true,
-        captionAbove: options.captionAbove === true
+        captionAbove: options.captionAbove === true,
+        xWebSession: options.platformId === SocialPlatformId.X
+            ? {
+                csrfToken: readCookieValue("ct0"),
+                protectedHint: options.xProtectedHint
+            }
+            : undefined
     });
 
     if (response === undefined) {
@@ -106,4 +114,13 @@ export async function sendPostToDestinations(options: SendPostToDestinationsOpti
     }
 
     return { outcome: SendPostOutcome.SENT, requestId };
+}
+
+function readCookieValue(name: string): string | undefined {
+    try {
+        const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]+)`));
+        return match?.[1] ? decodeURIComponent(match[1]) : undefined;
+    } catch {
+        return undefined;
+    }
 }

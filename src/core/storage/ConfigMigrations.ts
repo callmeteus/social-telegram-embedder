@@ -192,7 +192,7 @@ const Migrations: Record<number, ConfigMigration> = {
 /**
  * Upgrades a stored config of any known version to the current schema.
  *
- * @param stored - Value read from storage.
+ * @param stored — Value read from storage.
  * @returns The result.
  */
 export function migrateConfig(stored: unknown): ConfigMigrationResult {
@@ -410,7 +410,7 @@ function isReachableRef(
 /**
  * Validates an untrusted destination ref (also used for refs arriving in runtime messages).
  *
- * @param raw - Untrusted input.
+ * @param raw — Untrusted input.
  * @returns The value, or null when unavailable.
  */
 export function sanitizeDestinationRef(raw: unknown): DestinationRef | null {

@@ -60,7 +60,7 @@ export class TelegramUserSessionError extends Error {
     /**
      * Creates the error from the classified Telegram error.
      *
-     * @param error - Classified Telegram error.
+     * @param error — Classified Telegram error.
      */
     public constructor(error: TelegramUserError) {
         super(`[telegram-user] ${error.code}`);
@@ -100,7 +100,7 @@ export class TelegramUserSession {
     /**
      * Creates the session for one account connection and its dependencies.
      *
-     * @param deps - Injected dependencies.
+     * @param deps — Injected dependencies.
      */
     public constructor(deps: TelegramUserSessionDeps) {
         this.connectionId = deps.connectionId;
@@ -149,7 +149,7 @@ export class TelegramUserSession {
     /**
      * Subscribes to snapshot changes; the listener is called right away with the current one.
      *
-     * @param listener - Listener callback.
+     * @param listener — Listener callback.
      * @returns The result.
      */
     public subscribe(listener: SessionListener): () => void {
@@ -186,8 +186,8 @@ export class TelegramUserSession {
     /**
      * Validates and stores app credentials. Refused while logged in or during a login.
      *
-     * @param rawApiId - Raw api_id typed by the user.
-     * @param rawApiHash - Raw api_hash typed by the user.
+     * @param rawApiId — Raw api_id typed by the user.
+     * @param rawApiHash — Raw api_hash typed by the user.
      */
     public async saveCredentials(rawApiId: string, rawApiHash: string): Promise<void> {
         await this.initialize();
@@ -260,7 +260,7 @@ export class TelegramUserSession {
     /**
      * Starts the phone number login flow by requesting a code.
      *
-     * @param rawPhone - Raw phone number typed by the user.
+     * @param rawPhone — Raw phone number typed by the user.
      */
     public async startPhoneLogin(rawPhone: string): Promise<void> {
         const phone = rawPhone.replace(/[^\d+]/g, "");
@@ -294,7 +294,7 @@ export class TelegramUserSession {
     /**
      * Submits the code received in Telegram (phone flow).
      *
-     * @param code - Login code from Telegram.
+     * @param code — Login code from Telegram.
      */
     public async submitCode(code: string): Promise<void> {
         const client = this.client;
@@ -327,7 +327,7 @@ export class TelegramUserSession {
     /**
      * Submits the 2FA password for either login flow.
      *
-     * @param password - Password.
+     * @param password — Password.
      */
     public async submitPassword(password: string): Promise<void> {
         if (this.snapshot.state !== TelegramUserSessionState.AWAITING_PASSWORD) {

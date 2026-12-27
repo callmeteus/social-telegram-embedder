@@ -33,7 +33,7 @@ import {
     hasXContentVideoMedia,
     readXContentHiddenMediaCount
 } from "./TimelineMedia";
-import { buildXContentArticleSnapshot, extractXContentArticleCaption } from "./XPostSnapshot";
+import { buildXContentArticleSnapshot, extractXContentArticleCaption, isXPostProtected } from "./XPostSnapshot";
 import { resolveXSendTarget, type XSendTarget } from "./SendTarget";
 import { installHistoryReview } from "./history/HistoryReview";
 import type { SocialPostSnapshot } from "../../types";
@@ -245,6 +245,7 @@ async function handleSendClick(
 
     const { postUrl, postRoot, actionBar } = target;
     const draftText = postRoot instanceof Element ? extractXContentArticleCaption(postRoot) : "";
+    const protectedHint = isXPostProtected(postRoot);
 
     const openChannelPicker = (pendingSnapshot?: SocialPostSnapshot) => {
         showDestinationPicker({
@@ -252,7 +253,7 @@ async function handleSendClick(
             platformId: SocialPlatformId.X,
             initialCaptionHtml: buildCaptionDraftHtml(pendingSnapshot?.text || draftText, postUrl),
             onSend: (destinations, captionHtml, hasSpoiler, captionAbove) => {
-                void sendToDestinations(destinations, postUrl, captionHtml, hasSpoiler, captionAbove, pendingSnapshot);
+                void sendToDestinations(destinations, postUrl, captionHtml, hasSpoiler, captionAbove, pendingSnapshot, protectedHint);
             }
         });
     };
@@ -282,7 +283,10 @@ async function handleSendClick(
                 (photoUrl) => {
                     openChannelPicker(buildXContentArticleSnapshot(postRoot, [photoUrl]));
                 },
-                SocialPlatformId.X
+                SocialPlatformId.X,
+                (selectedPhotoUrls) => {
+                    openChannelPicker(buildXContentArticleSnapshot(postRoot, selectedPhotoUrls));
+                }
             );
             return;
         }
@@ -302,7 +306,8 @@ async function sendToDestinations(
     captionHtml: string,
     hasSpoiler: boolean,
     captionAbove: boolean,
-    pendingSnapshot?: SocialPostSnapshot
+    pendingSnapshot?: SocialPostSnapshot,
+    xProtectedHint?: boolean
 ): Promise<void> {
     const photoViewerSnapshot = pendingSnapshot ?? buildXContentPhotoViewerSnapshot(window.location, document);
 
@@ -313,7 +318,8 @@ async function sendToDestinations(
         captionHtml,
         hasSpoiler,
         captionAbove,
-        postSnapshot: photoViewerSnapshot ?? undefined
+        postSnapshot: photoViewerSnapshot ?? undefined,
+        xProtectedHint: xProtectedHint === true
     });
 }
 

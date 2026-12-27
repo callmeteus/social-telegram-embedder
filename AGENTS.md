@@ -1,14 +1,22 @@
 # AGENTS.md
 
-## Sempre compilar e reinstalar a extensão ao finalizar
+## Open an issue before writing code
 
-Após concluir qualquer alteração, recompile e reinstale a extensão no primeiro perfil do Chrome (Default) antes de considerar a tarefa terminada:
+Before writing or changing any code, open an issue on GitHub in `callmeteus/social-telegram-embedder` (never on the Forgejo mirror), written in English, describing the problem or requested change (what to do, expected behavior, and relevant context). Only start implementing after the issue exists, and mention its number in the final response. This does not apply to questions or requests that do not result in code changes.
+
+## Use em-dashes instead of hyphens
+
+Use an em-dash (—) instead of a hyphen (-) as punctuation in prose, comments, documentation, and user-facing copy. Never change hyphens that are part of code, identifiers, kebab-case names, URLs, CSS, CLI flags, or list markers.
+
+## Always build and reinstall the extension when finished
+
+After completing any change, rebuild and reinstall the extension in the first Chrome profile (Default) before considering the task done:
 
 ```
 node scripts/build.mjs
 powershell -ExecutionPolicy Bypass -File scripts/reload-chrome-extension.ps1
 ```
 
-O build precisa terminar sem erros e o script precisa confirmar o reload da extensão no Chrome. Se qualquer etapa falhar, corrija o problema e execute novamente até passar.
+The build must finish without errors, and the script must confirm the extension reload in Chrome. If any step fails, fix the problem and run it again until it passes.
 
-Se o Chrome já estiver rodando com `--remote-debugging-port=9222`, o script recarrega a extensão via CDP, sem abrir janela. Sem essa porta, o reload pela CLI não é possível: use o atalho `Ctrl+Shift+U` dentro da extensão (recarrega sem abrir nada) ou recarregue manualmente em `chrome://extensions`.
+If Chrome is already running with `--remote-debugging-port=9222`, the script reloads the extension via CDP without opening a window. Without that port, CLI reload is not possible: use the `Ctrl+Shift+U` shortcut inside the extension (reloads without opening anything) or reload manually at `chrome://extensions`.

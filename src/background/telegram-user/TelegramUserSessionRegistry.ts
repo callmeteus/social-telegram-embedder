@@ -11,7 +11,7 @@ export class TelegramUserSessionRegistry {
     /**
      * Creates the registry with the factory used to build sessions on demand.
      *
-     * @param createSession - Factory used to build sessions on demand.
+     * @param createSession — Factory used to build sessions on demand.
      */
     public constructor(createSession: (connectionId: string) => TelegramUserSession) {
         this.createSession = createSession;
@@ -20,7 +20,7 @@ export class TelegramUserSessionRegistry {
     /**
      * Returns the session of an account connection, creating it when needed.
      *
-     * @param connectionId - Connection identifier.
+     * @param connectionId — Connection identifier.
      * @returns The result.
      */
     public get(connectionId: string): TelegramUserSession {
@@ -38,7 +38,7 @@ export class TelegramUserSessionRegistry {
      * Forgets a session that is not logged in (an abandoned "add account" attempt) and wipes
      * whatever its login left on disk. Logged-in sessions are kept.
      *
-     * @param connectionId - Connection identifier.
+     * @param connectionId — Connection identifier.
      */
     public async discardIfLoggedOut(connectionId: string): Promise<void> {
         const session = this.sessions.get(connectionId);

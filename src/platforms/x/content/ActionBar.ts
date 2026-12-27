@@ -20,7 +20,7 @@ export const INJECTED_ACTION_BAR_ATTR = "data-x2tg-action-bar-injected";
 /**
  * Finds the tweet post container for an action bar, including non-article timeline layouts.
  *
- * @param actionBar - Action Bar.
+ * @param actionBar — Action Bar.
  * @returns The value, or null when unavailable.
  */
 export function findTweetPostRootFromActionBar(actionBar: Element): Element | null {
@@ -54,7 +54,7 @@ export function findTweetPostRootFromActionBar(actionBar: Element): Element | nu
 /**
  * Collects tweet action bars inside a DOM subtree.
  *
- * @param root - Root.
+ * @param root — Root.
  * @returns Matching items.
  */
 export function collectTweetActionBars(root: ParentNode): Element[] {
@@ -72,7 +72,7 @@ export function collectTweetActionBars(root: ParentNode): Element[] {
 /**
  * Detects X/Twitter action toolbars across timeline and detail layouts.
  *
- * @param element - Target element.
+ * @param element — Target element.
  * @returns True when the condition holds.
  */
 export function isTweetActionBar(element: Element): boolean {
@@ -110,7 +110,7 @@ export function isTweetActionBar(element: Element): boolean {
 /**
  * Finds the most specific action bar inside a post container.
  *
- * @param postElement - Post Element.
+ * @param postElement — Post Element.
  * @returns The value, or null when unavailable.
  */
 export function findActionBar(postElement: Element): Element | null {
@@ -127,7 +127,7 @@ export function findActionBar(postElement: Element): Element | null {
 /**
  * Finds the native share button across X layout variants.
  *
- * @param scope - Scope.
+ * @param scope — Scope.
  * @returns The value, or null when unavailable.
  */
 export function findShareButton(scope: Element): HTMLButtonElement | null {
@@ -155,8 +155,8 @@ export function findShareButton(scope: Element): HTMLButtonElement | null {
 /**
  * Walks up from a control button to the slot wrapper that is a direct child of the action bar.
  *
- * @param button - Button.
- * @param actionBar - Action Bar.
+ * @param button — Button.
+ * @param actionBar — Action Bar.
  * @returns The value, or null when unavailable.
  */
 export function resolveActionSlot(button: HTMLButtonElement, actionBar: Element): HTMLElement | null {
@@ -176,7 +176,7 @@ export function resolveActionSlot(button: HTMLButtonElement, actionBar: Element)
 /**
  * Resolves where to insert the Telegram button relative to the share control.
  *
- * @param actionBar - Action Bar.
+ * @param actionBar — Action Bar.
  * @returns The value, or null when unavailable.
  */
 export function findShareInsertAnchor(actionBar: Element): Element | null {
@@ -193,7 +193,7 @@ export function findShareInsertAnchor(actionBar: Element): Element | null {
  * Resolves an action slot wrapper to the button inside it. The 2026 layout marks the slot
  * wrapper div/span with data-engagement-action and puts the real button inside.
  *
- * @param element - Action slot wrapper or button.
+ * @param element — Action slot wrapper or button.
  * @returns The button, or null when there is none.
  */
 export function asButton(element: Element | null): HTMLButtonElement | null {

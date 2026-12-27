@@ -51,7 +51,7 @@ function videoIdFromPath(pathname: string): string | null {
 /**
  * Parses a TikTok video URL or short link into its stable identity.
  *
- * @param rawUrl - Absolute or relative TikTok URL.
+ * @param rawUrl — Absolute or relative TikTok URL.
  * @returns The post identity, or null when the URL is not a shareable TikTok video.
  */
 export function parseTikTokPostUrl(rawUrl: string): TikTokPostIdentity | null {
@@ -105,7 +105,7 @@ export function parseTikTokPostUrl(rawUrl: string): TikTokPostIdentity | null {
  * Normalizes a TikTok URL to its canonical share form, dropping tracking parameters.
  * Short links are kept as links because resolving them needs a network redirect.
  *
- * @param rawUrl - Absolute or relative TikTok URL.
+ * @param rawUrl — Absolute or relative TikTok URL.
  * @returns The canonical URL, or null when the URL is not a shareable TikTok video.
  */
 export function normalizeTikTokPostUrl(rawUrl: string): string | null {
@@ -115,8 +115,8 @@ export function normalizeTikTokPostUrl(rawUrl: string): string | null {
 /**
  * Builds the canonical video URL for the current TikTok page.
  *
- * @param location - Current page location.
- * @param doc - Document holding a possible Open Graph URL.
+ * @param location — Current page location.
+ * @param doc — Document holding a possible Open Graph URL.
  * @returns The canonical URL, or null when the page is not a video view.
  */
 export function tikTokPostUrlFromPage(

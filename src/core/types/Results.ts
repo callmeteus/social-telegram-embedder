@@ -42,6 +42,8 @@ export interface DestinationSendOutcome {
  */
 export interface SendPostResult extends SendResult {
     outcomes?: DestinationSendOutcome[];
+    /** Non-fatal notice about how the post was resolved (for example a private-post fallback). */
+    warning?: string;
 }
 
 /**
@@ -61,7 +63,7 @@ export type SendPostResponse = SendPostAccepted | SendResult;
 /**
  * Type guard for {@link SendPostAccepted}.
  *
- * @param response - Response to inspect.
+ * @param response — Response to inspect.
  * @returns The result.
  */
 export function isSendPostAccepted(response: SendPostResponse | undefined): response is SendPostAccepted {

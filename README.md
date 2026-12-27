@@ -2,7 +2,7 @@
 
 # Social Telegram Embedder
 
-> Embed social posts in Telegram channels with one click - rich media on X/Twitter, Facebook, Instagram, TikTok, e621 and FurAffinity.
+> Embed social posts in Telegram channels with one click — rich media on X/Twitter, Facebook, Instagram, TikTok, e621 and FurAffinity.
 >
 > [github.com/callmeteus/social-telegram-embedder](https://github.com/callmeteus/social-telegram-embedder)
 
@@ -33,7 +33,7 @@ Sharing posts from social networks to a Telegram channel usually means copy-past
   Pick a Telegram channel
          |
          v
-  FxTwitter API resolves media
+  Signed-in x.com API resolves the post (FxTwitter/VxTwitter fallback)
          |
          v
   Telegram receives native attachments + FixupX link caption
@@ -47,7 +47,7 @@ Sharing posts from social networks to a Telegram channel usually means copy-past
 | Text-only tweets | Message with FixupX link preview |
 | Multiple images | Album preserving tweet order (10 items per batch) |
 
-Under the hood it uses the public [FxTwitter Status API](https://github.com/FxEmbed/FxEmbed/wiki/Status-Fetch-API) and the [Telegram Bot API](https://core.telegram.org/bots/api). No X login, no Telegram user session - just your bot token and channel list stored locally in the browser.
+Under the hood it uses the [Telegram Bot API](https://core.telegram.org/bots/api) plus two sources for X/Twitter posts: when you are signed in to x.com, the extension first reads the post through the logged-in X API (so private posts you can see work), then falls back to the public [FxTwitter Status API](https://github.com/FxEmbed/FxEmbed/wiki/Status-Fetch-API) and VxTwitter if that fails. No separate X login is needed — your existing x.com session is used when present.
 
 ---
 

@@ -20,7 +20,7 @@ if (!existsSync(keyPath)) {
 /**
  * Encodes a protobuf varint.
  *
- * @param value - Non-negative integer to encode.
+ * @param value — Non-negative integer to encode.
  * @returns Varint bytes.
  */
 function encodeVarint(value) {
@@ -43,8 +43,8 @@ function encodeVarint(value) {
 /**
  * Encodes a length-delimited protobuf field.
  *
- * @param fieldNumber - Protobuf field number.
- * @param payload - Field bytes.
+ * @param fieldNumber — Protobuf field number.
+ * @param payload — Field bytes.
  * @returns Encoded field bytes.
  */
 function encodeLengthDelimited(fieldNumber, payload) {

@@ -64,7 +64,7 @@ let started = false;
 /**
  * Returns the CDN mp4 URL paired with a blob video URL.
  *
- * @param blobUrl - Blob URL from a video element's src/currentSrc.
+ * @param blobUrl — Blob URL from a video element's src/currentSrc.
  * @returns The direct mp4 URL, or undefined when no mapping was captured.
  */
 export function getMp4ForBlob(blobUrl: string): string | undefined {

@@ -21,7 +21,7 @@ function canonicalE621Host(hostname: string): string | null {
 /**
  * Parses the post id and host from an E621 post URL.
  *
- * @param rawUrl - Absolute or relative post URL.
+ * @param rawUrl — Absolute or relative post URL.
  * @returns The post identity, or null when the URL is not a shareable post.
  */
 export function parseE621PostUrl(rawUrl: string): E621PostIdentity | null {
@@ -56,7 +56,7 @@ export function parseE621PostUrl(rawUrl: string): E621PostIdentity | null {
 /**
  * Normalizes an E621 post URL to its canonical form, preserving the host.
  *
- * @param rawUrl - Absolute or relative post URL.
+ * @param rawUrl — Absolute or relative post URL.
  * @returns The canonical post URL, or null when the URL is not a shareable post.
  */
 export function normalizeE621PostUrl(rawUrl: string): string | null {
@@ -72,8 +72,8 @@ export function normalizeE621PostUrl(rawUrl: string): string | null {
 /**
  * Builds the canonical post URL for the current E621 post view.
  *
- * @param location - Current page location.
- * @param doc - Document holding the post id metadata.
+ * @param location — Current page location.
+ * @param doc — Document holding the post id metadata.
  * @returns The canonical post URL, or null when the page is not a post view.
  */
 export function e621PostUrlFromPage(

@@ -37,7 +37,7 @@ export type DialogsPortFactory = (connectionId: string) => chrome.runtime.Port;
 /**
  * Opens the real dialogs port of a Telegram account connection.
  *
- * @param connectionId - Connection identifier.
+ * @param connectionId — Connection identifier.
  * @returns The result.
  */
 export function connectDialogsPort(connectionId: string): chrome.runtime.Port {
@@ -61,9 +61,9 @@ export class DialogsConnection {
     /**
      * Opens the dialogs port of one account and starts forwarding its messages.
      *
-     * @param connectionId - Connection identifier.
-     * @param handlers - Handlers.
-     * @param connect - Connect.
+     * @param connectionId — Connection identifier.
+     * @param handlers — Handlers.
+     * @param connect — Connect.
      */
     public constructor(
         connectionId: string,
@@ -85,7 +85,7 @@ export class DialogsConnection {
     /**
      * Asks the background to search Telegram; returns the request id echoed in the results.
      *
-     * @param query - Search query.
+     * @param query — Search query.
      * @returns Numeric value.
      */
     public search(query: string): number {
@@ -98,7 +98,7 @@ export class DialogsConnection {
     /**
      * Requests a chat photo.
      *
-     * @param peerId - Peer identifier.
+     * @param peerId — Peer identifier.
      */
     public requestAvatar(peerId: number): void {
         this.post({ type: DialogsRequestType.GET_AVATAR, peerId });

@@ -89,7 +89,7 @@ export const MaxDestinationsPerSend = 10;
 /**
  * Returns a stable key identifying a destination, used for dedupe and selection.
  *
- * @param ref - Destination reference.
+ * @param ref — Destination reference.
  * @returns Text value.
  */
 export function getDestinationRefKey(ref: DestinationRef): string {

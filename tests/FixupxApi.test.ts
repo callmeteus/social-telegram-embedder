@@ -5,9 +5,9 @@ import {
     chunkTweetMedia,
     extractTweetMediaItems,
     fetchTweetByFixupxUrl,
-    parseFixupxTweetUrl,
-    pickTelegramSafeVideoUrl
+    parseFixupxTweetUrl
 } from "../src/platforms/x/api/FixupxApi";
+import { pickTelegramSafeVideoUrl } from "../src/platforms/x/api/TweetVideo";
 
 describe("parseFixupxTweetUrl", () => {
     it("parses fixupx tweet URLs", () => {

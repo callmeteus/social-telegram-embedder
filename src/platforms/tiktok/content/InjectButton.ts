@@ -28,7 +28,7 @@ export const TIKTOK_INJECTED_ATTR = "data-x2tg-tiktok-injected";
 /**
  * Injects a Telegram send button into the action rail of each visible TikTok video.
  *
- * @param root - Subtree to scan.
+ * @param root — Subtree to scan.
  */
 export function injectTikTokContent(root: ParentNode = document): void {
     for (const actionBar of findTikTokActionBars(root)) {

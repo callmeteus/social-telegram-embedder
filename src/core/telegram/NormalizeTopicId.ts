@@ -4,7 +4,7 @@
  * Accepts a bare number, a link copied from a topic (`t.me/c/<chat>/<topic>` or
  * `t.me/<username>/<topic>`), and links carrying `?thread=<id>`.
  *
- * @param raw - Value from the options form, a detected topic, or stored config.
+ * @param raw — Value from the options form, a detected topic, or stored config.
  * @returns A positive safe integer, or undefined when the value is not a topic id.
  */
 export function normalizeTelegramTopicId(raw: unknown): number | undefined {

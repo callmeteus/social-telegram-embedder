@@ -9,7 +9,7 @@ const FURAFFINITY_BASE_URL = "https://www.furaffinity.net/";
 /**
  * Collects FurAffinity submission views inside a DOM subtree.
  *
- * @param root - Subtree to scan.
+ * @param root — Subtree to scan.
  * @returns The submission view elements, without duplicates.
  */
 export function findFuraffinitySubmissions(root: ParentNode): Element[] {
@@ -33,7 +33,7 @@ export function findFuraffinitySubmissions(root: ParentNode): Element[] {
 /**
  * Finds the control row where the send button belongs.
  *
- * @param submission - Submission view element.
+ * @param submission — Submission view element.
  * @returns The control row, or the submission view itself.
  */
 export function findFuraffinityInsertRow(submission: Element): Element {
@@ -120,7 +120,7 @@ function absoluteMediaUrl(value: string): string | null {
 /**
  * Maps the media shown in a FurAffinity submission view into Telegram attachments.
  *
- * @param root - Submission view subtree.
+ * @param root — Submission view subtree.
  * @returns The resolved media items, or an empty list when the view has no media.
  */
 export function extractFuraffinityMedia(root: ParentNode): SocialMediaItem[] {
@@ -177,7 +177,7 @@ function findCaptionRoot(root: Element): ParentNode {
 /**
  * Builds a content-script snapshot from the visible submission view.
  *
- * @param root - Submission view subtree.
+ * @param root — Submission view subtree.
  * @returns The snapshot used by the worker, or null when no media is visible.
  */
 export function buildFuraffinitySnapshot(root: ParentNode): SocialPostSnapshot | null {

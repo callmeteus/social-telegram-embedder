@@ -56,7 +56,7 @@ function readItemStruct(): TikTokItemStruct | null {
 /**
  * Picks the highest-bitrate playable URL from the video detail struct.
  *
- * @param item - TikTok video item struct.
+ * @param item — TikTok video item struct.
  * @returns A direct video URL, or null when the struct has none.
  */
 function pickPlayableUrl(item: TikTokItemStruct): string | null {
@@ -112,7 +112,7 @@ function pickPlayableUrl(item: TikTokItemStruct): string | null {
 /**
  * Downloads a TikTok video URL into inline bytes that survive the runtime message.
  *
- * @param url - Direct video URL from the page payload.
+ * @param url — Direct video URL from the page payload.
  * @returns Inline media descriptor, or undefined when the download fails.
  */
 async function readInlineVideo(url: string): Promise<SocialMediaItem["inlineBlob"] | undefined> {
@@ -161,7 +161,7 @@ async function readInlineVideo(url: string): Promise<SocialMediaItem["inlineBlob
  * The page's universal data payload carries the real video URL, description and
  * author, so the content script captures them before the worker sends the post.
  *
- * @param postUrl - Canonical post URL used as the source link.
+ * @param postUrl — Canonical post URL used as the source link.
  * @returns Text and media captured from the page.
  */
 export async function buildTikTokSnapshot(postUrl: string): Promise<SocialPostSnapshot> {

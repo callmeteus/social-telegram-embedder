@@ -22,7 +22,7 @@ function decodeE621Payload(encoded: string): unknown {
 /**
  * Collects E621 control strips inside a DOM subtree.
  *
- * @param root - Subtree to scan.
+ * @param root — Subtree to scan.
  * @returns The control strip elements, without duplicates.
  */
 export function findE621ControlStrips(root: ParentNode): Element[] {
@@ -46,7 +46,7 @@ export function findE621ControlStrips(root: ParentNode): Element[] {
 /**
  * Finds the last toolbar row so the send button is the final control in the strip.
  *
- * @param strip - E621 control strip.
+ * @param strip — E621 control strip.
  * @returns The row where the send button should be appended.
  */
 export function findE621InsertRow(strip: Element): Element {
@@ -58,7 +58,7 @@ export function findE621InsertRow(strip: Element): Element {
 /**
  * Reads the caption text of the post currently shown in the page.
  *
- * @param root - Subtree containing the post data payload or rendered description.
+ * @param root — Subtree containing the post data payload or rendered description.
  * @returns Plain text for the caption draft, or an empty string.
  */
 export function extractE621CaptionText(root: ParentNode): string {

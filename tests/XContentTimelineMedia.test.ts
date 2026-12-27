@@ -229,6 +229,79 @@ describe("showTimelineMediaPicker", () => {
 
         expect(onOne).toHaveBeenCalledWith("https://pbs.twimg.com/media/photo-b.jpg?name=orig");
     });
+
+    it("lets Ctrl-click toggle multiple photos and sends only the selected ones", () => {
+        const onAll = vi.fn();
+        const onOne = vi.fn();
+        const onSelected = vi.fn();
+
+        showTimelineMediaPicker(
+            [
+                "https://pbs.twimg.com/media/photo-a.jpg",
+                "https://pbs.twimg.com/media/photo-b.jpg",
+                "https://pbs.twimg.com/media/photo-c.jpg"
+            ],
+            onAll,
+            onOne,
+            undefined,
+            onSelected
+        );
+
+        expect(document.querySelector(".x2tg-picker__multi-hint")).not.toBeNull();
+
+        const thumbs = Array.from(document.querySelectorAll(".x2tg-picker__thumb")) as HTMLButtonElement[];
+        const sendSelected = document.querySelector(".x2tg-picker__send-selected") as HTMLButtonElement;
+
+        expect(sendSelected.disabled).toBe(true);
+
+        thumbs[0].dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true }));
+        thumbs[2].dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true }));
+
+        expect(onOne).not.toHaveBeenCalled();
+        expect(onAll).not.toHaveBeenCalled();
+        expect(thumbs[0].classList.contains("x2tg-picker__thumb--selected")).toBe(true);
+        expect(thumbs[1].classList.contains("x2tg-picker__thumb--selected")).toBe(false);
+        expect(thumbs[2].classList.contains("x2tg-picker__thumb--selected")).toBe(true);
+        expect(thumbs[0].getAttribute("aria-pressed")).toBe("true");
+        expect(sendSelected.disabled).toBe(false);
+
+        thumbs[2].dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true }));
+        expect(thumbs[2].classList.contains("x2tg-picker__thumb--selected")).toBe(false);
+
+        thumbs[2].dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true }));
+        sendSelected.click();
+
+        expect(onOne).not.toHaveBeenCalled();
+        expect(onSelected).toHaveBeenCalledTimes(1);
+        expect(onSelected).toHaveBeenCalledWith([
+            "https://pbs.twimg.com/media/photo-a.jpg",
+            "https://pbs.twimg.com/media/photo-c.jpg"
+        ]);
+    });
+
+    it("highlights the indicator while Ctrl is held down", () => {
+        showTimelineMediaPicker(
+            [
+                "https://pbs.twimg.com/media/photo-a.jpg",
+                "https://pbs.twimg.com/media/photo-b.jpg"
+            ],
+            vi.fn(),
+            vi.fn(),
+            undefined,
+            vi.fn()
+        );
+
+        const picker = document.querySelector(".x2tg-picker--media-choice")!;
+        const hint = document.querySelector(".x2tg-picker__multi-hint")!;
+
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Control", bubbles: true }));
+        expect(picker.classList.contains("x2tg-picker--multi-active")).toBe(true);
+        expect(hint.classList.contains("x2tg-picker__multi-hint--active")).toBe(true);
+
+        document.dispatchEvent(new KeyboardEvent("keyup", { key: "Control", bubbles: true }));
+        expect(picker.classList.contains("x2tg-picker--multi-active")).toBe(false);
+        expect(hint.classList.contains("x2tg-picker__multi-hint--active")).toBe(false);
+    });
 });
 
 describe("buildXContentArticleSnapshot", () => {

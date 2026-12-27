@@ -27,7 +27,7 @@ function isInstagramHost(hostname: string): boolean {
  *
  * Stories, profiles and the home feed are not shareable posts and are rejected.
  *
- * @param rawUrl - Absolute or relative Instagram URL.
+ * @param rawUrl — Absolute or relative Instagram URL.
  * @returns The post identity, or null when the URL is not a supported post or reel.
  */
 export function parseInstagramPostUrl(rawUrl: string): InstagramPostIdentity | null {
@@ -58,7 +58,7 @@ export function parseInstagramPostUrl(rawUrl: string): InstagramPostIdentity | n
 /**
  * Normalizes an Instagram URL to its canonical post or reel form, dropping tracking parameters.
  *
- * @param rawUrl - Absolute or relative Instagram URL.
+ * @param rawUrl — Absolute or relative Instagram URL.
  * @returns The canonical URL, or null when the URL is not a supported post or reel.
  */
 export function normalizeInstagramPostUrl(rawUrl: string): string | null {
@@ -76,7 +76,7 @@ export function normalizeInstagramPostUrl(rawUrl: string): string | null {
 /**
  * Resolves the canonical URL of the Instagram page currently shown.
  *
- * @param location - Current page location.
+ * @param location — Current page location.
  * @returns The canonical URL, or null when the page is not a post or reel view.
  */
 export function instagramPostUrlFromPage(

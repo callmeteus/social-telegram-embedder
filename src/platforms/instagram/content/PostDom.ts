@@ -22,7 +22,7 @@ const MIN_POST_PHOTO_WIDTH = 300;
 /**
  * Finds the share controls inside a DOM subtree.
  *
- * @param root - Subtree to scan.
+ * @param root — Subtree to scan.
  * @returns Share controls, without duplicates.
  */
 export function findInstagramShareControls(root: ParentNode): HTMLElement[] {
@@ -52,7 +52,7 @@ export function findInstagramShareControls(root: ParentNode): HTMLElement[] {
 /**
  * Finds the control row that owns a share button.
  *
- * @param shareControl - Instagram share control.
+ * @param shareControl — Instagram share control.
  * @returns The nearest row holding at least one other action control.
  */
 export function findInstagramActionBar(shareControl: Element): Element | null {
@@ -75,7 +75,7 @@ export function findInstagramActionBar(shareControl: Element): Element | null {
 /**
  * Finds the post container that owns an action bar.
  *
- * @param actionBar - Instagram action bar.
+ * @param actionBar — Instagram action bar.
  * @returns The article or dialog holding the post, or the action bar itself.
  */
 export function findInstagramPostRoot(actionBar: Element): Element {
@@ -126,8 +126,8 @@ export function findInstagramPostRoot(actionBar: Element): Element {
 /**
  * Resolves the canonical URL of an Instagram post from its container.
  *
- * @param root - Post container.
- * @param location - Page location, used as a fallback on dedicated post views.
+ * @param root — Post container.
+ * @param location — Page location, used as a fallback on dedicated post views.
  * @returns The canonical post URL, or null when no post can be identified.
  */
 export function extractInstagramPostUrl(
@@ -152,7 +152,7 @@ export function extractInstagramPostUrl(
 /**
  * Reads the author handle shown on an Instagram post.
  *
- * @param root - Post container.
+ * @param root — Post container.
  * @returns The handle without the leading at sign, or null when unavailable.
  */
 export function extractInstagramAuthorHandle(root: Element): string | null {
@@ -210,7 +210,7 @@ function expandInstagramCaption(root: Element): void {
 /**
  * Reads the caption text of an Instagram post without the surrounding interface labels.
  *
- * @param root - Post container.
+ * @param root — Post container.
  * @returns Plain caption text, or an empty string behind a login wall.
  */
 export function extractInstagramCaptionText(root: Element): string {
@@ -262,7 +262,7 @@ export function extractInstagramCaptionText(root: Element): string {
  * The mapping is captured in the page world by the MAIN-world injector, so each
  * video element resolves to its own mp4 instead of an unrelated feed video.
  *
- * @param blobUrl - Blob URL from the video element.
+ * @param blobUrl — Blob URL from the video element.
  * @returns A direct video URL without the MediaSource byte range, or undefined.
  */
 function findCdnVideoUrl(blobUrl: string): string | undefined {
@@ -276,7 +276,7 @@ function findCdnVideoUrl(blobUrl: string): string | undefined {
  * surrounding profile pictures are page chrome, never post media, so they are skipped.
  * Carousels and photo posts produce one item per photo.
  *
- * @param root - Post container.
+ * @param root — Post container.
  * @returns Media items in display order.
  */
 export function extractInstagramMedia(root: Element): SocialMediaItem[] {
@@ -341,8 +341,8 @@ function extractInstagramPhotos(root: Element): SocialMediaItem[] {
 /**
  * Builds a Telegram snapshot from an Instagram post container.
  *
- * @param root - Post container.
- * @param postUrl - Canonical post URL used as the source link.
+ * @param root — Post container.
+ * @param postUrl — Canonical post URL used as the source link.
  * @returns Text and media captured from the page, empty when the content is behind a login wall.
  */
 export function buildInstagramSnapshot(root: Element, postUrl: string): SocialPostSnapshot {

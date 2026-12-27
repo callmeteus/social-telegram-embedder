@@ -11,6 +11,7 @@ import { extractTweetUrlFromElement } from "../../url/FixupxUrl";
 import { getPlatformSiteForUrl } from "../../../site";
 import { SocialPlatformId } from "../../../types";
 import { asButton, findActionBar } from "../ActionBar";
+import { isXPostProtected } from "../XPostSnapshot";
 import { buildHistorySnapshot } from "./HistoryCard";
 import { HistoryReviewPanel } from "./HistoryReviewPanel";
 import { collectHistoryPosts, expandHistoryFeed, hasHistoryLoadingIndicator, HistoryReviewQueue, X_HISTORY_POST_SELECTOR, type HistoryQueueEntry } from "./HistoryReviewQueue";
@@ -634,13 +635,15 @@ class HistoryReviewSession {
     private async sendCard(entry: HistoryQueueEntry): Promise<AnswerOutcome> {
         this.panel.setStatus(t("historyModeSending"));
 
+        const postElement = this.findLivePost(entry.card.url, entry.element);
         const request = await sendPostToDestinations({
             platformId: SocialPlatformId.X,
             destinations: this.destinations,
             postUrl: entry.card.url,
             captionHtml: buildCaptionDraftHtml(entry.card.captionText, entry.card.url),
             postSnapshot: buildHistorySnapshot(entry.card, this.mediaChoice),
-            reportDuplicate: false
+            reportDuplicate: false,
+            xProtectedHint: isXPostProtected(postElement)
         });
 
         if (request.outcome === SendPostOutcome.DUPLICATE) {

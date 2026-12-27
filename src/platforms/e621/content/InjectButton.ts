@@ -32,7 +32,7 @@ const E621_SEND_ICON_PATHS = [
 /**
  * Injects a Telegram send button into the control strip of each visible E621 post.
  *
- * @param root - Subtree to scan.
+ * @param root — Subtree to scan.
  */
 export function injectE621Content(root: ParentNode = document): void {
     for (const strip of findE621ControlStrips(root)) {
