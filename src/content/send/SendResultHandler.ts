@@ -1,4 +1,3 @@
-import { dismissProgressToast } from "../ui/Toast";
 import { showSendResultToast } from "../ui/picker/SendFeedback";
 import { markRecentSend, takePendingSend } from "./PendingSend";
 import { publishSendDone } from "./SendOutcomeBus";
@@ -11,7 +10,11 @@ import type { SendPostDonePayload } from "../../core/network/SendProgress";
  */
 export function handleSendPostDone(payload: SendPostDonePayload): void {
     publishSendDone(payload);
-    dismissProgressToast(payload.requestId);
+
+    if (!payload.result.ok) {
+        // Full failure details land in the page console (F12) so send errors stay diagnosable.
+        console.error("[x2tg] send failed: %s %O", payload.result.error ?? "unknown error", payload.result);
+    }
 
     const pending = takePendingSend(payload.requestId);
 
@@ -21,5 +24,5 @@ export function handleSendPostDone(payload: SendPostDonePayload): void {
 
     const destinations = pending?.destinations ?? payload.result.outcomes?.map((outcome) => ({ label: outcome.label })) ?? [];
 
-    showSendResultToast(payload.result, destinations);
+    showSendResultToast(payload.result, destinations, payload.requestId);
 }

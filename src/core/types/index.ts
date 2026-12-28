@@ -31,6 +31,7 @@ export { isSendPostAccepted } from "./Results";
 export {
     RuntimeMessageType,
     type ChannelPhotoResponse,
+    type DevReloadMessage,
     type DiscoverChannelsMessage,
     type GetBotInfoMessage,
     type GetChannelPhotoMessage,

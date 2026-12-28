@@ -184,7 +184,7 @@ describe("showTimelineMediaPicker", () => {
             onOne
         );
 
-        const allButton = document.querySelector(".x2tg-picker__item") as HTMLButtonElement;
+        const allButton = document.querySelector(".x2tg-picker__all-button") as HTMLButtonElement;
         allButton.click();
         expect(onAll).toHaveBeenCalledTimes(1);
         expect(onOne).not.toHaveBeenCalled();
@@ -252,6 +252,7 @@ describe("showTimelineMediaPicker", () => {
         const thumbs = Array.from(document.querySelectorAll(".x2tg-picker__thumb")) as HTMLButtonElement[];
         const sendSelected = document.querySelector(".x2tg-picker__send-selected") as HTMLButtonElement;
 
+        expect(sendSelected.hidden).toBe(true);
         expect(sendSelected.disabled).toBe(true);
 
         thumbs[0].dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true }));
@@ -263,10 +264,18 @@ describe("showTimelineMediaPicker", () => {
         expect(thumbs[1].classList.contains("x2tg-picker__thumb--selected")).toBe(false);
         expect(thumbs[2].classList.contains("x2tg-picker__thumb--selected")).toBe(true);
         expect(thumbs[0].getAttribute("aria-pressed")).toBe("true");
+        expect(sendSelected.hidden).toBe(false);
         expect(sendSelected.disabled).toBe(false);
 
         thumbs[2].dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true }));
         expect(thumbs[2].classList.contains("x2tg-picker__thumb--selected")).toBe(false);
+        expect(sendSelected.hidden).toBe(false);
+
+        thumbs[0].dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true }));
+        expect(sendSelected.hidden).toBe(true);
+        expect(sendSelected.disabled).toBe(true);
+
+        thumbs[0].dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true }));
 
         thumbs[2].dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true }));
         sendSelected.click();
@@ -293,14 +302,17 @@ describe("showTimelineMediaPicker", () => {
 
         const picker = document.querySelector(".x2tg-picker--media-choice")!;
         const hint = document.querySelector(".x2tg-picker__multi-hint")!;
+        const initialText = hint.textContent;
 
         document.dispatchEvent(new KeyboardEvent("keydown", { key: "Control", bubbles: true }));
         expect(picker.classList.contains("x2tg-picker--multi-active")).toBe(true);
         expect(hint.classList.contains("x2tg-picker__multi-hint--active")).toBe(true);
+        expect(hint.textContent).toBe(initialText);
 
         document.dispatchEvent(new KeyboardEvent("keyup", { key: "Control", bubbles: true }));
         expect(picker.classList.contains("x2tg-picker--multi-active")).toBe(false);
         expect(hint.classList.contains("x2tg-picker__multi-hint--active")).toBe(false);
+        expect(hint.textContent).toBe(initialText);
     });
 });
 

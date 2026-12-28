@@ -1,4 +1,6 @@
 import { DialogsConnection, type DialogsPortFactory } from "./DialogsConnection";
+import { getMemoryPickerFeed, setMemoryPickerFeed } from "./PickerFeedCache";
+import { loadCachedDialogs, loadCachedFolders } from "../../../core/telegram-user/DialogsCache";
 import type { TelegramDialogEntry, TelegramFolder } from "../../../core/telegram-user/Dialogs";
 import { TelegramUserSessionState, type TelegramUserSessionSnapshot } from "../../../core/telegram-user/SessionTypes";
 
@@ -65,7 +67,15 @@ export class AccountFeeds {
      */
     public constructor(connectionIds: string[], handlers: AccountFeedsHandlers, connect?: DialogsPortFactory) {
         for (const connectionId of connectionIds) {
-            const feed: AccountFeed = { connectionId, session: null, dialogs: [], folders: [], done: false, searchResults: [] };
+            const memory = getMemoryPickerFeed(connectionId);
+            const feed: AccountFeed = {
+                connectionId,
+                session: null,
+                dialogs: memory?.dialogs ?? [],
+                folders: memory?.folders ?? [],
+                done: false,
+                searchResults: []
+            };
             const connection = new DialogsConnection(connectionId, {
                 onSession: (snapshot) => {
                     feed.session = snapshot;
@@ -74,10 +84,16 @@ export class AccountFeeds {
                 onDialogs: (dialogs, done) => {
                     feed.dialogs = dialogs;
                     feed.done = done;
+
+                    if (dialogs.length > 0) {
+                        setMemoryPickerFeed(connectionId, dialogs, feed.folders);
+                    }
+
                     handlers.onChange();
                 },
                 onFolders: (folders) => {
                     feed.folders = folders;
+                    setMemoryPickerFeed(connectionId, feed.dialogs, folders);
                     handlers.onChange();
                 },
                 onSearchResults: (requestId, results) => {
@@ -95,6 +111,31 @@ export class AccountFeeds {
             }, connect);
 
             this.entries.set(connectionId, { feed, connection, searchRequestId: 0, searchPending: false });
+
+            // Paint the last saved list right away while the port and Telegram wake up. If fresh
+            // data already arrived, skip the cache hydration so it never overwrites newer rows.
+            void Promise.all([loadCachedDialogs(connectionId), loadCachedFolders(connectionId)]).then(([dialogs, folders]) => {
+                if (feed.dialogs.length > 0 || feed.done) {
+                    return;
+                }
+
+                let changed = false;
+
+                if (dialogs.length > 0) {
+                    feed.dialogs = dialogs;
+                    changed = true;
+                }
+
+                if (folders.length > 0) {
+                    feed.folders = folders;
+                    changed = true;
+                }
+
+                if (changed) {
+                    setMemoryPickerFeed(connectionId, feed.dialogs, feed.folders);
+                    handlers.onChange();
+                }
+            });
         }
     }
 

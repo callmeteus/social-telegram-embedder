@@ -10,6 +10,8 @@ import {
     staticAssetPaths
 } from "./build-lib.mjs";
 import * as esbuild from "esbuild";
+import { DEV_RELOAD_URL } from "./dev-reload-config.mjs";
+import { startDevReloadServer } from "./dev-reload-server.mjs";
 import { OPTIONS_DEV_PORT } from "./options-dev-port.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -18,6 +20,36 @@ const STATIC_COPY_DEBOUNCE_MS = 200;
 const ICONS_PATH = join(root, "icons");
 
 let staticCopyTimer = null;
+let initialReloadRequested = false;
+let notifyBuildReady = () => {};
+
+/**
+ * Triggers one reload through the normal script so the running extension picks
+ * up the development bundle that contains the auto-reload client.
+ */
+function requestInitialExtensionReload() {
+    if (process.platform !== "win32") {
+        return;
+    }
+
+    const scriptPath = join(__dirname, "reload-chrome-extension.ps1");
+    const child = spawn("powershell", ["-ExecutionPolicy", "Bypass", "-File", scriptPath], {
+        cwd: root,
+        windowsHide: true,
+        stdio: "ignore"
+    });
+
+    child.on("error", () => {
+        console.debug("[dev] could not start the initial extension reload script");
+    });
+    child.on("exit", (code) => {
+        if (code === 0) {
+            console.log("[dev] running extension reloaded once to activate auto-reload");
+        } else {
+            console.warn("[dev] initial extension reload failed; use Ctrl+Shift+U or Load unpacked once");
+        }
+    });
+}
 
 /**
  * Debounces static asset copies triggered by file watchers and esbuild.
@@ -30,6 +62,7 @@ function scheduleStaticCopy(reason) {
     staticCopyTimer = setTimeout(async () => {
         await copyStaticAssets();
         console.log(`[dev] static assets updated (${reason})`);
+        notifyBuildReady(reason);
     }, STATIC_COPY_DEBOUNCE_MS);
 }
 
@@ -65,8 +98,26 @@ function watchStaticAssets() {
 generateIconsOnce();
 await copyStaticAssets();
 
+let reloadServer;
+
+try {
+    reloadServer = await startDevReloadServer();
+} catch (error) {
+    console.error("[dev] could not start the extension reload server: %O", error);
+    process.exit(1);
+}
+
+notifyBuildReady = () => {
+    reloadServer.notifyBuild();
+
+    if (!initialReloadRequested) {
+        initialReloadRequested = true;
+        requestInitialExtensionReload();
+    }
+};
+
 const context = await esbuild.context({
-    ...getBundleOptions(),
+    ...getBundleOptions({ devAutoReloadUrl: DEV_RELOAD_URL }),
     plugins: [
         {
             name: "dev-copy-static-on-rebuild",
@@ -89,7 +140,7 @@ const optionsDevPort = Number(process.env.OPTIONS_DEV_PORT ?? OPTIONS_DEV_PORT);
 
 startOptionsViteServer(optionsDevPort);
 
-console.log("[dev] extension: reload in chrome://extensions after changes");
+console.log("[dev] extension: auto-reloads after rebuilds (Ctrl+Shift+U still reloads manually)");
 console.log(`[dev] options UI: http://localhost:${optionsDevPort}/dev.html?popup=1 (Vite hot reload)`);
 
 /**

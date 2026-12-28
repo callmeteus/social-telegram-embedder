@@ -183,9 +183,6 @@
     "xMediaChoiceMultiHint": {
         "message": "Hold Ctrl and click to select multiple"
     },
-    "xMediaChoiceMultiActive": {
-        "message": "Ctrl held: click to select or deselect"
-    },
     "xMediaChoiceSendSelected": {
         "message": "Send selected ($1)",
         "placeholders": {

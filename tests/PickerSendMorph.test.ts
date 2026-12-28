@@ -105,10 +105,15 @@ describe("picker send morph", () => {
         const flight = calls.find((call) => call.element === ghost);
         const reveal = calls.find((call) => call.element === toast);
 
-        expect(flight?.keyframes[1].transform).toBe("translate(800px, 650px) scale(0.5, 0.1)");
+        expect(flight?.keyframes[1].transform).toBe("translate(800px, 650px)");
+        expect(flight?.keyframes[1].width).toBe("160px");
+        expect(flight?.keyframes[1].height).toBe("48px");
+        expect(flight?.keyframes[1].transform).not.toContain("scale");
         expect(flight?.keyframes[2].opacity).toBe(0);
         expect(reveal?.keyframes[0].opacity).toBe(0);
         expect(reveal?.options.fill).toBe("backwards");
+        expect(ghost.style.overflow).toBe("hidden");
+        expect(ghost.firstElementChild?.getAttribute("aria-hidden")).toBe("true");
 
         await Promise.resolve();
         await Promise.resolve();

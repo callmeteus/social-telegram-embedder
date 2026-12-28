@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { dismissProgressToast, updateProgressToast } from "../src/content/ui/Toast";
+import { dismissProgressToast, morphProgressToast, updateProgressToast } from "../src/content/ui/Toast";
 
 const INDETERMINATE_CLASS = "x2tg-toast__progress-track--indeterminate";
 
@@ -69,5 +69,49 @@ describe("progress toast", () => {
 
         expect(document.querySelector(".x2tg-toast--progress")).toBeNull();
         expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("morphs the progress toast into the result toast in place", () => {
+        updateProgressToast("req", "Enviando mídia para o Telegram...");
+        const root = document.querySelector<HTMLElement>(".x2tg-toast--progress")!;
+
+        expect(morphProgressToast("req", "Enviado para Canal A", "success")).toBe(true);
+        expect(document.querySelector(".x2tg-toast--progress")).toBeNull();
+        expect(document.querySelectorAll(".x2tg-toast")).toHaveLength(1);
+        expect(root.classList.contains("x2tg-toast--success")).toBe(true);
+        expect(root.textContent).toBe("Enviado para Canal A");
+        expect(root.querySelector(".x2tg-toast__progress-track")).toBeNull();
+        expect(morphProgressToast("req", "again", "success")).toBe(false);
+
+        vi.advanceTimersByTime(4300);
+        expect(document.querySelector(".x2tg-toast")).not.toBeNull();
+        vi.advanceTimersByTime(2000);
+        expect(document.querySelector(".x2tg-toast")).toBeNull();
+    });
+
+    it("falls back when there is no progress toast to morph", () => {
+        expect(morphProgressToast("missing", "Enviado", "success")).toBe(false);
+    });
+
+    it("survives a progress-end dismissal that arrives right before the morph", () => {
+        updateProgressToast("req", "Enviando mídia para o Telegram...");
+        const root = document.querySelector<HTMLElement>(".x2tg-toast--progress")!;
+
+        // SendJobRunner broadcasts SEND_PROGRESS_END before delivering SEND_POST_DONE.
+        dismissProgressToast("req");
+        expect(root.classList.contains("x2tg-toast--hide")).toBe(true);
+
+        expect(morphProgressToast("req", "Enviado para Canal A", "success")).toBe(true);
+        expect(root.classList.contains("x2tg-toast--hide")).toBe(false);
+
+        vi.advanceTimersByTime(1000);
+        expect(document.querySelector(".x2tg-toast")).toBe(root);
+        expect(root.isConnected).toBe(true);
+
+        vi.advanceTimersByTime(5000);
+        expect(document.querySelector(".x2tg-toast")).toBe(root);
+
+        vi.advanceTimersByTime(500);
+        expect(document.querySelector(".x2tg-toast")).toBeNull();
     });
 });

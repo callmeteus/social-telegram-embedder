@@ -10,7 +10,15 @@ export enum RuntimeMessageType {
     GET_BOT_INFO = "GET_BOT_INFO",
     DISCOVER_CHANNELS = "DISCOVER_CHANNELS",
     GET_CHANNEL_PHOTO = "GET_CHANNEL_PHOTO",
-    INJECT_INSTAGRAM_VIDEO_MAP = "INJECT_INSTAGRAM_VIDEO_MAP"
+    INJECT_INSTAGRAM_VIDEO_MAP = "INJECT_INSTAGRAM_VIDEO_MAP",
+    DEV_RELOAD = "DEV_RELOAD"
+}
+
+/**
+ * Request from the development reload page to reload the extension and close its tab.
+ */
+export interface DevReloadMessage {
+    type: RuntimeMessageType.DEV_RELOAD;
 }
 
 /**
@@ -107,4 +115,5 @@ export type RuntimeMessage =
     | GetBotInfoMessage
     | DiscoverChannelsMessage
     | GetChannelPhotoMessage
-    | InjectInstagramVideoMapMessage;
+    | InjectInstagramVideoMapMessage
+    | DevReloadMessage;

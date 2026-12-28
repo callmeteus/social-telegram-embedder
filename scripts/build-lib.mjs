@@ -47,7 +47,8 @@ export const entries = [
     { in: "src/content/InstagramVideoMapBootstrap.ts", out: "instagram-video-map-bootstrap" },
     { in: "src/injected/InstagramVideoMap.ts", out: "instagram-video-map" },
     { in: "src/options/OptionsPage.ts", out: "options" },
-    { in: "src/popup/Popup.ts", out: "popup" }
+    { in: "src/popup/Popup.ts", out: "popup" },
+    { in: "src/dev/ReloadPage.ts", out: "reload" }
 ];
 
 /**
@@ -70,6 +71,7 @@ export const staticAssetPaths = [
     join(root, "src/options/SetupWizard.css"),
     join(root, "src/popup/Popup.html"),
     join(root, "src/popup/Popup.css"),
+    join(root, "src/dev/reload.html"),
     join(root, "src/content/styles/content.css"),
     join(root, "icons"),
     join(root, MTCUTE_WASM_SOURCE)
@@ -109,6 +111,7 @@ async function copyStaticAssetsOnce() {
     await copyFileWithRetry(join(root, "src/options/SetupWizard.css"), join(output, "setup.css"));
     await copyFileWithRetry(join(root, "src/popup/Popup.html"), join(output, "popup.html"));
     await copyFileWithRetry(join(root, "src/popup/Popup.css"), join(output, "popup.css"));
+    await copyFileWithRetry(join(root, "src/dev/reload.html"), join(output, "reload.html"));
     await copyFileWithRetry(join(root, "src/content/styles/content.css"), join(output, "content.css"));
     await copyDirectoryWithRetry(join(root, "icons"), join(output, "icons"));
     await copyFileWithRetry(join(root, MTCUTE_WASM_SOURCE), join(output, MtcuteWasmFileName));
@@ -236,8 +239,11 @@ function sleep(durationMs) {
 
 /**
  * Returns the shared esbuild options for extension bundles.
+ *
+ * @param options — Bundle overrides.
+ * @param options.devAutoReloadUrl — WebSocket URL baked into development builds.
  */
-export function getBundleOptions() {
+export function getBundleOptions(options = {}) {
     return {
         entryPoints: entries.map((entry) => ({
             in: join(root, entry.in),
@@ -247,7 +253,10 @@ export function getBundleOptions() {
         outdir: getDist(),
         format: "iife",
         target: currentTarget === "firefox" ? "firefox128" : "chrome120",
-        logLevel: "info"
+        logLevel: "info",
+        define: {
+            __DEV_AUTO_RELOAD_URL__: JSON.stringify(options.devAutoReloadUrl ?? "")
+        }
     };
 }
 

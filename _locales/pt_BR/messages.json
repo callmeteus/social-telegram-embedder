@@ -183,9 +183,6 @@
     "xMediaChoiceMultiHint": {
         "message": "Segure Ctrl e clique para selecionar várias"
     },
-    "xMediaChoiceMultiActive": {
-        "message": "Ctrl pressionado: clique para marcar ou desmarcar"
-    },
     "xMediaChoiceSendSelected": {
         "message": "Enviar selecionadas ($1)",
         "placeholders": {

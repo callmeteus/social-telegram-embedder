@@ -13,11 +13,23 @@ function foldersStorageKey(connectionId: string): string {
     return `${FOLDERS_CACHE_STORAGE_PREFIX}${connectionId}`;
 }
 
+function hasStorage(): boolean {
+    try {
+        return typeof storage.local?.get === "function" && typeof storage.local?.set === "function";
+    } catch {
+        return false;
+    }
+}
+
 /**
  * Reads the chat list an account saved after its last full load, so the picker can show it
  * while the fresh list is still loading. Returns an empty list when missing or unreadable.
  */
 export async function loadCachedDialogs(connectionId: string): Promise<TelegramDialogEntry[]> {
+    if (!hasStorage()) {
+        return [];
+    }
+
     try {
         const key = storageKey(connectionId);
         const result = await storage.local.get(key);
@@ -34,6 +46,10 @@ export async function loadCachedDialogs(connectionId: string): Promise<TelegramD
  * Saves an account's latest full chat list (this device only; cleared with its session).
  */
 export async function saveCachedDialogs(connectionId: string, entries: TelegramDialogEntry[]): Promise<void> {
+    if (!hasStorage()) {
+        return;
+    }
+
     try {
         await storage.local.set({ [storageKey(connectionId)]: entries.slice(0, DIALOGS_CACHE_LIMIT) });
     } catch (err) {
@@ -46,6 +62,10 @@ export async function saveCachedDialogs(connectionId: string, entries: TelegramD
  * missing or unreadable.
  */
 export async function loadCachedFolders(connectionId: string): Promise<TelegramFolder[]> {
+    if (!hasStorage()) {
+        return [];
+    }
+
     try {
         const key = foldersStorageKey(connectionId);
         const result = await storage.local.get(key);
@@ -62,6 +82,10 @@ export async function loadCachedFolders(connectionId: string): Promise<TelegramF
  * Saves an account's chat folders (this device only; cleared with its session).
  */
 export async function saveCachedFolders(connectionId: string, folders: TelegramFolder[]): Promise<void> {
+    if (!hasStorage()) {
+        return;
+    }
+
     try {
         await storage.local.set({ [foldersStorageKey(connectionId)]: folders });
     } catch (err) {
@@ -73,6 +97,10 @@ export async function saveCachedFolders(connectionId: string, folders: TelegramF
  * Removes an account's saved chat list and folders.
  */
 export async function clearCachedDialogs(connectionId: string): Promise<void> {
+    if (!hasStorage()) {
+        return;
+    }
+
     await storage.local.remove([storageKey(connectionId), foldersStorageKey(connectionId)]);
 }
 

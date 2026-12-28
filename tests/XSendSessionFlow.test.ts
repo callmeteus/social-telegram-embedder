@@ -4,6 +4,7 @@ const spies = vi.hoisted(() => ({
     sendRuntimeMessage: vi.fn(),
     updateProgressToast: vi.fn(),
     dismissProgressToast: vi.fn(),
+    morphProgressToast: vi.fn(() => false),
     showToast: vi.fn()
 }));
 
@@ -15,6 +16,7 @@ vi.mock("../src/core/extension", () => ({
 vi.mock("../src/content/ui/Toast", () => ({
     updateProgressToast: spies.updateProgressToast,
     dismissProgressToast: spies.dismissProgressToast,
+    morphProgressToast: spies.morphProgressToast,
     showToast: spies.showToast,
     openOptionsPage: vi.fn()
 }));

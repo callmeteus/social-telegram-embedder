@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { closeDestinationPicker, getDestinationsKey, showDestinationPicker } from "../src/content/ui/picker";
+import { resetMemoryPickerFeeds } from "../src/content/ui/picker/PickerFeedCache";
 import { TelegramFolderColor, type TelegramDialogEntry } from "../src/core/telegram-user/Dialogs";
 import { DialogsPortMessageType, DialogsRequestType } from "../src/core/telegram-user/PortProtocol";
 import { TelegramUserSessionState } from "../src/core/telegram-user/SessionTypes";
@@ -77,6 +78,7 @@ function openWithAccount(onSend = vi.fn()): { fake: FakePort; onSend: typeof onS
 
 afterEach(() => {
     closeDestinationPicker();
+    resetMemoryPickerFeeds();
     vi.useRealTimers();
 });
 

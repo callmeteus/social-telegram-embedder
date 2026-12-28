@@ -11,6 +11,7 @@ import { handleSendPostDone } from "./send/SendResultHandler";
 import { socialPlatforms } from "../platforms/registry";
 import { dismissProgressToast, updateProgressToast } from "./ui/Toast";
 import { startInstagramVideoMapListener } from "./media/InstagramVideoMap";
+import { prefetchPickerCache } from "./ui/picker/PickerFeedCache";
 
 let domObserver: MutationObserver | null = null;
 let rescanTimer: number | undefined;
@@ -104,6 +105,7 @@ function startObserver(): void {
     }
 
     startInstagramVideoMapListener();
+    void prefetchPickerCache();
 
     // Shared-DOM marker identifying which browser ran the content script.
     // Useful for diagnostics and for the cross-browser smoke tests.

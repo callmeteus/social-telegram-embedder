@@ -15,6 +15,12 @@ import { applyAvatar, applyPickerRowState, createPickerRow, PickerPinToggleClass
 import { PickerPinnedRowClass, PinnedReorder } from "./PinnedReorder";
 import { createCaptionEditor, type CaptionEditor } from "./CaptionEditor";
 import { capturePickerSendGhost } from "./SendMorph";
+import {
+    getCachedPickerAvatar,
+    hasCachedPickerAvatar,
+    loadCachedPickerAvatars,
+    setCachedPickerAvatar
+} from "./PickerAvatarCache";
 import { sendRuntimeMessage } from "../../../core/extension/ExtensionContext";
 import { t } from "../../../core/i18n/I18n";
 import { createLucideSvgElement } from "../../../core/ui/LucideIcon";
@@ -100,9 +106,9 @@ export interface DestinationPickerOptions {
 }
 
 /**
- * Avatars survive across picker openings for the page lifetime, keyed by {@link getAvatarKey}.
+ * Avatars survive across picker openings and page reloads in the local cache, keyed by
+ * {@link getAvatarKey}. Keys already requested in this page are not fetched again.
  */
-const avatarCache = new Map<string, string | null>();
 const requestedAvatars = new Set<string>();
 
 let activePicker: DestinationPickerView | null = null;
@@ -309,6 +315,12 @@ class DestinationPickerView {
 
         this.render();
         this.searchInput.focus();
+
+        void loadCachedPickerAvatars().then((added) => {
+            if (added && activePicker === this) {
+                this.applyCachedAvatars();
+            }
+        });
 
         for (const type of KEY_EVENTS) {
             window.addEventListener(type, this.keyHandler, true);
@@ -555,10 +567,10 @@ class DestinationPickerView {
             active: false,
             pinnedToTop: this.isPinned(item.key),
             selectedTopicCount,
-            avatarUrl: avatarKey ? avatarCache.get(avatarKey) : undefined
+            avatarUrl: avatarKey ? getCachedPickerAvatar(avatarKey) : undefined
         });
 
-        if (avatarKey && !requestedAvatars.has(avatarKey)) {
+        if (avatarKey && !requestedAvatars.has(avatarKey) && !hasCachedPickerAvatar(avatarKey)) {
             this.requestAvatar(item, avatarKey);
         }
 
@@ -586,7 +598,7 @@ class DestinationPickerView {
         const status = this.accounts.status;
 
         if (status === AccountFeedsStatus.CONNECTING) {
-            return t("pickerConnecting");
+            return sections.length > 0 ? null : t("pickerConnecting");
         }
 
         if (status === AccountFeedsStatus.SIGNED_OUT) {
@@ -880,19 +892,50 @@ class DestinationPickerView {
     }
 
     private handleAvatar(avatarKey: string, dataUrl: string | null): void {
-        avatarCache.set(avatarKey, dataUrl);
-
         if (!dataUrl) {
             return;
         }
 
-        for (const avatar of Array.from(this.list.querySelectorAll(`[data-avatar-key="${avatarKey}"]`))) {
-            const row = avatar.closest(".x2tg-picker__item");
+        setCachedPickerAvatar(avatarKey, dataUrl);
+        this.applyAvatarToRows(avatarKey, dataUrl);
+    }
 
-            if (row instanceof HTMLElement) {
+    private applyCachedAvatars(): void {
+        for (const [avatarKey, row] of this.avatarRows()) {
+            const dataUrl = getCachedPickerAvatar(avatarKey);
+
+            if (dataUrl) {
                 applyAvatar(row, dataUrl);
             }
         }
+    }
+
+    private applyAvatarToRows(avatarKey: string, dataUrl: string): void {
+        for (const [key, row] of this.avatarRows()) {
+            if (key === avatarKey) {
+                applyAvatar(row, dataUrl);
+            }
+        }
+    }
+
+    private avatarRows(): [string, HTMLElement][] {
+        const result: [string, HTMLElement][] = [];
+
+        for (const item of this.flatItems) {
+            const avatarKey = getAvatarKey(item);
+
+            if (!avatarKey) {
+                continue;
+            }
+
+            const row = this.rows.get(item.key);
+
+            if (row) {
+                result.push([avatarKey, row]);
+            }
+        }
+
+        return result;
     }
 
     private handleScroll(): void {

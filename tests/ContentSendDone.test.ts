@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const spies = vi.hoisted(() => ({
     dismissProgressToast: vi.fn(),
+    morphProgressToast: vi.fn(),
     showToast: vi.fn()
 }));
 
@@ -25,6 +26,7 @@ function done(requestId: string, result: Parameters<typeof handleSendPostDone>[0
 
 beforeEach(() => {
     spies.dismissProgressToast.mockClear();
+    spies.morphProgressToast.mockReset().mockReturnValue(false);
     spies.showToast.mockClear();
     resetPendingSends();
 });
@@ -34,7 +36,8 @@ afterEach(() => {
 });
 
 describe("handleSendPostDone", () => {
-    it("closes the progress toast, shows the outcome and starts the resend debounce", () => {
+    it("morphs the progress toast into the outcome and starts the resend debounce", () => {
+        spies.morphProgressToast.mockReturnValue(true);
         registerPendingSend("r1", {
             dedupeKey: "c1:https://x.com/a/status/1",
             destinations: [{ ref: { type: "CHANNEL", channelId: "c1" }, label: "Canal A" }]
@@ -42,12 +45,14 @@ describe("handleSendPostDone", () => {
 
         handleSendPostDone(done("r1", { ok: true, outcomes: [{ label: "Canal A", ok: true }] }));
 
-        expect(spies.dismissProgressToast).toHaveBeenCalledWith("r1");
-        expect(spies.showToast).toHaveBeenCalledWith("Sent to Canal A", "success");
+        expect(spies.morphProgressToast).toHaveBeenCalledWith("r1", "Sent to Canal A", "success");
+        expect(spies.showToast).not.toHaveBeenCalled();
+        expect(spies.dismissProgressToast).not.toHaveBeenCalled();
         expect(wasRecentlySent("c1:https://x.com/a/status/1")).toBe(true);
     });
 
     it("does not debounce a failed send", () => {
+        spies.morphProgressToast.mockReturnValue(true);
         registerPendingSend("r2", {
             dedupeKey: "c1:https://x.com/a/status/1",
             destinations: [{ ref: { type: "CHANNEL", channelId: "c1" }, label: "Canal A" }]
@@ -55,7 +60,8 @@ describe("handleSendPostDone", () => {
 
         handleSendPostDone(done("r2", { ok: false, error: "Falhou" }));
 
-        expect(spies.showToast).toHaveBeenCalledWith("Falhou", "error");
+        expect(spies.morphProgressToast).toHaveBeenCalledWith("r2", "Falhou", "error");
+        expect(spies.showToast).not.toHaveBeenCalled();
         expect(wasRecentlySent("c1:https://x.com/a/status/1")).toBe(false);
     });
 
@@ -68,7 +74,7 @@ describe("handleSendPostDone", () => {
             ]
         }));
 
-        expect(spies.dismissProgressToast).toHaveBeenCalledWith("r3");
+        expect(spies.morphProgressToast).toHaveBeenCalledWith("r3", "Sent to 2 destinations", "success");
         expect(spies.showToast).toHaveBeenCalledWith("Sent to 2 destinations", "success");
     });
 

@@ -8,8 +8,8 @@ if (-not (Test-Path $securePrefs)) {
     throw "Chrome Default profile not found at $securePrefs"
 }
 
-# Fast path: a Chrome running with --remote-debugging-port can reload the extension
-# with zero UI. See scripts/reload-extension-cdp.mjs.
+# Fast path: a Chrome running with --remote-debugging-port on a non-default
+# profile can reload the extension with zero UI. See scripts/reload-extension-cdp.mjs.
 $node = Get-Command node -ErrorAction SilentlyContinue
 
 if ($node) {
@@ -21,19 +21,8 @@ if ($node) {
         exit 0
     }
 
-    Write-Host "CDP not available, falling back to the extensions page."
+    Write-Host "CDP not available, reloading through the extension page."
 }
-
-Add-Type -AssemblyName UIAutomationClient
-Add-Type -AssemblyName UIAutomationTypes
-Add-Type -AssemblyName System.Windows.Forms
-Add-Type @"
-using System;
-using System.Runtime.InteropServices;
-public static class Win32Foreground {
-    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
-}
-"@
 
 $prefs = Get-Content $securePrefs -Raw | ConvertFrom-Json
 $extensionId = $null
@@ -67,84 +56,14 @@ if (-not (Test-Path $chromePath)) {
     throw "Chrome executable not found"
 }
 
-$uiRoot = [System.Windows.Automation.AutomationElement]::RootElement
-$tabCondition = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::TabItem)
-$omniboxCondition = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, "view_1012")
+$chromeWindow = Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
 
-function Get-ChromeWindows {
-    $windows = @()
-
-    foreach ($process in (Get-Process chrome -ErrorAction SilentlyContinue)) {
-        if ($process.MainWindowHandle -eq 0) {
-            continue
-        }
-
-        $condition = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $process.Id)
-        $windows += $uiRoot.FindAll([System.Windows.Automation.TreeScope]::Children, $condition)
-    }
-
-    return $windows
-}
-
-$windows = @(Get-ChromeWindows)
-
-if ($windows.Count -eq 0) {
+if (-not $chromeWindow) {
     throw "No Chrome window found. Open Chrome once, then run this script again."
 }
 
-# Reuse the current window: this opens a tab, it does not create a new window.
-Start-Process $chromePath -ArgumentList @("--profile-directory=Default", "chrome://extensions/?id=$extensionId")
-Start-Sleep -Seconds 2
-
-$window = $windows | Where-Object {
-    $tabs = $_.FindAll([System.Windows.Automation.TreeScope]::Descendants, $tabCondition)
-    $tabs | Where-Object { $_.Current.Name -like "*Extens*" }
-} | Select-Object -First 1
-
-if (-not $window) {
-    $window = $windows[0]
-}
-
-for ($attempt = 0; $attempt -lt 6; $attempt++) {
-    $tabs = $window.FindAll([System.Windows.Automation.TreeScope]::Descendants, $tabCondition)
-    $extensionsTab = $tabs | Where-Object { $_.Current.Name -like "*Extens*" } | Select-Object -First 1
-
-    if ($extensionsTab) {
-        try {
-            $extensionsTab.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
-        }
-        catch {
-            # Selecting can be denied when the window is in the background.
-        }
-
-        break
-    }
-
-    Start-Sleep -Seconds 1
-}
-
-Start-Sleep -Milliseconds 800
-
-$buttonCondition = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::AutomationIdProperty, "dev-reload-button")
-$reloadButton = $null
-
-for ($attempt = 0; $attempt -lt 12 -and -not $reloadButton; $attempt++) {
-    foreach ($candidate in @(Get-ChromeWindows)) {
-        $reloadButton = $candidate.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $buttonCondition)
-
-        if ($reloadButton) {
-            break
-        }
-    }
-
-    if (-not $reloadButton) {
-        Start-Sleep -Milliseconds 700
-    }
-}
-
-if (-not $reloadButton) {
-    throw "Extension reload button not found. Open chrome://extensions once and enable Developer mode."
-}
-
-$reloadButton.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
-Write-Host "Reloaded $extensionId in the Chrome Default profile (extensions tab reused)"
+# The reload page asks the service worker to close its own tab and call
+# chrome.runtime.reload(), avoiding chrome://extensions and UI Automation.
+Start-Process $chromePath -ArgumentList @("--profile-directory=Default", "chrome-extension://$extensionId/reload.html")
+Start-Sleep -Milliseconds 1200
+Write-Host "Requested reload of $extensionId in the Chrome Default profile (reload page)"

@@ -1,4 +1,6 @@
+import { X } from "lucide-static";
 import { t } from "../../core/i18n/I18n";
+import { createLucideSvgElement } from "../../core/ui/LucideIcon";
 import { SocialPlatformId } from "../../platforms/types";
 
 let activeOverlay: HTMLElement | null = null;
@@ -53,14 +55,38 @@ export function showTimelineMediaPicker(
     picker.setAttribute("aria-modal", "true");
     picker.setAttribute("aria-label", t("xMediaChoiceTitle"));
 
-    const title = document.createElement("div");
+    const title = document.createElement("h2");
     title.className = "x2tg-picker__title";
     title.textContent = t("xMediaChoiceTitle");
-    picker.appendChild(title);
+
+    const titleGroup = document.createElement("div");
+    titleGroup.className = "x2tg-picker__title-group";
+    titleGroup.appendChild(title);
+
+    const closeButton = document.createElement("button");
+    closeButton.type = "button";
+    closeButton.className = "x2tg-picker__close";
+    closeButton.title = t("pickerClose");
+    closeButton.setAttribute("aria-label", t("pickerClose"));
+    closeButton.appendChild(createLucideSvgElement(X, 16));
+    closeButton.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        closeTimelineMediaPicker();
+    });
+
+    const header = document.createElement("div");
+    header.className = "x2tg-picker__header";
+    header.append(titleGroup, closeButton);
+    picker.appendChild(header);
+
+    const body = document.createElement("div");
+    body.className = "x2tg-picker__media-body";
+    picker.appendChild(body);
 
     const allButton = document.createElement("button");
     allButton.type = "button";
-    allButton.className = "x2tg-picker__item";
+    allButton.className = "x2tg-picker__all-button";
     allButton.textContent = photos.length === 2
         ? t("xMediaChoiceBothTwo")
         : t("xMediaChoiceAll", String(photos.length));
@@ -70,21 +96,21 @@ export function showTimelineMediaPicker(
         closeTimelineMediaPicker();
         onAll();
     });
-    picker.appendChild(allButton);
+    body.appendChild(allButton);
 
     const oneLabel = document.createElement("div");
     oneLabel.className = "x2tg-picker__subtitle";
     oneLabel.textContent = t("xMediaChoiceOne");
-    picker.appendChild(oneLabel);
+    body.appendChild(oneLabel);
 
     const sendSelectedButton = onSelected ? document.createElement("button") : null;
+    const footer = document.createElement("div");
+    footer.className = "x2tg-picker__footer x2tg-picker__footer--media-choice";
+    footer.hidden = true;
 
     const updateMultiState = () => {
         picker.classList.toggle("x2tg-picker--multi-active", ctrlHeld);
         hint.classList.toggle("x2tg-picker__multi-hint--active", ctrlHeld);
-        hintText.textContent = ctrlHeld
-            ? t("xMediaChoiceMultiActive")
-            : t("xMediaChoiceMultiHint");
     };
 
     const updateSendSelectedButton = () => {
@@ -92,8 +118,11 @@ export function showTimelineMediaPicker(
             return;
         }
 
-        sendSelectedButton.disabled = selectedIndexes.size === 0;
-        sendSelectedButton.textContent = t("xMediaChoiceSendSelected", String(selectedIndexes.size));
+        const count = selectedIndexes.size;
+        footer.hidden = count === 0;
+        sendSelectedButton.hidden = count === 0;
+        sendSelectedButton.disabled = count === 0;
+        sendSelectedButton.textContent = t("xMediaChoiceSendSelected", String(count));
     };
 
     const setCtrlHeld = (held: boolean) => {
@@ -132,7 +161,7 @@ export function showTimelineMediaPicker(
 
     hint.appendChild(hintKey);
     hint.appendChild(hintText);
-    picker.appendChild(hint);
+    body.appendChild(hint);
 
     const thumbRow = document.createElement("div");
     thumbRow.className = "x2tg-picker__thumb-row";
@@ -178,11 +207,12 @@ export function showTimelineMediaPicker(
         thumbRow.appendChild(thumbButton);
     }
 
-    picker.appendChild(thumbRow);
+    body.appendChild(thumbRow);
 
     if (sendSelectedButton) {
         sendSelectedButton.type = "button";
         sendSelectedButton.className = "x2tg-picker__send-selected";
+        sendSelectedButton.hidden = true;
         sendSelectedButton.disabled = true;
         sendSelectedButton.textContent = t("xMediaChoiceSendSelected", "0");
         sendSelectedButton.addEventListener("click", (event) => {
@@ -199,7 +229,8 @@ export function showTimelineMediaPicker(
             closeTimelineMediaPicker();
             onSelected(selectedUrls);
         });
-        picker.appendChild(sendSelectedButton);
+        footer.appendChild(sendSelectedButton);
+        picker.appendChild(footer);
     }
 
     overlay.appendChild(picker);

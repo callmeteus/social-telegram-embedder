@@ -19,6 +19,7 @@ interface ProgressToastEntry {
     barEl: HTMLElement;
     startedAt: number;
     elapsedTimer: number;
+    dismissTimer: number | null;
 }
 
 const progressToasts = new Map<string, ProgressToastEntry>();
@@ -43,7 +44,13 @@ export function showToast(message: string, variant: "success" | "error" | "info"
     toast.className = `x2tg-toast x2tg-toast--${variant}`;
     toast.textContent = message;
     container.appendChild(toast);
+    autoDismissToast(toast);
+}
 
+const TOAST_VISIBLE_MS = 4000;
+const RESULT_TOAST_VISIBLE_MS = 6000;
+
+function autoDismissToast(toast: HTMLElement, visibleMs = TOAST_VISIBLE_MS): void {
     window.setTimeout(() => {
         toast.classList.add("x2tg-toast--hide");
 
@@ -55,7 +62,7 @@ export function showToast(message: string, variant: "success" | "error" | "info"
                 toastContainer = null;
             }
         }, 300);
-    }, 4000);
+    }, visibleMs);
 }
 
 /**
@@ -98,7 +105,8 @@ export function updateProgressToast(requestId: string, message: string, percent?
             trackEl,
             barEl,
             startedAt: Date.now(),
-            elapsedTimer: 0
+            elapsedTimer: 0,
+            dismissTimer: null
         };
 
         created.elapsedTimer = window.setInterval(() => renderElapsed(created), 1000);
@@ -126,6 +134,63 @@ function renderElapsed(entry: ProgressToastEntry): void {
 }
 
 /**
+ * Morphs an active progress toast into the final result toast in place: same card, collapsing
+ * the progress track, swapping the message, changing the variant border and restarting the
+ * normal auto-dismiss timer. Returns false when there is no progress toast to morph.
+ */
+export function morphProgressToast(
+    requestId: string,
+    message: string,
+    variant: "success" | "error" | "info"
+): boolean {
+    const entry = progressToasts.get(requestId);
+
+    if (!entry) {
+        return false;
+    }
+
+    progressToasts.delete(requestId);
+    window.clearInterval(entry.elapsedTimer);
+
+    if (entry.dismissTimer !== null) {
+        window.clearTimeout(entry.dismissTimer);
+        entry.dismissTimer = null;
+    }
+
+    const root = entry.root;
+    const before = root.getBoundingClientRect();
+    const oldBorder = getComputedStyle(root).borderColor;
+
+    root.classList.remove("x2tg-toast--progress", "x2tg-toast--info", "x2tg-toast--error", "x2tg-toast--success", "x2tg-toast--hide");
+    root.classList.add(`x2tg-toast--${variant}`);
+    root.textContent = message;
+
+    if (typeof root.animate === "function") {
+        const after = root.getBoundingClientRect();
+        const easing = "cubic-bezier(0.33, 0.33, 0.67, 0.67)";
+
+        if (before.height > 0 && Math.abs(after.height - before.height) > 0.5) {
+            root.animate([
+                { height: `${before.height}px`, overflow: "hidden" },
+                { height: `${after.height}px`, overflow: "hidden" }
+            ], { duration: 220, easing });
+        }
+
+        root.animate([
+            { borderColor: oldBorder },
+            { borderColor: getComputedStyle(root).borderColor }
+        ], { duration: 220, easing });
+        root.animate([
+            { transform: "scale(0.985)" },
+            { transform: "scale(1)" }
+        ], { duration: 180, easing: "ease-out" });
+    }
+
+    autoDismissToast(root, RESULT_TOAST_VISIBLE_MS);
+    return true;
+}
+
+/**
  * Removes a progress toast after the send flow finishes.
  */
 export function dismissProgressToast(requestId: string): void {
@@ -136,11 +201,19 @@ export function dismissProgressToast(requestId: string): void {
     }
 
     window.clearInterval(entry.elapsedTimer);
-    entry.root.classList.add("x2tg-toast--hide");
 
-    window.setTimeout(() => {
+    if (entry.dismissTimer !== null) {
+        window.clearTimeout(entry.dismissTimer);
+    }
+
+    entry.root.classList.add("x2tg-toast--hide");
+    entry.dismissTimer = window.setTimeout(() => {
         entry.root.remove();
-        progressToasts.delete(requestId);
+        entry.dismissTimer = null;
+
+        if (progressToasts.get(requestId) === entry) {
+            progressToasts.delete(requestId);
+        }
 
         if (toastContainer && toastContainer.childElementCount === 0) {
             toastContainer.remove();
