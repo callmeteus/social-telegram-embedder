@@ -51,13 +51,27 @@ interface AppViewPost {
 }
 
 /**
- * Converts a feed_thumbnail URL into the highest quality variant served by Bluesky's CDN.
+ * Converts a Bluesky image URL into the JPEG variant served by Bluesky's CDN.
+ * The modern DOM uses extensionless URLs, which the CDN answers with WebP,
+ * and Telegram rejects WebP photos (PHOTO_EXT_INVALID). The legacy @jpeg
+ * suffix forces a real JPEG payload.
  *
- * @param url Thumbnail image URL from the page or the API.
- * @returns The fullsize image URL, or the original URL when it is not a thumbnail.
+ * @param url Thumbnail or fullsize image URL from the page or the API.
+ * @returns The fullsize JPEG URL, or the original URL when it is not a Bluesky image.
  */
 export function toBskyFullsizeUrl(url: string): string {
-    return url.replace("/img/feed_thumbnail/", "/img/feed_fullsize/");
+    if (!url.startsWith("https://")) {
+        return url;
+    }
+
+    const withoutFormat = url.replace(/@[a-z0-9]+$/i, "");
+    const fullsize = withoutFormat.replace("/img/feed_thumbnail/", "/img/feed_fullsize/");
+
+    if (!/cdn\.bsky\.app\/img\/feed_(thumbnail|fullsize)\//i.test(fullsize)) {
+        return url;
+    }
+
+    return `${fullsize}@jpeg`;
 }
 
 /**

@@ -22,6 +22,18 @@ describe("toBskyFullsizeUrl", () => {
             .toBe("https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:abc/cid@jpeg");
     });
 
+    it("forces the @jpeg suffix on extensionless CDN URLs so the payload is a real JPEG", () => {
+        expect(toBskyFullsizeUrl("https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:abc/bafkreiabc"))
+            .toBe("https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:abc/bafkreiabc@jpeg");
+        expect(toBskyFullsizeUrl("https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:abc/bafkreiabc"))
+            .toBe("https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:abc/bafkreiabc@jpeg");
+    });
+
+    it("keeps non-feed URLs untouched", () => {
+        expect(toBskyFullsizeUrl("https://cdn.bsky.app/img/avatar/plain/did:plc:abc/cid@jpeg"))
+            .toBe("https://cdn.bsky.app/img/avatar/plain/did:plc:abc/cid@jpeg");
+    });
+
     it("keeps non-thumbnail URLs untouched", () => {
         expect(toBskyFullsizeUrl("https://cdn.bsky.app/img/avatar/plain/did:plc:abc/cid@jpeg"))
             .toBe("https://cdn.bsky.app/img/avatar/plain/did:plc:abc/cid@jpeg");
