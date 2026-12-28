@@ -5,7 +5,6 @@ import { isConfigReady, loadConfig } from "../../../core/storage/Storage";
 import { SocialPlatformId } from "../../types";
 import { SEND_TO_TELEGRAM_ICON_PATH } from "../../../content/icons/TelegramIcon";
 import { buildCaptionDraftHtml } from "../../../core/telegram/Caption";
-import { offloadSnapshotMediaBlobs } from "../../../content/media/BlobSnapshotTransfer";
 import { dismissProgressToast, openOptionsPage, showToast, updateProgressToast } from "../../../content/ui/Toast";
 import {
     getDestinationsKey,
@@ -18,6 +17,7 @@ import { isSendPostAccepted, type SendPostResponse } from "../../../core/types/R
 import {
     BSKY_INJECTED_ATTR,
     bskyPostUrlFromItem,
+    buildBskyCaptionText,
     buildBskySnapshot,
     findBskyActionControl,
     findBskyPostItems
@@ -58,7 +58,8 @@ function injectPostButton(item: Element): void {
 }
 
 /**
- * Clones the last action control as the Telegram send button and appends it to the action row.
+ * Builds the Telegram send button and inserts it into the Bluesky action row,
+ * right after the last native control, so it matches the row layout.
  */
 function buildSendButtonSlot(item: Element, postUrl: string): HTMLElement | null {
     const reference = findBskyActionControl(item);
@@ -67,13 +68,6 @@ function buildSendButtonSlot(item: Element, postUrl: string): HTMLElement | null
         return null;
     }
 
-    const row = reference.parentElement;
-
-    if (!row) {
-        return null;
-    }
-
-    const slot = row.cloneNode(false) as HTMLElement;
     const button = document.createElement("button");
     button.type = "button";
     button.classList.add("x2tg-send-button", "x2tg-send-button--bsky");
@@ -96,10 +90,9 @@ function buildSendButtonSlot(item: Element, postUrl: string): HTMLElement | null
         void handleSendClick(item, postUrl);
     });
 
-    slot.appendChild(button);
-    row.insertAdjacentElement("afterend", slot);
+    reference.insertAdjacentElement("afterend", button);
 
-    return slot;
+    return button;
 }
 
 /**
@@ -119,7 +112,7 @@ async function handleSendClick(item: Element, postUrl: string): Promise<void> {
         return;
     }
 
-    const draftText = buildBskySnapshot(item).text;
+    const draftText = buildBskyCaptionText(item);
 
     showDestinationPicker({
         config,
@@ -153,7 +146,10 @@ async function sendToDestinations(
     updateProgressToast(requestId, t("preparingSend"));
 
     const postSnapshot = await buildBskySnapshot(item);
-    const payloadSnapshot = await offloadSnapshotMediaBlobs(postSnapshot, requestId);
+
+    // The assembled HLS video travels in the runtime message itself, like TikTok:
+    // chrome.storage.session cannot hold videos above its quota.
+    registerPendingSend(requestId, { dedupeKey, destinations });
 
     registerPendingSend(requestId, { dedupeKey, destinations });
 
@@ -163,7 +159,7 @@ async function sendToDestinations(
         requestId,
         destinations: destinations.map((destination) => destination.ref),
         postUrl,
-        postSnapshot: payloadSnapshot,
+        postSnapshot,
         captionHtml,
         hasSpoiler
     });

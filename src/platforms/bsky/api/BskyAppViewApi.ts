@@ -1,5 +1,6 @@
 import type { FetchedSocialPost, SocialMediaItem } from "../../types";
 import { parseBskyPostUrl } from "../url/BskyUrl";
+import { fetchBskyHlsVideo } from "../content/BskyHlsVideo";
 
 /** Public Bluesky AppView that serves read-only post data without authentication. */
 const APPVIEW_ENDPOINT = "https://public.api.bsky.app/xrpc/app.bsky.feed.getPosts";
@@ -60,19 +61,7 @@ export function toBskyFullsizeUrl(url: string): string {
 }
 
 /**
- * Resolves whether a video is playable: only direct progressive files can be sent to Telegram.
- * Bluesky serves videos as HLS playlists, which Telegram cannot ingest.
- */
-function playableVideoUrl(video: AppViewVideo | undefined): string | null {
-    if (!video?.playlist || !video.playlist.startsWith("https://")) {
-        return null;
-    }
-
-    return /\.mp4(\?|$)/i.test(video.playlist) ? video.playlist : null;
-}
-
-/**
- * Builds the media list from an AppView post record.
+ * Builds the media list from an AppView post record, excluding video handling.
  */
 function mediaFromPost(post: AppViewPost): SocialMediaItem[] {
     const media: SocialMediaItem[] = [];
@@ -88,24 +77,44 @@ function mediaFromPost(post: AppViewPost): SocialMediaItem[] {
         }
     }
 
-    if (embedType.includes("video")) {
-        const playable = playableVideoUrl(post.embed?.video);
-        const thumbnail = post.embed?.video?.thumbnail;
-
-        // HLS playlists cannot be sent to Telegram, so video posts fall back to their
-        // thumbnail image when one is available; the post link stays in the caption.
-        if (playable) {
-            media.push({ kind: "video", url: playable });
-        } else if (thumbnail?.startsWith("https://")) {
-            media.push({ kind: "photo", url: thumbnail });
-        }
-    }
-
     if (embedType.includes("external") && post.embed?.external?.thumb?.startsWith("https://")) {
         media.push({ kind: "photo", url: post.embed.external.thumb });
     }
 
     return media;
+}
+
+/**
+ * Resolves the video media of an AppView post. Direct mp4 playlists are kept as
+ * video items; HLS playlists are downloaded and joined through the HLS module,
+ * falling back to the thumbnail photo when the download fails.
+ */
+async function resolvePostVideo(post: AppViewPost): Promise<SocialMediaItem | null> {
+    const embedType = post.embed?.$type ?? "";
+
+    if (!embedType.includes("video")) {
+        return null;
+    }
+
+    const playlist = post.embed?.video?.playlist;
+
+    if (playlist && /^https:\/\//i.test(playlist) && /\.mp4(\?|$)/i.test(playlist)) {
+        return { kind: "video", url: playlist };
+    }
+
+    const thumbnail = post.embed?.video?.thumbnail ?? null;
+
+    if (!playlist || !/^https:\/\//i.test(playlist)) {
+        return thumbnail?.startsWith("https://") ? { kind: "photo", url: thumbnail } : null;
+    }
+
+    const inlineVideo = await fetchBskyHlsVideo(playlist);
+
+    if (inlineVideo) {
+        return { kind: "video", url: playlist, inlineBlob: inlineVideo };
+    }
+
+    return thumbnail?.startsWith("https://") ? { kind: "photo", url: thumbnail } : null;
 }
 
 /**
@@ -164,10 +173,17 @@ export async function fetchBskyPost(normalizedUrl: string): Promise<FetchedSocia
         return null;
     }
 
+    const media = mediaFromPost(post);
+    const video = await resolvePostVideo(post);
+
+    if (video) {
+        media.push(video);
+    }
+
     return {
         embedUrl: normalizedUrl,
         sourceUrl: normalizedUrl,
         text: textFromPost(post),
-        media: mediaFromPost(post)
+        media
     };
 }

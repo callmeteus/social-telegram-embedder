@@ -2,6 +2,7 @@ import { buildSocialPostText, SocialCaptionAuthorStyle } from "../../../core/tel
 import type { SocialMediaItem, SocialPostSnapshot } from "../../types";
 import { normalizeBskyPostUrl, bskyPostUrlFromPage } from "../url/BskyUrl";
 import { toBskyFullsizeUrl } from "../api/BskyAppViewApi";
+import { fetchBskyHlsVideo } from "./BskyHlsVideo";
 
 /** Markers that identify a Bluesky feed item root in the DOM. */
 const BSKY_ITEM_TESTID_PREFIXES = ["feedItem-by-", "postThreadItem-by-"];
@@ -15,8 +16,8 @@ const REPOST_MARKER_PATTERN = /^(?:reposted|repostado)\s+(?:by|por)\s+(.+)$/i;
 /** Fills for Bluesky image thumbnails; avatar crops use other fills and must be ignored. */
 const FEED_THUMBNAIL_PATTERN = /cdn\.bsky\.app\/img\/feed_thumbnail\//i;
 
-/** Host serving Bluesky video thumbnails. */
-const VIDEO_THUMBNAIL_PATTERN = /video\.bsky\.app\//i;
+/** Host serving Bluesky video thumbnails and playlists. */
+const VIDEO_THUMBNAIL_PATTERN = /video\.bsky\.app\/watch\/.+\/thumbnail\.(jpg|png|webp)/i;
 
 /** Interactive control markers used to locate the action row of a post. */
 const ACTION_CONTROL_SELECTOR = 'button, [role="button"]';
@@ -187,11 +188,11 @@ export function extractBskyAttribution(
 
 /**
  * Resolves the media attached to a Bluesky post item.
- * Images are upgraded from feed thumbnails to fullsize URLs; videos only expose
- * HLS playlists, so their thumbnail is sent as a photo and the link stays in the caption.
+ * Images are upgraded from feed thumbnails to fullsize URLs; videos are
+ * handled separately by buildBskySnapshot through the HLS downloader.
  *
  * @param item Post item root.
- * @returns Media items in attachment order.
+ * @returns Photo items in attachment order.
  */
 export function extractBskyMedia(item: Element): SocialMediaItem[] {
     const media: SocialMediaItem[] = [];
@@ -200,15 +201,11 @@ export function extractBskyMedia(item: Element): SocialMediaItem[] {
     for (const image of Array.from(item.querySelectorAll("img[src]"))) {
         const src = image.getAttribute("src") ?? "";
 
-        if (!src.startsWith("https://")) {
+        if (!src.startsWith("https://") || !FEED_THUMBNAIL_PATTERN.test(src)) {
             continue;
         }
 
-        if (!FEED_THUMBNAIL_PATTERN.test(src) && !VIDEO_THUMBNAIL_PATTERN.test(src)) {
-            continue;
-        }
-
-        const url = FEED_THUMBNAIL_PATTERN.test(src) ? toBskyFullsizeUrl(src) : src;
+        const url = toBskyFullsizeUrl(src);
 
         if (seen.has(url)) {
             continue;
@@ -222,16 +219,93 @@ export function extractBskyMedia(item: Element): SocialMediaItem[] {
 }
 
 /**
+ * Finds the video of a Bluesky post item.
+ * The HLS playlist shares the path of the rendered thumbnail; a video element
+ * that is already playing exposes its playlist source directly.
+ *
+ * @param item Post item root.
+ * @returns The video plan with thumbnail and playlist URLs, or null when the post has no video.
+ */
+export function findBskyVideo(
+    item: Element
+): { thumbnailUrl: string | null; playlistUrl: string } | null {
+    const playingSrc = item.querySelector("video[src]")?.getAttribute("src") ?? "";
+    const playlistFromPlayer = /^https:\/\/video\.bsky\.app\/.+/i.test(playingSrc) ? playingSrc : null;
+
+    for (const image of Array.from(item.querySelectorAll("img[src]"))) {
+        const src = image.getAttribute("src") ?? "";
+        const match = src.match(VIDEO_THUMBNAIL_PATTERN);
+
+        if (!match) {
+            continue;
+        }
+
+        const thumbnailUrl = src;
+        const playlistUrl = playlistFromPlayer ?? src.replace(/\/thumbnail\.[a-z0-9]+$/i, "/playlist.m3u8");
+
+        if (!/^https:\/\/video\.bsky\.app\/.+/i.test(playlistUrl)) {
+            continue;
+        }
+
+        return { thumbnailUrl, playlistUrl };
+    }
+
+    if (playlistFromPlayer) {
+        return { thumbnailUrl: null, playlistUrl: playlistFromPlayer };
+    }
+
+    return null;
+}
+
+/**
+ * Builds only the caption text of a Bluesky post, without touching media.
+ * Used for the synchronous caption draft so the picker opens before the
+ * video download starts.
+ *
+ * @param item Post item root.
+ * @returns The caption text with author attribution.
+ */
+export function buildBskyCaptionText(item: Element): string {
+    const postUrl = bskyPostUrlFromItem(item);
+    const attribution = extractBskyAttribution(item, postUrl);
+    const postText = findBskyMainPostText(item);
+
+    return buildSocialPostText({
+        body: postText ? extractBskyPostText(postText) : "",
+        pageName: attribution.authorName || attribution.authorHandle,
+        repostedBy: attribution.repostedBy,
+        authorUrl: attribution.authorUrl || postUrl,
+        authorStyle: SocialCaptionAuthorStyle.NAME
+    });
+}
+
+/**
  * Builds a Bluesky post snapshot from the DOM, with author attribution and media.
+ * Videos are downloaded from the HLS playlist and joined in the browser; when that
+ * fails, the video thumbnail is sent as a photo and the link stays in the caption.
  *
  * @param item Post item root.
  * @returns Text and media captured from the item.
  */
-export function buildBskySnapshot(item: Element): SocialPostSnapshot {
+export async function buildBskySnapshot(item: Element): Promise<SocialPostSnapshot> {
     const postUrl = bskyPostUrlFromItem(item);
     const attribution = extractBskyAttribution(item, postUrl);
     const postText = findBskyMainPostText(item);
     const body = postText ? extractBskyPostText(postText) : "";
+    const media = extractBskyMedia(item);
+    const video = findBskyVideo(item);
+
+    if (video) {
+        const inlineVideo = await fetchBskyHlsVideo(video.playlistUrl);
+
+        media.push(inlineVideo
+            ? {
+                kind: "video",
+                url: video.playlistUrl,
+                inlineBlob: inlineVideo
+            }
+            : { kind: "photo", url: video.thumbnailUrl ?? video.playlistUrl });
+    }
 
     return {
         text: buildSocialPostText({
@@ -241,7 +315,7 @@ export function buildBskySnapshot(item: Element): SocialPostSnapshot {
             authorUrl: attribution.authorUrl || postUrl,
             authorStyle: SocialCaptionAuthorStyle.NAME
         }),
-        media: extractBskyMedia(item)
+        media
     };
 }
 

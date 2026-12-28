@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
     bskyPostUrlFromItem,
+    buildBskyCaptionText,
     buildBskySnapshot,
     extractBskyAttribution,
     extractBskyMedia,
@@ -8,6 +9,7 @@ import {
     findBskyActionControl,
     findBskyMainPostText,
     findBskyPostItems,
+    findBskyVideo,
     isBskyPostItem
 } from "../src/platforms/bsky/content/BskyPostDom";
 import { injectBskyContent } from "../src/platforms/bsky/content/InjectButton";
@@ -110,31 +112,65 @@ describe("extractBskyAttribution", () => {
 });
 
 describe("extractBskyMedia", () => {
-    it("upgrades feed thumbnails to fullsize, dedupes and skips avatars", () => {
+    it("upgrades feed thumbnails to fullsize, dedupes and skips avatars and video thumbnails", () => {
         document.body.innerHTML = feedItemMarkup;
 
         const item = document.body.firstElementChild as Element;
         const media = extractBskyMedia(item);
 
-        expect(media).toHaveLength(2);
-        expect(media[0]).toEqual({
+        expect(media).toEqual([{
             kind: "photo",
             url: "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:abc/bafkreiabc@jpeg"
+        }]);
+    });
+});
+
+describe("findBskyVideo", () => {
+    it("derives the playlist URL from the video thumbnail", () => {
+        document.body.innerHTML = feedItemMarkup;
+
+        const item = document.body.firstElementChild as Element;
+
+        expect(findBskyVideo(item)).toEqual({
+            thumbnailUrl: "https://video.bsky.app/watch/did:plc:abc/bafkvideocid/thumbnail.jpg",
+            playlistUrl: "https://video.bsky.app/watch/did:plc:abc/bafkvideocid/playlist.m3u8"
         });
-        expect(media[1]?.url).toBe("https://video.bsky.app/watch/did:plc:abc/bafkvideocid/thumbnail.jpg");
+    });
+
+    it("prefers the playing video element source", () => {
+        document.body.innerHTML = `
+            <div data-testid="feedItem-by-x.example">
+                <img src="https://video.bsky.app/watch/did:plc:abc/cid/thumbnail.jpg" alt="v">
+                <video src="https://video.bsky.app/watch/did:plc:abc/cid/playlist.m3u8"></video>
+            </div>`;
+
+        const item = document.body.firstElementChild as Element;
+
+        expect(findBskyVideo(item)?.playlistUrl)
+            .toBe("https://video.bsky.app/watch/did:plc:abc/cid/playlist.m3u8");
+    });
+
+    it("returns null for image-only posts", () => {
+        document.body.innerHTML = `
+            <div data-testid="feedItem-by-x.example">
+                <img src="https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:abc/cid@jpeg" alt="i">
+            </div>`;
+
+        expect(findBskyVideo(document.body.firstElementChild as Element)).toBeNull();
     });
 });
 
 describe("buildBskySnapshot", () => {
-    it("builds the caption text with attribution and repost marker", () => {
+    it("builds the caption text with attribution and repost marker", async () => {
         document.body.innerHTML = feedItemMarkup;
 
         const item = document.body.firstElementChild as Element;
-        const snapshot = buildBskySnapshot(item);
+        const snapshot = await buildBskySnapshot(item);
 
         expect(snapshot.text).toContain("Repost Fan");
         expect(snapshot.text).toContain("Rál");
         expect(snapshot.text).toContain("Primeiro parágrafo");
+        // The video thumbnail is kept as fallback because the playlist download fails in jsdom.
         expect(snapshot.media).toHaveLength(2);
     });
 });
@@ -159,7 +195,9 @@ describe("injectBskyContent", () => {
         const row = document.querySelector(".action-row");
 
         expect(button).not.toBeNull();
-        expect(row?.nextElementSibling).toBe(button?.parentElement);
+        expect(button?.parentElement).toBe(row);
+        expect(row?.lastElementChild).toBe(button);
+        expect(button?.previousElementSibling?.getAttribute("data-testid")).toBe("likeBtn");
         expect(button?.getAttribute("aria-label")).toBe("Send to Telegram");
         expect(button?.querySelectorAll("svg path")).toHaveLength(1);
     });
