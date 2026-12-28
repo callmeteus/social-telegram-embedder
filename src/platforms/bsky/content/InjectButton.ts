@@ -84,9 +84,32 @@ function buildSendButtonSlot(item: Element, postUrl: string): HTMLElement | null
     replaceBskyButtonIcon(button);
     wireSendButton(button, item, postUrl);
 
-    reference.insertAdjacentElement("afterend", button);
+    bskyInsertAnchor(reference).insertAdjacentElement("afterend", button);
 
     return button;
+}
+
+/**
+ * Picks where the cloned button is inserted: native action buttons in the right
+ * cluster sit inside a column wrapper (icon plus hidden label slot), so inserting
+ * after the bare button stacks the clone below it. In that case the wrapper
+ * itself is the row slot and the clone goes next to it.
+ */
+function bskyInsertAnchor(reference: HTMLElement): HTMLElement {
+    const wrapper = reference.parentElement;
+
+    if (!wrapper || wrapper.tagName === "BODY") {
+        return reference;
+    }
+
+    const wrapperStyle = getComputedStyle(wrapper);
+
+    if (wrapperStyle.flexDirection === "column"
+        && wrapper.querySelectorAll('button, [role="button"]').length <= 1) {
+        return wrapper;
+    }
+
+    return reference;
 }
 
 /**

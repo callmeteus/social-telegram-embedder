@@ -216,6 +216,27 @@ describe("injectBskyContent", () => {
         expect(document.querySelectorAll(".x2tg-send-button--bsky")).toHaveLength(1);
     });
 
+    it("inserts next to the column wrapper of right-cluster controls, not inside it", () => {
+        document.body.innerHTML = `
+            <div data-testid="feedItem-by-x.example">
+                <a href="/profile/x.example/post/1" data-no-ctx="true">1:00</a>
+                <div class="action-row" style="display: flex;">
+                    <div class="slot" style="display: flex; flex-direction: column;">
+                        <button data-testid="postDropdownBtn"></button>
+                    </div>
+                </div>
+            </div>`;
+
+        injectBskyContent(document);
+
+        const slot = document.querySelector(".slot");
+        const button = document.querySelector(".x2tg-send-button--bsky");
+
+        expect(slot?.children).toHaveLength(1);
+        expect(slot?.nextElementSibling).toBe(button);
+        expect(button?.parentElement).toBe(slot?.parentElement);
+    });
+
     it("returns null when the item has no action control to clone", () => {
         document.body.innerHTML = feedItemMarkup;
 
