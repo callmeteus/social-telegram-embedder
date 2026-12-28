@@ -3,8 +3,8 @@
     "x-to-telegram@callmeteus.github": {
       "updates": [
         {
-          "version": "1.11.0",
-          "update_link": "https://github.com/callmeteus/social-telegram-embedder/releases/download/v1.11.0/social-telegram-embedder-v1.11.0-firefox.xpi",
+          "version": "1.12.0",
+          "update_link": "https://github.com/callmeteus/social-telegram-embedder/releases/download/v1.12.0/social-telegram-embedder-v1.12.0-firefox.xpi",
           "applications": { "gecko": { "strict_min_version": "140.0" } }
         }
       ]
