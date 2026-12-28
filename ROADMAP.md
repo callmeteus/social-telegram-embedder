@@ -27,6 +27,7 @@
 - [x] [#7](https://github.com/callmeteus/social-telegram-embedder/issues/7) Add TikTok as a supported platform
 - [x] [#18](https://github.com/callmeteus/social-telegram-embedder/issues/18) Add BlueSky as a supported platform
 - [x] [#57](https://github.com/callmeteus/social-telegram-embedder/issues/57) Bluesky (bsky.app) support: feed and thread posts with text, author attribution, photos and video thumbnails
+- [x] [#65](https://github.com/callmeteus/social-telegram-embedder/issues/65) Release v1.12.0
 - [x] [#8](https://github.com/callmeteus/social-telegram-embedder/issues/8) Add a spoiler option below the caption editor
 - [x] [#9](https://github.com/callmeteus/social-telegram-embedder/issues/9) Add an option to show the caption above the media
 - [x] [#21](https://github.com/callmeteus/social-telegram-embedder/issues/21) X: use authenticated X API as primary source with FixUpX/VxTwitter fallback (with warning for private posts)
