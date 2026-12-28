@@ -201,16 +201,20 @@
    only needs interaction styles on top of the inherited layout. */
 .x2tg-send-button--bsky {
     cursor: pointer;
-    color: currentColor;
-    opacity: 0.6;
+    color: inherit;
 }
 
 .x2tg-send-button--bsky:hover,
 .x2tg-send-button--bsky:focus-visible {
-    color: rgb(16, 131, 159);
+    color: inherit;
     opacity: 1;
     outline: none;
-    background-color: rgba(16, 131, 159, 0.1);
+    background-color: rgba(111, 134, 159, 0.14);
+    border-radius: 999px;
+}
+
+.x2tg-send-button--bsky svg {
+    fill: currentColor;
 }
 
 .x2tg-picker-overlay {

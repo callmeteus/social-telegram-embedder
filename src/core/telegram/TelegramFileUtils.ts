@@ -5,11 +5,11 @@ import type { SocialMediaItem } from "../../platforms/types";
  * Picks a file extension from the MIME type, falling back to the URL.
  */
 export function guessFileExtension(mediaUrl: string, mimeType: string): string {
-    if (mimeType.includes("jpeg") || mimeType.includes("jpg")) {
+    if (mimeType.includes("jpeg") || mimeType.includes("jpg") || /@jpe?g(\?|$)/i.test(mediaUrl)) {
         return "jpg";
     }
 
-    if (mimeType.includes("png")) {
+    if (mimeType.includes("png") || /@png(\?|$)/i.test(mediaUrl)) {
         return "png";
     }
 
