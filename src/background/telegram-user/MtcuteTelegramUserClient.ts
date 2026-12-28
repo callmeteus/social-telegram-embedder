@@ -895,11 +895,21 @@ function toTextWithEntities(text: FormattedText): TextWithEntities {
     };
 }
 
+/**
+ * Derives the upload MIME from the file name extension when the blob carries none.
+ * Telegram rejects photo uploads with generic MIME types such as
+ * application/octet-stream (PHOTO_EXT_INVALID), which Bluesky CDN downloads
+ * can produce when the response has no content type.
+ */
+function uploadMimeFor(file: OutgoingMediaFile): string | undefined {
+    return file.blob.type || guessMimeFromFileName(file.fileName);
+}
+
 function toInputMedia(file: OutgoingMediaFile, caption: FormattedText | undefined, inAlbum: boolean, hasSpoiler?: boolean) {
     const params = {
         caption: caption ? toTextWithEntities(caption) : undefined,
         fileName: file.fileName,
-        fileMime: file.blob.type || undefined,
+        fileMime: uploadMimeFor(file),
         fileSize: file.blob.size,
         spoiler: hasSpoiler === true
     };

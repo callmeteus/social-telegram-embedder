@@ -4,7 +4,7 @@ import { fetchBlobWithProgress, formatDownloadProgressMessage } from "../network
 import type { SendProgressCallback } from "../network/SendProgress";
 import { resolveTelegramCaption } from "../telegram/Caption";
 import { groupSocialMediaForTelegram } from "../telegram/MediaBatch";
-import { getMediaDownloadUrl, guessFileExtension, resolveLocalMediaBlob } from "../telegram/TelegramFileUtils";
+import { getMediaDownloadUrl, guessFileExtension, guessMimeFromFileName, resolveLocalMediaBlob } from "../telegram/TelegramFileUtils";
 import { classifyTelegramUserError, describeRawTelegramError, formatTelegramUserError } from "../telegram-user/Errors";
 import { telegramHtmlToFormattedText, type FormattedText } from "../telegram-user/FormattedText";
 import type { OutgoingMediaFile, TelegramUserMessenger } from "../telegram-user/TelegramUserClient";
@@ -191,11 +191,13 @@ async function downloadMedia(
     const blob = resolveLocalMediaBlob(item) ?? await fetchBlobWithProgress(downloadUrl, (loaded, total) => {
         onProgress?.(formatDownloadProgressMessage(itemIndex, itemTotal, loaded, total));
     });
+    const fileName = `social-media-${itemIndex}.${guessFileExtension(downloadUrl, blob.type)}`;
 
     return {
         kind: item.kind,
-        blob,
-        fileName: `social-media-${itemIndex}.${guessFileExtension(downloadUrl, blob.type)}`
+        // Some CDNs (Bluesky) serve media without a content type; the upload needs a real MIME.
+        blob: blob.type ? blob : new Blob([blob], { type: guessMimeFromFileName(fileName) ?? blob.type }),
+        fileName
     };
 }
 

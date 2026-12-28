@@ -29,6 +29,27 @@ export function guessFileExtension(mediaUrl: string, mimeType: string): string {
 }
 
 /**
+ * Guesses the MIME type from a file name extension, used when a download
+ * arrives without a content type.
+ */
+export function guessMimeFromFileName(fileName: string): string | undefined {
+    const extension = fileName.split(".").pop()?.toLowerCase() ?? "";
+
+    const byExtension: Record<string, string> = {
+        jpg: "image/jpeg",
+        jpeg: "image/jpeg",
+        png: "image/png",
+        webp: "image/webp",
+        gif: "image/gif",
+        mp4: "video/mp4",
+        webm: "video/webm",
+        ts: "video/mp2t"
+    };
+
+    return byExtension[extension];
+}
+
+/**
  * Decodes base64 bytes into a Blob.
  */
 export function base64ToBlob(base64: string, mimeType: string): Blob {
