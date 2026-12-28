@@ -197,17 +197,11 @@
     fill: currentColor;
 }
 
-/* Bluesky post action row */
+/* Bluesky post action row: the button is a clone of a native control, so it
+   only needs interaction styles on top of the inherited layout. */
 .x2tg-send-button--bsky {
     cursor: pointer;
     color: currentColor;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 6px;
-    background: none;
-    border: 0;
-    border-radius: 999px;
     opacity: 0.6;
 }
 
@@ -217,12 +211,6 @@
     opacity: 1;
     outline: none;
     background-color: rgba(16, 131, 159, 0.1);
-}
-
-.x2tg-send-button--bsky svg {
-    width: 22px;
-    height: 22px;
-    fill: currentColor;
 }
 
 .x2tg-picker-overlay {

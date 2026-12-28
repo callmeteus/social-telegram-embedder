@@ -50,6 +50,21 @@ export function isSessionRevokedError(err: unknown): boolean {
 }
 
 /**
+ * Returns a short, single-line snapshot of the raw error text for diagnostics.
+ * Used only when an error falls into the UNKNOWN category, so users can report
+ * the real cause instead of the generic message.
+ */
+export function describeRawTelegramError(err: unknown): string {
+    const text = readErrorText(err).replace(/\s+/g, " ").trim();
+
+    if (!text) {
+        return "";
+    }
+
+    return text.length > 100 ? `${text.slice(0, 100)}...` : text;
+}
+
+/**
  * Returns true when phone sign-in needs the account's 2FA password.
  */
 export function isPasswordNeededError(err: unknown): boolean {

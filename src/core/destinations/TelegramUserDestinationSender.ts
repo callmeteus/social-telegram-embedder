@@ -5,7 +5,7 @@ import type { SendProgressCallback } from "../network/SendProgress";
 import { resolveTelegramCaption } from "../telegram/Caption";
 import { groupSocialMediaForTelegram } from "../telegram/MediaBatch";
 import { getMediaDownloadUrl, guessFileExtension, resolveLocalMediaBlob } from "../telegram/TelegramFileUtils";
-import { classifyTelegramUserError, formatTelegramUserError } from "../telegram-user/Errors";
+import { classifyTelegramUserError, describeRawTelegramError, formatTelegramUserError } from "../telegram-user/Errors";
 import { telegramHtmlToFormattedText, type FormattedText } from "../telegram-user/FormattedText";
 import type { OutgoingMediaFile, TelegramUserMessenger } from "../telegram-user/TelegramUserClient";
 import { TelegramUserErrorCode } from "../telegram-user/SessionTypes";
@@ -215,11 +215,16 @@ function toFailure(err: unknown): SendResult {
 
     const error = classifyTelegramUserError(err);
 
-    console.debug("[telegram-user] send failed (%s): %O", error.code, err);
+    console.error("[telegram-user] send failed (%s): %O", error.code, err);
+
+    const message = formatTelegramUserError(error);
 
     return {
         ok: false,
-        error: formatTelegramUserError(error),
+        // Unclassified errors keep their raw text so the real cause is reportable.
+        error: error.code === TelegramUserErrorCode.UNKNOWN
+            ? `${message} (${describeRawTelegramError(err) || "no detail"})`
+            : message,
         floodWaitSeconds: error.code === TelegramUserErrorCode.FLOOD_WAIT ? error.waitSeconds ?? 1 : undefined
     };
 }

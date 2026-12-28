@@ -58,8 +58,8 @@ function injectPostButton(item: Element): void {
 }
 
 /**
- * Builds the Telegram send button and inserts it into the Bluesky action row,
- * right after the last native control, so it matches the row layout.
+ * Builds the Telegram send button by cloning the last native action control,
+ * so it inherits Bluesky's own layout classes, and swapping its icon.
  */
 function buildSendButtonSlot(item: Element, postUrl: string): HTMLElement | null {
     const reference = findBskyActionControl(item);
@@ -68,31 +68,70 @@ function buildSendButtonSlot(item: Element, postUrl: string): HTMLElement | null
         return null;
     }
 
-    const button = document.createElement("button");
-    button.type = "button";
+    const button = reference.cloneNode(true) as HTMLElement;
+    button.removeAttribute("id");
+    button.removeAttribute("data-testid");
+    button.removeAttribute("aria-label");
+    button.removeAttribute("aria-haspopup");
+    button.removeAttribute("aria-expanded");
+    button.removeAttribute("aria-pressed");
+    button.removeAttribute("title");
     button.classList.add("x2tg-send-button", "x2tg-send-button--bsky");
     button.setAttribute("aria-label", t("sendToTelegram"));
-    button.title = t("sendToTelegram");
+    button.setAttribute("role", "button");
+    button.setAttribute("tabindex", "0");
 
-    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
+    replaceBskyButtonIcon(button);
+    wireSendButton(button, item, postUrl);
+
+    reference.insertAdjacentElement("afterend", button);
+
+    return button;
+}
+
+/**
+ * Swaps the cloned control's icon for the Telegram paper plane, keeping the
+ * original svg sizing. Any leftover content (counters, labels) is dropped.
+ */
+function replaceBskyButtonIcon(button: HTMLElement): void {
+    const referenceSvg = button.querySelector("svg");
+    const svg = referenceSvg instanceof SVGSVGElement
+        ? referenceSvg
+        : document.createElementNS("http://www.w3.org/2000/svg", "svg");
+
+    if (!referenceSvg) {
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("width", "20");
+        svg.setAttribute("height", "20");
+        svg.setAttribute("aria-hidden", "true");
+        button.appendChild(svg);
+    }
+
+    for (const child of Array.from(button.childNodes)) {
+        if (child !== svg) {
+            child.remove();
+        }
+    }
+
+    svg.replaceChildren();
     svg.setAttribute("fill", "currentColor");
     svg.setAttribute("aria-hidden", "true");
 
     const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("fill", "currentColor");
     path.setAttribute("d", SEND_TO_TELEGRAM_ICON_PATH);
     svg.appendChild(path);
-    button.appendChild(svg);
+}
 
+/**
+ * Wires the click handler for the cloned send button.
+ */
+function wireSendButton(button: HTMLElement, item: Element, postUrl: string): void {
     button.addEventListener("click", (event) => {
         event.preventDefault();
         event.stopPropagation();
         void handleSendClick(item, postUrl);
     });
-
-    reference.insertAdjacentElement("afterend", button);
-
-    return button;
 }
 
 /**
