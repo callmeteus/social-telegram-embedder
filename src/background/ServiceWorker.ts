@@ -1,5 +1,7 @@
-import { browserApi, runtime, scripting } from "../core/extension/BrowserApi";
+import { browserApi, isExtensionPageUrl, runtime, scripting, tabs } from "../core/extension/BrowserApi";
 import { validateSendPostRequest } from "./handlers/SendPostHandler";
+import { reloadMatchingTabs } from "./TabReload";
+import { startDevAutoReload } from "./DevAutoReload";
 import { startSendJob } from "./SendJobRunner";
 import { routeTelegramUserPort, telegramUserSessions } from "./telegram-user";
 import { recoverTelegramAccountConnections } from "./telegram-user/AccountRecovery";
@@ -22,6 +24,8 @@ import {
 
 /**
  * Upgrades the stored config right after an extension update, before any page asks for it.
+ * Open social tabs are reloaded too, because they keep the previous content script
+ * and stylesheet until the page refreshes.
  */
 runtime.onInstalled.addListener((details) => {
     if (details.reason !== runtime.OnInstalledReason.UPDATE) {
@@ -32,6 +36,9 @@ runtime.onInstalled.addListener((details) => {
         console.error("[storage] config migration on update failed: %O", err);
     });
     void recoverTelegramAccountConnections();
+    void reloadMatchingTabs().then((count) => {
+        console.debug("[tabs] reloaded %d tab(s) after extension update", count);
+    });
 });
 
 /**
@@ -54,6 +61,8 @@ browserApi.commands.onCommand.addListener((command) => {
     }
 });
 
+startDevAutoReload();
+
 /**
  * Handles runtime messages from content script and options page.
  * SEND_POST is answered right away (the job runs in the worker) so the tab can close.
@@ -63,6 +72,27 @@ runtime.onMessage.addListener((
     sender,
     sendResponse
 ) => {
+    if (message.type === RuntimeMessageType.DEV_RELOAD) {
+        if (!isExtensionPageUrl(sender.url, runtime.id)) {
+            sendResponse({ ok: false });
+            return false;
+        }
+
+        const tabId = sender.tab?.id;
+        const reload = (): void => {
+            runtime.reload();
+        };
+
+        if (tabId === undefined) {
+            reload();
+        } else {
+            void tabs.remove(tabId).then(reload, reload);
+        }
+
+        sendResponse({ ok: true });
+        return false;
+    }
+
     if (message.type === RuntimeMessageType.INJECT_INSTAGRAM_VIDEO_MAP) {
         if (sender.tab?.id !== undefined) {
             scripting.executeScript({
