@@ -274,7 +274,7 @@ export function buildBskyCaptionText(item: Element): string {
         body: postText ? extractBskyPostText(postText) : "",
         pageName: attribution.authorName || attribution.authorHandle,
         repostedBy: attribution.repostedBy,
-        authorUrl: attribution.authorUrl || postUrl,
+        authorUrl: attribution.authorUrl || postUrl || undefined,
         authorStyle: SocialCaptionAuthorStyle.NAME
     });
 }
@@ -312,7 +312,7 @@ export async function buildBskySnapshot(item: Element): Promise<SocialPostSnapsh
             body,
             pageName: attribution.authorName || attribution.authorHandle,
             repostedBy: attribution.repostedBy,
-            authorUrl: attribution.authorUrl || postUrl,
+            authorUrl: attribution.authorUrl || postUrl || undefined,
             authorStyle: SocialCaptionAuthorStyle.NAME
         }),
         media

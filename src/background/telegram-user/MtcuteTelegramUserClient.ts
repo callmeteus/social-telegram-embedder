@@ -33,6 +33,7 @@ import {
     type TelegramPeerFacts
 } from "../../core/telegram-user/Dialogs";
 import { isSessionRevokedError } from "../../core/telegram-user/Errors";
+import { guessMimeFromFileName } from "../../core/telegram/TelegramFileUtils";
 import { TelegramPeerKind } from "../../core/types/DestinationRef";
 import type { FormattedText } from "../../core/telegram-user/FormattedText";
 import type { TelegramUserAccount } from "../../core/telegram-user/SessionTypes";
