@@ -2,7 +2,7 @@
 
 # Social Telegram Embedder
 
-> Send social posts to Telegram as native media with one click — X/Twitter, Facebook, Instagram, TikTok, e621 and FurAffinity.
+> Send social posts to Telegram as native media with one click — X/Twitter, Facebook, Instagram, TikTok, Bluesky, e621 and FurAffinity.
 
 [github.com/callmeteus/social-telegram-embedder](https://github.com/callmeteus/social-telegram-embedder)
 
@@ -28,6 +28,7 @@
 | **Facebook** | Post text and media from page snapshots, including reels. |
 | **Instagram** | Post and reel text, photos and videos from the page snapshot. |
 | **TikTok** | Video and caption from the page snapshot. |
+| **Bluesky** | Post text, author attribution, photos and video thumbnails from the page snapshot, with the public AppView API as fallback. |
 | **e621 / e926** | Artwork and caption through the public JSON API. |
 | **FurAffinity** | Submission artwork, animation and title/artist caption, with a link-only fallback. |
 
@@ -59,7 +60,7 @@ On X, a post with several images first asks whether to send all or one; hold Ctr
 ## How it works
 
 ```text
-Post on X / Facebook / Instagram / TikTok / e621 / FurAffinity
+Post on X / Facebook / Instagram / TikTok / Bluesky / e621 / FurAffinity
                       |
                       v
         Click the paper-plane send button
@@ -127,7 +128,7 @@ node scripts/smoke-firefox.mjs
 | Path | Role |
 |------|------|
 | `src/core/` | Types, storage, Telegram clients, network and i18n helpers |
-| `src/platforms/` | Platform registry and adapters: `x/`, `facebook/`, `instagram/`, `tiktok/`, `e621/`, `furaffinity/` |
+| `src/platforms/` | Platform registry and adapters: `x/`, `facebook/`, `instagram/`, `tiktok/`, `bsky/`, `e621/`, `furaffinity/` |
 | `src/content/` | Content script orchestrator and shared UI (picker, media chooser, toasts) |
 | `src/background/` | Service worker, send handlers and Telegram account session |
 | `src/options/` | Settings page |

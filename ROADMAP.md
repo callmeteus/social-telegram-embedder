@@ -5,7 +5,6 @@
 
 ## Backlog
 
-- [ ] [#18](https://github.com/callmeteus/social-telegram-embedder/issues/18) Add BlueSky as a supported platform
 - [ ] **R-001** Discord destination: send posts to Discord channels through incoming webhooks (provider type already in the config schema) ([#35](https://github.com/callmeteus/social-telegram-embedder/issues/35))
   priority: medium · status: planned
 - [ ] **R-019** Facebook destination: publish posts to Facebook using the account(s) already logged in on the same browser (no API keys) ([#36](https://github.com/callmeteus/social-telegram-embedder/issues/36))
@@ -26,6 +25,8 @@
 - [x] [#5](https://github.com/callmeteus/social-telegram-embedder/issues/5) Option to hide recent chats, disabled by default
 - [x] [#6](https://github.com/callmeteus/social-telegram-embedder/issues/6) Add a search bar inside the topic picker
 - [x] [#7](https://github.com/callmeteus/social-telegram-embedder/issues/7) Add TikTok as a supported platform
+- [x] [#18](https://github.com/callmeteus/social-telegram-embedder/issues/18) Add BlueSky as a supported platform
+- [x] [#57](https://github.com/callmeteus/social-telegram-embedder/issues/57) Bluesky (bsky.app) support: feed and thread posts with text, author attribution, photos and video thumbnails
 - [x] [#8](https://github.com/callmeteus/social-telegram-embedder/issues/8) Add a spoiler option below the caption editor
 - [x] [#9](https://github.com/callmeteus/social-telegram-embedder/issues/9) Add an option to show the caption above the media
 - [x] [#21](https://github.com/callmeteus/social-telegram-embedder/issues/21) X: use authenticated X API as primary source with FixUpX/VxTwitter fallback (with warning for private posts)

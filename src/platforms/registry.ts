@@ -1,3 +1,4 @@
+import { bskyPlatform } from "./bsky";
 import { e621Platform } from "./e621";
 import { facebookPlatform } from "./facebook";
 import { furaffinityPlatform } from "./furaffinity";
@@ -13,7 +14,8 @@ export const socialPlatforms: SocialPlatform[] = [
     e621Platform,
     instagramPlatform,
     furaffinityPlatform,
-    tiktokPlatform
+    tiktokPlatform,
+    bskyPlatform
 ];
 
 /**

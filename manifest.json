@@ -55,7 +55,11 @@
         "https://vm.tiktok.com/*",
         "https://vt.tiktok.com/*",
         "https://*.tiktokcdn.com/*",
-        "https://*.tiktokcdn-us.com/*"
+        "https://*.tiktokcdn-us.com/*",
+        "https://bsky.app/*",
+        "https://public.api.bsky.app/*",
+        "https://cdn.bsky.app/*",
+        "https://video.bsky.app/*"
     ],
     "background": {
         "service_worker": "background.js"
@@ -85,7 +89,8 @@
                 "https://instagram.com/*",
                 "https://www.instagram.com/*",
                 "https://www.furaffinity.net/*",
-                "https://furaffinity.net/*"
+                "https://furaffinity.net/*",
+                "https://bsky.app/*"
             ],
             "js": [
                 "content.js"

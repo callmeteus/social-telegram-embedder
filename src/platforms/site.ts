@@ -1,3 +1,4 @@
+import { bskyPlatformManifest } from "./bsky/manifest";
 import { e621PlatformManifest } from "./e621/manifest";
 import { facebookPlatformManifest } from "./facebook/manifest";
 import { furaffinityPlatformManifest } from "./furaffinity/manifest";
@@ -44,6 +45,11 @@ export const socialPlatformSites: SocialPlatformSite[] = [
         id: SocialPlatformId.TIKTOK,
         label: "TikTok",
         matches: tiktokPlatformManifest.matches
+    },
+    {
+        id: SocialPlatformId.BSKY,
+        label: "Bluesky",
+        matches: bskyPlatformManifest.matches
     }
 ];
 

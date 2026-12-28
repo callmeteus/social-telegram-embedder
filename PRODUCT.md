@@ -19,7 +19,7 @@ Send path is local to the browser: either a Telegram bot token + channel list, o
 ## Operating Context
 
 - Toolbar popup (~400px) and full options page share the same settings UI.
-- Content scripts inject a send button on X and Facebook; destination picker is a modal on the page.
+- Content scripts inject a send button on X, Facebook, Instagram, TikTok and Bluesky; destination picker is a modal on the page.
 - Bot mode uses Bot API; account mode uses mtcute in the service worker with user-provided api_id/api_hash.
 
 ## Capabilities and Constraints

@@ -9,7 +9,8 @@ export enum SocialPlatformId {
     E621 = "e621",
     INSTAGRAM = "instagram",
     FURAFINITY = "furaffinity",
-    TIKTOK = "tiktok"
+    TIKTOK = "tiktok",
+    BSKY = "bsky"
 }
 
 /** Post payload captured from the page DOM at click time. */
